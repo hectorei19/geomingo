@@ -91,7 +91,7 @@
 <div id="layer"></div>
 
 <script src="countries.js?v=202611120800"></script>
-<script src="silhouette.js?v=202611252230"></script>
+<script src="silhouette.js?v=202611302130"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <!-- online rooms (With friends): Firebase, loaded after the page so today's board shows at once -->
@@ -122,7 +122,7 @@ function triesHTML(q,tkt,left){
   // with friends (left null) there are no lives: just the turned-shape note
   return (tkt||left==null?(q.rot?`<span class="hint">Turned shape</span>`:''):`<div class="tries" aria-label="${livesWord(left)} left">Lives ${Array.from({length:LIVES},(_,i)=>`<i class="${i<left?'':'off'}"></i>`).join('')}${q.rot?`<span class="cnt">Turned shape</span>`:''}</div>`)+
     (q.tries.length?`<p class="missed">Not ${q.tries.map(c=>esc(byCode[c].n)).join(', not ')}.</p>`:'')}
-function suggHTML(q){if(!query)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=searchCountries(query,null,6);
+function suggHTML(q){if(query.trim().length<2)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=searchCountries(query,null,6);
   if(!res.length)return `<li class="hint" style="padding:8px 2px">No country matches “${esc(query)}”.</li>`;
   return res.map(c=>{const t=q.tries.includes(c.c);return `<li><button data-g="${c.c}" ${t?'disabled':''}>${esc(c.n)}${t?'<span class="tag">not it</span>':''}</button></li>`}).join('')}
 function answerBoxHTML(q,extra){

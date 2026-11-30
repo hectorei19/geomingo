@@ -356,8 +356,8 @@ const archiveView=()=>header('Top <span>10</span>','Archive')+archiveHTML({first
 const wordKeys=c=>c.wk||(c.wk=c.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w,i,a)=>a.slice(i).join('')).slice(1));
 const hit=(c,k)=>c.k.startsWith(k)||c.ak.some(a=>a.startsWith(k))||(k.length>=2&&wordKeys(c).some(w=>w.startsWith(k)));
 const WO=(r,q,p)=>window.Geomingo&&Geomingo.withOld?Geomingo.withOld(r,q,p):r;
-function matches(q){const k=N(q),l=listById(S.list);if(!k)return[];const pool=SOVC.filter(c=>!l.reg||l.reg.in(c));return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
-function suggHTML(){if(!query)return KB?'<li class="hint">Type the first letters of a country, then tap it here.</li>':'';const res=matches(query);
+function matches(q){const k=N(q),l=listById(S.list);if(k.length<2)return[];const pool=SOVC.filter(c=>!l.reg||l.reg.in(c));return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
+function suggHTML(){if(query.trim().length<2)return KB?'<li class="hint">Type the first letters of a country, then tap it here.</li>':'';const res=matches(query);
   if(!res.length){const l=listById(S.list),k=N(query),out=l.reg&&(SOVC.find(c=>hit(c,k))||WO([],query,SOVC)[0]);
     return `<li class="hint" style="padding:8px 2px">${out?`${esc(out.n)} is not in ${esc(l.reg.name)}: only countries in ${esc(l.reg.name)} count in this list.`:`No country matches “${esc(query)}”.`}</li>`}
   return res.map(c=>{const f=S.found.includes(c.c),w=S.wrong.includes(c.c);
