@@ -101,9 +101,9 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
+<script src="../data/countries.js?v=202611302100"></script>
 <script src="../shared/data.js?v=202611141100"></script>
-<script src="pies.js?v=202611220800"></script>
+<script src="pies.js?v=202611302100"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -235,7 +235,9 @@ const squaresHTML=G=>`<span class="dsq" aria-hidden="true">${G.qs.map(q=>`<i cla
    comes back until the deck is used up. Saved as fp-daily {date, over, S: the game}. */
 // the daily deck, kept as it was on the first day so a day's flags never change when the pies are measured again
 const DECK=["AFG","AND","ARE","ARM","ATG","AZE","BEN","BFA","BGD","BHS","BIH","BLR","BLZ","BRA","BRB","BRN","BTN","BWA","CHL","CMR","COD","CPV","CUB","CYP","DEU","DJI","DMA","DNK","DZA","ERI","ESP","ETH","FIN","FJI","GAB","GEO","GMB","GNQ","GRC","GRD","GUY","IRN","ISL","ISR","JAM","JOR","JPN","KAZ","KEN","KHM","KIR","KNA","KOR","LAO","LBN","LBR","LBY","LCA","LKA","LSO","LUX","MDA","MDV","MHL","MMR","MNE","MNG","MOZ","MRT","MUS","MWI","NAM","NER","NGA","NOR","NPL","NRU","OMN","PAK","PAN","PER","PHL","PLW","PNG","PRK","PRT","PSE","RWA","SAU","SLB","SLE","SMR","SSD","STP","SUR","SWE","SWZ","SYC","TGO","TJK","TKM","TUR","TUV","TZA","UGA","UKR","UNK","URY","USA","UZB","VAT","VCT","VUT","ZAF","ZMB","ZWE"];
-function dailyCodes(key){const n=dayNum(key,FIRST)-1,codes=DECK.filter(c=>cByCode[c]).sort(),days=Math.floor(codes.length/PER);
+// From PLAIN_FROM Peru is shown without arms (civil flag, as on Wikipedia): its pie equals Austria's, so it leaves the daily deck
+const PLAIN_FROM='2026-12-01';
+function dailyCodes(key){const n=dayNum(key,FIRST)-1,codes=DECK.filter(c=>cByCode[c]&&!(c==='PER'&&key>=PLAIN_FROM)).sort(),days=Math.floor(codes.length/PER);
   const cyc=Math.floor(n/days),i=((n%days)+days)%days;return shuffle(codes,rngFrom(seedOf('flagpie5-'+cyc))).slice(i*PER,(i+1)*PER)}
 let D=null;
 // saves from the first day, when a game was one flag ({c, k, …} without qs), are left behind
