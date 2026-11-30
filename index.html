@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202611281200">
 <script src="brand/mingo.js?v=202611280955"></script>
-<script src="brand/account.js?v=202611280800"></script>
+<script src="brand/account.js?v=202611302100"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -523,7 +523,7 @@ function drawWeek(){const el=document.getElementById('week'),acc=A();loadRank();
   const foot=!me?'<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>See my place</button>':i<0&&rows.length?'<p>Finish a daily game signed in to join this ranking.</p>':'';
   const tabs='<div class="rtabs" role="tablist">'+TABS.map(([k,l])=>'<button type="button" role="tab" data-rtab="'+k+'" aria-selected="'+(k===TAB)+'">'+l+'</button>').join('')+'</div>';
   el.hidden=false;if(wantRank){wantRank=false;setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),60)}
-  const h='<h3>Ranking'+(i>=0?'<b>You: #'+(i+1)+' of '+rows.length+'</b>':'')+'</h3>'+tabs+(rows.length?(!me?'<ol>'+rows.slice(0,10).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,10).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
+  const h='<h3>Best 10'+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</h3>'+tabs+(rows.length?(!me?'<ol>'+rows.slice(0,10).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,10).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
   if(el.innerHTML!==h)el.innerHTML=h}
 document.getElementById('week').addEventListener('keydown',e=>{const w=e.target.closest('li[data-who]');
   if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();OPEN=OPEN===w.dataset.who?null:w.dataset.who;drawWeek();const n=document.querySelector('#week li[data-who="'+CSS.escape(w.dataset.who)+'"]');if(n)n.focus()}});
