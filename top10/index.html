@@ -434,7 +434,7 @@ const archiveView=()=>header('Top <span>10</span>','Archive')+archiveHTML({first
 const wordKeys=c=>c.wk||(c.wk=c.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w,i,a)=>a.slice(i).join('')).slice(1));
 const hit=(c,k)=>c.k.startsWith(k)||c.ak.some(a=>a.startsWith(k))||(k.length>=2&&wordKeys(c).some(w=>w.startsWith(k)));
 const WO=(r,q,p)=>window.Geomingo&&Geomingo.withOld?Geomingo.withOld(r,q,p):r;
-function matches(q){const k=N(q),l=listById(S.list);if(k.length<2)return[];const pool=SOVC.filter(c=>!l.reg||l.reg.in(c));return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
+function matches(q){const k=N(q),l=listById(S.list);if(k.length<2)return[];const pool=SOVC;return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
 function suggHTML(){if(query.trim().length<2)return KB?'<li class="hint">Type the first letters of a country, then tap it here.</li>':'';const res=matches(query);
   if(!res.length){const l=listById(S.list),k=N(query),out=l.reg&&(SOVC.find(c=>hit(c,k))||WO([],query,SOVC)[0]);
     return `<li class="hint" style="padding:8px 2px">${out?`${esc(out.n)} is not in ${esc(l.reg.name)}: only countries in ${esc(l.reg.name)} count in this list.`:`No country matches “${esc(query)}”.`}</li>`}
@@ -652,6 +652,7 @@ function shortFig(t){return t.replace(/\d{1,3}(?:\.\d{3}){2,}(?:,\d+)?/g,m=>{con
   .replace(/ inhabitants per km²/g,'/km²').replace(/ inhabitants/g,' inhab.').replace(/ tonnes/g,' t').replace(/ neighbours/g,' nbrs').replace(/ vehicles/g,' cars')}
 // why a country has no figure in a list, shown instead of a number
 function noFigure(l,code){const id=l.id.replace(/-(eu|as|af|am)$/,''),c=byCode[code];
+  if(l.reg&&!l.reg.in(c))return 'not in '+l.reg.name;
   if(id==='coast-lo'&&D('coast')(c)===0)return 'landlocked';
   if(id==='ll-area-hi'&&!c.ll)return 'has a coast';
   if(id==='landb-lo'&&D('landb')(c)===0)return 'no land border';
