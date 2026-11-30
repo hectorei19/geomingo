@@ -41,10 +41,11 @@ const FIX_DEL={flag_green:['KAZ'],flag_three:['KAZ','SVN','HRV','PRY']};
 // SECOND FIX from FIX2_FROM (Héctor, 30 Nov 2026): every flag as on its Wikipedia page, colours judged on the flag shown.
 // Peru and Costa Rica are shown without arms (civil flag, as on Wikipedia), so they lose green, yellow, arms and animal
 // (and Peru blue) and become 2 / 3 colours; Spain, Nicaragua, Montenegro and the Vatican show arms, so they are not "exactly 2 colours".
+// Bolivia is shown without arms too (civil flag, first on Wikipedia's "Flag of Bolivia"): no arms, no animal.
 // Days before FIX2_FROM keep the data as it was then (dataAsBefore).
 const FIX2_FROM='2026-12-01';
 const FIX2_ADD={flag_two:['PER'],flag_three:['CRI']};
-const FIX2_DEL={flag_two:['NIC','ESP','VAT','MNE'],flag_blue:['PER'],flag_green:['PER','CRI'],flag_yellow:['PER','CRI'],flag_arms:['PER','CRI'],flag_animal:['PER']};
+const FIX2_DEL={flag_two:['NIC','ESP','VAT','MNE'],flag_blue:['PER'],flag_green:['PER','CRI'],flag_yellow:['PER','CRI'],flag_arms:['PER','CRI','BOL'],flag_animal:['PER','BOL']};
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
 // level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM (true = 2, false = 0)
 function fixData(level){
