@@ -51,9 +51,9 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
+<script src="../data/countries.js?v=202611302100"></script>
 <script src="daily.js?v=202611281000"></script>
-<script src="../data/flag-files.js?v=c66e702f29"></script>
+<script src="../data/flag-files.js?v=651944482e"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 C.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.letters=c.k;});
@@ -174,9 +174,10 @@ add('geo2','Has a peak over 5,000 m',inList('geo_5000'));
 const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
 CATS.forEach(k=>{dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
+  dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay(key)?'set':'setPre';
+const setMode=key=>oldDay(key)?'setAll':fixedDay2(key)?'set':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';

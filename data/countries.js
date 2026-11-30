@@ -38,12 +38,22 @@ const FIX_LG={MLI:['Bambara','Bobo','Bozo','Dogon','Fula','Hassaniya','Kassonke'
   BFA:['Mooré','Dioula','Fula'],NER:['Hausa']};
 const FIX_ADD={flag_yellow:['SVN','HRV','PRY'],flag_green:['PRY'],flag_two:['KAZ']};
 const FIX_DEL={flag_green:['KAZ'],flag_three:['KAZ','SVN','HRV','PRY']};
+// SECOND FIX from FIX2_FROM (Héctor, 30 Nov 2026): every flag as on its Wikipedia page, colours judged on the flag shown.
+// Peru and Costa Rica are shown without arms (civil flag, as on Wikipedia), so they lose green, yellow, arms and animal
+// (and Peru blue) and become 2 / 3 colours; Spain, Nicaragua, Montenegro and the Vatican show arms, so they are not "exactly 2 colours".
+// Days before FIX2_FROM keep the data as it was then (dataAsBefore).
+const FIX2_FROM='2026-12-01';
+const FIX2_ADD={flag_two:['PER'],flag_three:['CRI']};
+const FIX2_DEL={flag_two:['NIC','ESP','VAT','MNE'],flag_blue:['PER'],flag_green:['PER','CRI'],flag_yellow:['PER','CRI'],flag_arms:['PER','CRI'],flag_animal:['PER']};
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-function fixData(on){
-  C.forEach(c=>{if(FIX_LG[c.c])c.lg=on?FIX_LG[c.c]:FIX_OLD_LG[c.c]});
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM (true = 2, false = 0)
+function fixData(level){
+  if(level===true)level=2;if(level===false)level=0;
+  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c]});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
-  put(FIX_ADD,on);put(FIX_DEL,!on)}
-fixData(true);
-// runs fn with the data as it was before FIX_FROM (for daily games of earlier days), then puts the fixes back
-function dataAsBefore(fn){fixData(false);try{return fn()}finally{fixData(true)}}
+  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2)}
+fixData(2);
+// runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
+function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(2)}}
 const fixedDay=key=>!key||key>=FIX_FROM;
+const fixedDay2=key=>!key||key>=FIX2_FROM;
