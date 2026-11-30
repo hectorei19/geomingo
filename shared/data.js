@@ -122,7 +122,7 @@ function neighbourRule(old){CATS.forEach(k=>{k.set=old?k.setOld:k.setNew;k.count
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
-const CAPNOTE='Source: Wikipedia, "List of national capitals by population". Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
+const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
 const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coast", "Czechia", "DR Congo"). Spaces, hyphens and accents are ignored.';
 function describe(k){
   const L=k.label;let m;
@@ -182,8 +182,8 @@ function describe(k){
 'Area under 1,000 km²':'Total area below 1,000 km², smaller than the island of Menorca.',
 'Exactly 2 land neighbours':'Shares a land border with exactly two countries.',
 '3 or 4 land neighbours':'Shares a land border with three or four countries.',
-'Capital over 1 million people':'The capital city has at least 1 million inhabitants within its city limits (not its whole metropolitan area). '+CAPNOTE,
-'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants within its city limits. '+CAPNOTE,
+'Capital over 1 million people':'The capital city has at least 1 million inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
+'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital is not the largest city':'Another city in the country is bigger than the capital, like Sydney in Australia or Istanbul in Türkiye. Countries where this is disputed (China, Israel, Palestine, Equatorial Guinea) do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',
     'Drives on the left':'Traffic keeps to the left side of the road.',
     'Name ends in "-ia"':'The country name ends in the letters "ia". '+NAMEWORD,

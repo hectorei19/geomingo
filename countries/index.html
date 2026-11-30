@@ -51,7 +51,7 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611302130"></script>
+<script src="../data/countries.js?v=202611302300"></script>
 <script src="daily.js?v=202611281000"></script>
 <script src="../data/flag-files.js?v=8383010e42"></script>
 <script>
@@ -175,13 +175,16 @@ const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
 CATS.forEach(k=>{dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
   dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
-  k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;});
+  k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
+  // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
+  const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
+  try{k.setCap=C.map(c=>!c.t&&!!k.test(c))}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
 const setMode=key=>oldDay(key)?'setAll':fixedDay2(key)?'set':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
-const CAPNOTE='Source: Wikipedia, "List of national capitals by population". Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
+const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
 const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coast", "Czechia", "DR Congo"). Spaces, hyphens and accents are ignored.';
 function describe(k){
   const L=k.label;let m;
@@ -241,8 +244,8 @@ function describe(k){
 'Area under 1,000 km²':'Total area below 1,000 km², smaller than the island of Menorca.',
 'Exactly 2 land neighbours':'Shares a land border with exactly two countries.',
 '3 or 4 land neighbours':'Shares a land border with three or four countries.',
-'Capital over 1 million people':'The capital city has at least 1 million inhabitants within its city limits (not its whole metropolitan area). '+CAPNOTE,
-'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants within its city limits. '+CAPNOTE,
+'Capital over 1 million people':'The capital city has at least 1 million inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
+'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital is not the largest city':'Another city in the country is bigger than the capital, like Sydney in Australia or Istanbul in Türkiye. Countries where this is disputed (China, Israel, Palestine, Equatorial Guinea) do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',
     'Drives on the left':'Traffic keeps to the left side of the road.',
     'Name ends in "-ia"':'The country name ends in the letters "ia". '+NAMEWORD,
@@ -408,7 +411,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
         <dt>Country data</dt>
         <dd><a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> (package <i>world-countries</i>): names, borders, regions, area, coordinates, languages, currencies and capitals. Made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>. Adapted for this game: some country names shortened; a few borders, official languages, currencies and capitals corrected by hand (for example Sri Lanka has no land border with India, Belize's only official language is English); Antarctica removed; the "drives on the left" list added by hand.</dd>
         <dt>Population and capitals</dt>
-        <dd>From Wikipedia (text under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), downloaded in October 2026: population from <a href="https://en.wikipedia.org/wiki/List_of_countries_by_population_(United_Nations)" target="_blank" rel="noopener">List of countries by population (United Nations)</a>, UN estimates for 1 July 2023; capital populations from <a href="https://en.wikipedia.org/wiki/List_of_national_capitals_by_population" target="_blank" rel="noopener">List of national capitals by population</a>; capitals that are not the largest city from <a href="https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city" target="_blank" rel="noopener">List of countries whose capital is not their largest city</a>. Disputed cases are left out, as each category's <span class="ib">i</span> explains.</dd>
+        <dd>From Wikipedia (text under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), downloaded in October 2026: population from <a href="https://en.wikipedia.org/wiki/List_of_countries_by_population_(United_Nations)" target="_blank" rel="noopener">List of countries by population (United Nations)</a>, UN estimates for 1 July 2023; capital populations from <a href="https://en.wikipedia.org/wiki/List_of_largest_cities" target="_blank" rel="noopener">List of largest cities</a> (urban area, for the 29 capitals over 5 million people) and <a href="https://en.wikipedia.org/wiki/List_of_national_capitals_by_population" target="_blank" rel="noopener">List of national capitals by population</a> (city, for the others); capitals that are not the largest city from <a href="https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city" target="_blank" rel="noopener">List of countries whose capital is not their largest city</a>. Disputed cases are left out, as each category's <span class="ib">i</span> explains.</dd>
         <dt>Development and economy</dt>
         <dd>From Wikipedia (CC BY-SA 4.0), downloaded in October 2026, which in turn cites the original sources: Human Development Index from the UNDP, 2023 figures (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_Human_Development_Index" target="_blank" rel="noopener">list</a>); GDP per person from the World Bank, 2025 column (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)_per_capita" target="_blank" rel="noopener">list</a>); life expectancy from the UN, 2023 (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_life_expectancy" target="_blank" rel="noopener">list</a>); median age from the CIA World Factbook, 2024 estimates (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_median_age" target="_blank" rel="noopener">list</a>); Corruption Perceptions Index 2025 from Transparency International (<a href="https://en.wikipedia.org/wiki/Corruption_Perceptions_Index" target="_blank" rel="noopener">article</a>); CO₂ per person, 2023 (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_carbon_dioxide_emissions_per_capita" target="_blank" rel="noopener">list</a>); countries with operating nuclear reactors (<a href="https://en.wikipedia.org/wiki/Nuclear_power_by_country" target="_blank" rel="noopener">article</a>).</dd>
         <dt>Politics and history</dt>
@@ -458,5 +461,10 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       </div>`}};
 </script>
 <script src="../grid/engine.js?v=202611302100"></script>
+<script>
+// the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
+{const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});
+dailyGrid=function(day){const key=day||todayKey();if(fixedDay2(key)||DAILY_FIXED.days[key])return build(day);swap();try{return build(day)}finally{swap()}}}
+</script>
 </body>
 </html>
