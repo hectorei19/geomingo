@@ -67,6 +67,7 @@
 .wrongs{margin:22px 0 0;font-size:.92rem;color:var(--ink-2)}
 .modes{max-width:320px;width:100%;align-self:center}
 /* Geomingo look for the list */
+.t10q .t10i{cursor:pointer;margin-left:.3em;width:20px;height:20px;vertical-align:-3px}
 .t10q{font-family:var(--display);font-weight:600;text-transform:none;letter-spacing:0;font-size:1.6rem;line-height:1.1}
 .t10list{border:2px solid var(--line);border-radius:18px;box-shadow:none}
 .t10list li{border-top:2px dashed var(--line)}
@@ -264,6 +265,83 @@ function tailFull(l,top,found,code){const t=tail(l,top);return t.g.includes(code
 // lists used: at least 20 countries with a figure, and at most 12 countries level with the top 10
 const LISTS=ALL_LISTS.filter(l=>{if(OFF.includes(l.id))return false;const r=ranking(l);return r.length>=20&&topCodes(l).length<=12});
 const listById=id=>ALL_LISTS.find(l=>l.id===id);
+// what each list measures, in plain words, for the "i" button next to the question (no hints: no country names)
+const EXPLAIN={
+'pop-hi':'Ranked by total number of people living in the country.',
+'pop-lo':'Ranked by total number of people living in the country, fewest first.',
+'area-hi':'Ranked by total surface, land and inland water together, biggest first.',
+'area-lo':'Ranked by total surface, land and inland water together, smallest first.',
+'dens-hi':'Density = people per square kilometre (population divided by area). Most crowded first.',
+'dens-lo':'Density = people per square kilometre (population divided by area). Emptiest first.',
+'gdptot-hi':'GDP is the value of everything a country produces in a year. This list uses the total for the whole country, biggest first.',
+'gdptot-lo':'GDP is the value of everything a country produces in a year. This list uses the total for the whole country, smallest first.',
+'gdp-hi':'GDP is the value of everything a country produces in a year. This list divides it by the number of people, a sign of how rich an average person is. Highest first.',
+'gdp-lo':'GDP is the value of everything a country produces in a year. This list divides it by the number of people, a sign of how rich an average person is. Lowest first.',
+'hdi-hi':'The Human Development Index (UN) mixes life expectancy, years of schooling and income into one score from 0 to 1. Highest first.',
+'hdi-lo':'The Human Development Index (UN) mixes life expectancy, years of schooling and income into one score from 0 to 1. Lowest first.',
+'life-hi':'Life expectancy = how many years a newborn is expected to live. Longest first.',
+'life-lo':'Life expectancy = how many years a newborn is expected to live. Shortest first.',
+'age-hi':'Median age splits the population in two equal halves: half the people are younger, half older. Oldest first.',
+'age-lo':'Median age splits the population in two equal halves: half the people are younger, half older. Youngest first.',
+'cpi-hi':'The Corruption Perceptions Index scores how corrupt a country\'s public sector is seen to be. A high score means clean. This list starts with the cleanest.',
+'cpi-lo':'The Corruption Perceptions Index scores how corrupt a country\'s public sector is seen to be. A low score means corrupt. This list starts with the most corrupt.',
+'co2-hi':'Carbon dioxide (CO₂) released in a year, divided by the number of people. Most per person first.',
+'co2-lo':'Carbon dioxide (CO₂) released in a year, divided by the number of people. Least per person first.',
+'co2tot-hi':'Carbon dioxide (CO₂) released in a year by the whole country, no matter how many people live there. Most first.',
+'urban-hi':'Urban share = the percentage of a country\'s people who live in towns and cities rather than the countryside. Highest share first.',
+'urban-lo':'Urban share = the percentage of a country\'s people who live in towns and cities rather than the countryside. Lowest share first.',
+'capshare-hi':'The percentage of all the people in the country who live in its capital city. Highest share first.',
+'coast-hi':'Length of the coastline, where land meets the sea. Longest first.',
+'coast-lo':'Length of the coastline, where land meets the sea. Shortest first. Countries with no coast are left out.',
+'elev-hi':'Height above sea level of the highest point in the country. Highest first.',
+'elev-lo':'Height above sea level of the highest point in the country. Lowest first, so these are the flattest countries.',
+'landb-hi':'Total length of the borders a country shares with other countries on land. Longest first.',
+'landb-lo':'Total length of the borders a country shares with other countries on land. Shortest first. Countries with no land border are left out.',
+'forest-hi':'The percentage of a country\'s land covered by forest. Highest share first.',
+'forest-lo':'The percentage of a country\'s land covered by forest. Lowest share first.',
+'forestkm-hi':'The total area covered by forest, in square kilometres, no matter how big the country is. Most first.',
+'olymp-hi':'All medals (gold, silver and bronze) won at the Summer and Winter Olympic Games together, over all time. Most first.',
+'olympc-hi':'All Olympic medals won over all time, divided by the number of people in the country. Most per person first.',
+'ogold-hi':'Only gold medals, from the Summer and Winter Olympic Games together, over all time. Most first.',
+'cap-hi':'Ranked by the number of people living in the capital city (its whole urban area). Biggest first.',
+'cap-lo':'Ranked by the number of people living in the capital city. Smallest first.',
+'nb-hi':'Neighbouring countries are those that share a land border. Most neighbours first.',
+'lat-hi':'Latitude is the distance north or south of the equator. These are the countries reaching furthest north.',
+'lat-lo':'Latitude is the distance north or south of the equator. These are the countries reaching furthest south.',
+'name-hi':'Ranked by the number of letters in the country\'s name. Longest first.',
+'name-lo':'Ranked by the number of letters in the country\'s name. Shortest first.',
+'popvow-hi':'Only countries whose name starts with a vowel (A, E, I, O or U) count. Ranked by population, biggest first.',
+'popnoa-hi':'Only countries with no letter A anywhere in their name count. Ranked by population, biggest first.',
+'areashort-hi':'Only countries whose name has 5 letters or fewer count. Ranked by area, biggest first.',
+'beer-hi':'Litres of beer drunk in a year, divided by the number of people. Most per person first.',
+'tour-hi':'Tourists who arrive from abroad in a year. Most visitors first.',
+'wc-hi':'How many times a country\'s men\'s team has played in the FIFA World Cup finals. Most first.',
+'mcd-hi':'The number of McDonald\'s restaurants in the country. Most first.',
+'mcdpc-hi':'McDonald\'s restaurants divided by the number of people. Most per person first.',
+'temp-hi':'Average temperature over a whole year across the country. Hottest first.',
+'temp-lo':'Average temperature over a whole year across the country. Coldest first.',
+'nobel-hi':'Nobel Prize winners counted by country, over all time. Most first.',
+'spanish-hi':'Number of people who speak Spanish, as a first or a second language. Most first.',
+'gold-hi':'Gold held by the country\'s central bank as a reserve, in tonnes. Most first.',
+'wine-hi':'Litres of wine made in a year. Most first.',
+'coffee-hi':'Tonnes of coffee beans grown in a year. Most first.',
+'rice-hi':'Tonnes of rice grown in a year. Most first.',
+'oil-hi':'Oil produced in a year (extracted from the ground). Most first.',
+'gas-hi':'Natural gas produced in a year (extracted from the ground). Most first.',
+'steel-hi':'Tonnes of steel made in a year. Most first.',
+'cars-hi':'Motor vehicles (cars, vans, lorries and buses) built in a year. Most first.',
+'nuke-hi':'Nuclear power reactors that can run and are connected to the electricity grid. Most first.',
+'mil-hi':'Money spent on the armed forces in a year, in US dollars. Most first.',
+'tower-hi':'Each country\'s tallest finished building is compared by height. Tallest first.',
+'ll-area-hi':'Landlocked countries have no coast on the open sea. Only they count here, ranked by area, biggest first.',
+'capel-hi':'Height of the capital city above sea level. Highest first.',
+'volc-hi':'Volcanoes that have erupted in the last 12.000 years. Most first.',
+'imm-hi':'The percentage of the people living in a country who were born in another country. Highest share first.',
+'sheeppc-hi':'Number of sheep divided by the number of people. Most sheep per person first.'
+};
+function explainHTML(l){const b=l.reg&&l.id.endsWith('-'+l.reg.k)?l.id.slice(0,-l.reg.k.length-1):l.id;
+  return `<p>${esc(EXPLAIN[b]||'')}</p>${l.reg?`<p>Only countries in ${esc(l.reg.name)} count.</p>`:''}<p class="hint">Independent countries only.</p>`}
+
 const DAILY_LISTS=LISTS.filter(l=>!SOLO_ONLY.includes(l.id));
 // the daily list: lists come in a shuffled order that is the same for everyone, so none repeats until all were used.
 // The first round (2026-10-19 to 2026-11-05) keeps the 18 lists the game began with, in the same order as before.
@@ -546,7 +624,7 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 // "Where the numbers come from": after the wrong answers, before the quick rules
 const srcHTML='';
 function askHTML(tkt){const l=listById(S.list);
-  return `<p class="t10q">${esc(l.title)}</p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
+  return `<p class="t10q">${esc(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
 // the answer box (and Pass / Give up): right under the ten rows, before the wrong answers
 function controlsHTML(){if(S.over)return '';const on=S.mode==='online',mine=!on||S.turn===S.me;
   if(KB)return `<div class="kbgu">${mine?askBtnHTML():''}${on&&mine?'<button class="ghost" id="opass">Pass</button>':''}</div>`;
@@ -730,6 +808,7 @@ function bind(){
   if($('rules'))$('rules').onclick=()=>dialog('How to play',rulesHTML());
   // give up: the list ends as it stands and the full ranking is shown
   bindGiveUp(()=>{if(!S||S.over||S.mode==='online')return;S.over=true;query='';typing=false;if(view==='home')view='game';save();render();window.scrollTo(0,0)});
+  if($('t10info'))$('t10info').onclick=()=>{const l=listById(S.list);dialog('About this list',explainHTML(l))};
   if($('src'))$('src').onclick=()=>{const l=listById(S.list);dialog(esc(l.title),`<p>${esc(l.src)}</p><p class="hint">Independent countries only. Countries the source does not measure have no place.</p>`)};
   // phones: the ten places in two columns while you play; the button (or an empty place) opens the answer sheet
   document.body.classList.toggle('kbon',!!(KB&&S&&!S.over&&document.querySelector('.t10list')));
