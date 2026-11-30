@@ -298,7 +298,7 @@ const stampCell=(c,cell,cls)=>{const f=flagSrc(c.k3),h=Geomingo.stampHTML(c.n,''
 // once the flags arrive, draw the stamps already on screen again with them
 addEventListener('DOMContentLoaded',()=>{if(typeof FLAGS!=='undefined'&&document.querySelector('.cell.flag .gm-stamp:not(:has(.wm))'))render()});
 function matches(q){
-  const k=N(q);if(!k)return[];
+  const k=N(q);if(k.length<2)return[];
   const starts=[],words=[]; // words: the name from its 2nd, 3rd… word on, so "Korea" finds North and South Korea
   const old=S&&oldDay(S.daily); // Jerusalem and Ramallah can't be typed in daily grids from before ONLY_COUNTRIES_FROM
   for(const c of CITIES){if(c.nw&&old)continue;if(c.ak.some(a=>a.startsWith(k))||c.k.startsWith(k))starts.push(c);else if(k.length>=3&&wordKeys(c).some(w=>w.startsWith(k)))words.push(c)}
@@ -371,7 +371,7 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
     while((nm.scrollWidth>nm.clientWidth+0.5||tall())&&f>6&&k++<60){f-=.5;nm.style.fontSize=f+'px'}
     if(sm){sm.style.fontSize='';let g=parseFloat(getComputedStyle(sm).fontSize),j=0;while(sm.scrollWidth>st.clientWidth-4&&g>6&&j++<20){g-=.5;sm.style.fontSize=g+'px'}}});}};
 </script>
-<script src="../grid/engine.js?v=202611302100"></script>
+<script src="../grid/engine.js?v=202611302130"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations and Megacity flags (setMid), so they stay as they were; the days in DAILY_FIXED use setMode()
 {const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setMid]=[k.setMid,k.set];[k.count,k.countMid]=[k.countMid,k.count]});

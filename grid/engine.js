@@ -1080,7 +1080,7 @@ function drawLayer(){
     document.getElementById('cancel').onclick=document.getElementById('scrim').onclick=()=>{ui.sel=-1;ui.query='';render()};
   }
 }
-function sugg(res){if(!ui.query)return `<li class="hint" style="padding:8px 2px">Start typing. You only get one try per turn.</li>`;if(!res.length)return `<li class="hint" style="padding:8px 2px">No ${GRID.one} matches “${esc(ui.query)}”.</li>`;
+function sugg(res){if(ui.query.trim().length<2)return `<li class="hint" style="padding:8px 2px">Start typing. You only get one try per turn.</li>`;if(!res.length)return `<li class="hint" style="padding:8px 2px">No ${GRID.one} matches “${esc(ui.query)}”.</li>`;
   return res.map(c=>{const u=S.used.includes(c.c);return `<li><button data-g="${c.c}" ${u?'disabled':''}>${esc(c.n)}${u?'<span class="tag">used</span>':GRID.tag(c)}</button></li>`}).join('')}
 function bindSugg(){layer.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>guess(ui.sel,b.dataset.g))}
 
