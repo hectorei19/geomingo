@@ -449,6 +449,7 @@ function guess(code){if(!S||S.over)return;const c=byCode[code];
   if(S.mode==='online'){onlineGuess(code);return}
   const i=S.top.indexOf(code);
   if(i>=0&&tailFull(listById(S.list),S.top,S.found,code)){const t=tail(listById(S.list),S.top);say(tKey(),'think','Hold on.',`${c.n} is #${t.p} too, but ${t.n>1?"those boxes are":"that box is"} already filled. No life lost.`);render();return}
+  if(i<0&&unmeasured(listById(S.list),code)){say(tKey(),'think','Not measured.',`${c.n} has no figure in this list, so no life lost. Try another. `+livesTxt());render();return}
   if(i>=0){S.found.push(code);fresh=code;Geomingo.stamp('top10',c.n,'#'+placeOf(listById(S.list),code),code);if(S.found.length>=10){S.over=true;S.won=true}}
   else{S.wrong.push(code);if(!S.nolives){S.lives--;if(S.lives<=0)S.over=true}}
     save();render();if(S.over)window.scrollTo(0,0);
@@ -567,6 +568,7 @@ function advance(r){const order=r.order,len=order.length;r.mc=(r.mc||0)+1;
   if(next<0)next=(t+1)%len;
   r.turn=next;r.deadline=r.cfg.timer?now()+r.cfg.timer*1000:0}
 async function onlineGuess(code){const c=byCode[code];let note='';
+  if(unmeasured(listById(S.list),code)){toast(c.n+' has no figure in this list: not a miss. Try another.');return}
   try{const res=await roomRef.transaction(r=>{
       if(!r)return r;
       if(r.status!=='playing'){note='over';return}
@@ -663,6 +665,8 @@ function noFigure(l,code){const id=l.id.replace(/-(eu|as|af|am)$/,''),c=byCode[c
   if(id==='areashort-hi'&&c.letters.length>5)return 'name too long';
   if(id==='spanish-hi')return 'not in report';
   return 'not measured'}
+// a country of the list's region with no figure at all (e.g. Monaco in the Corruption Perceptions Index): not a miss, no life lost
+const unmeasured=(l,code)=>placeOf(l,code)===0&&noFigure(l,code)==='not measured';
 function wrongsHTML(){const l=listById(S.list),r=ranking(l),val=Object.fromEntries(r.map(x=>[x.c,x.v])),on=S.mode==='online';
   const who=c=>on&&S.by[c]!=null&&S.players[S.by[c]]?S.players[S.by[c]].name:'',pc=c=>`--pc:var(--p${S.by[c]%6})`;let h='';
   // wrong answers: sorted by their real place, each showing its place first and its figure, like the rows above
