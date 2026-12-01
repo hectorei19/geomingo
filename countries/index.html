@@ -71,6 +71,7 @@ add('geo','Landlocked',c=>c.ll===1);
 // Spain borders the UK through Gibraltar, France borders Brazil; China's are 14, Hong Kong and Macau are China); daily grids
 // from before ONLY_COUNTRIES_FROM still count territories (OLD_RULES), so those days stay as they were
 let OLD_RULES=false;
+let OLD_VAT=false;const VAT_FROM='2026-12-02';
 const NB=c=>OLD_RULES?c.b.length:landNeighbours(c).length;
 add('geo','Island nation (no land borders)',c=>NB(c)===0&&!c.ll);
 add('geo','Has 5+ land neighbours',c=>NB(c)>=5);
@@ -81,7 +82,7 @@ add('geo','Centre north of 45°N',c=>c.lat>45);
 add('geo','Area over 1 million km²',c=>c.a>1e6);
 add('geo','Area under 30,000 km²',c=>c.a<3e4);
 add('geo','Area over 2 million km²',c=>c.a>2e6);
-add('geo','Area under 1,000 km²',c=>c.a>0&&c.a<1000);
+add('geo','Area under 1,000 km²',c=>c.a<1000&&(c.a>0||!OLD_VAT));   // the Vatican is stored as area 0 (0,44 km²): it counts from VAT_FROM (OLD_VAT = days before)
 add('geo','Exactly 2 land neighbours',c=>NB(c)===2);
 add('geo','3 or 4 land neighbours',c=>NB(c)>=3&&NB(c)<=4);
 // population: UN estimate for 1 July 2023; places without a UN figure never count
@@ -173,14 +174,15 @@ add('geo2','Has a peak over 5,000 m',inList('geo_5000'));
 // and daily grids before that day keep them (setAll), so those days stay exactly as they were.
 const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
-CATS.forEach(k=>{dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
+CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
   dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
+  k.setV2=C.map(c=>!c.t&&!!k.test(c));OLD_VAT=false;
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
   // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
-  const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
-  try{k.setCap=C.map(c=>!c.t&&!!k.test(c))}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;});
+  OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
+  try{k.setCap=C.map(c=>!c.t&&!!k.test(c))}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay2(key)?'set':fixedDay(key)?'setMid':'setPre';
+const setMode=key=>oldDay(key)?'setAll':key>=VAT_FROM?'set':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';

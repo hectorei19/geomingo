@@ -29,7 +29,7 @@ add('geo','Centre north of 45°N',c=>c.lat>45);
 add('geo','Area over 1 million km²',c=>c.a>1e6);
 add('geo','Area under 30,000 km²',c=>c.a<3e4);
 add('geo','Area over 2 million km²',c=>c.a>2e6);
-add('geo','Area under 1,000 km²',c=>c.a>0&&c.a<1000);
+add('geo','Area under 1,000 km²',c=>c.a<1000);
 add('geo','Exactly 2 land neighbours',c=>NBL(c).length===2);
 add('geo','3 or 4 land neighbours',c=>{const n=NBL(c).length;return n>=3&&n<=4});
 // population: UN estimate for 1 July 2023; places without a UN figure never count
