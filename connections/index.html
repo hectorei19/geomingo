@@ -109,7 +109,7 @@
 <script src="../shared/data.js?v=202612010100"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
-<script src="daily.js?v=202611231700"></script>
+<script src="daily.js?v=202612011500"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -157,8 +157,11 @@ const sizeOf=k=>SOV.filter(i=>k.set[i]).length;
 const isBig=i=>(DATA.pop[C[i].c]||0)>=1e6;
 // fill the 16 one country at a time (better-known countries first), never letting a category outside the puzzle reach four
 // (of: each country's checked categories; tries: how many fills to attempt)
+// when a group is one of these categories, the wider category it sits inside is no decoy (it has those four by definition)
+const SUPER={'In North or Central America':['In the Americas'],'In South America':['In the Americas'],'Commonwealth member in Africa':['Commonwealth member'],'Monarchy in Europe':['Monarchy'],'Monarchy in Asia':['Monarchy'],'Official language: English':['Commonwealth member']};
 function pickClean(ks,ex,r,of=CHECKED_OF,tries=6){
-  const own=new Set(ks.map(k=>k.id)),big=ex.map(e=>e.filter(isBig)),small=ex.map(e=>e.filter(i=>!isBig(i)));
+  const own=new Set(ks.map(k=>k.id));for(const k of ks){const w=SUPER[k.label];if(w)w.forEach(l=>{const A=CATS.find(x=>x.label===l);if(A)own.add(A.id)})}
+  const big=ex.map(e=>e.filter(isBig)),small=ex.map(e=>e.filter(i=>!isBig(i)));
   for(let b=0;b<tries;b++){const cnt=new Uint8Array(CATS.length),ms=[[],[],[],[]];
     const cand=ex.map((e,g)=>[...shuffle(big[g],r),...shuffle(small[g],r)]);
     let ok=true;
@@ -166,6 +169,8 @@ function pickClean(ks,ex,r,of=CHECKED_OF,tries=6){
       const pick=cand[g].find(i=>!ms[g].includes(i)&&of.get(i).every(k=>own.has(k.id)||cnt[k.id]<3));
       if(pick==null){ok=false;break}
       ms[g].push(pick);of.get(pick).forEach(k=>cnt[k.id]++)}
+    if(ok&&typeof OBVIOUS!=='undefined'){const all=ms.flat();
+      for(const k of CATS){if(!OBVIOUS.has(k.label)||own.has(k.id))continue;if(all.filter(i=>k.set[i]).length===4){ok=false;break}}}
     if(ok)return ms}
   return null}
 function buildClean(seed,pools,of,attempts,tries){
@@ -213,6 +218,9 @@ const addV7=(fam,label,test,desc)=>{const k={id:CATS.length,fam,label,test,v7:1,
 addV7('flag7','Flag is only red and white',c=>inCat('Flag of exactly 2 colours',c)&&!inCat('No red on the flag',c)
   &&!['Flag has blue','Flag has green','Flag has yellow or gold','Flag has black','Flag has orange'].some(l=>inCat(l,c)),
   'The flag uses only red (or dark red) and white, like Japan, Poland, Canada or Switzerland.');
+// checked only (never a group): the Americas as a whole. Players see "North or Central America" and "South America" as one
+// block, so no four of the 16 may form it unless one of those two is itself a group (30 Nov 2026: Brazil, Uruguay, Nicaragua, Guatemala)
+addV7('region','In the Americas',c=>inCat('In North or Central America',c)||inCat('In South America',c),'Any country in North, Central or South America (checked only, never a group).');
 addV7('mon7','Monarchy in Europe',c=>c.r==='EU'&&inCat('Monarchy',c),
   'A European country whose head of state is a monarch: a king, queen, grand duke, prince or the Pope (Andorra\'s co-princes count).');
 addV7('mon7','Monarchy in Asia',c=>c.r==='AS'&&inCat('Monarchy',c),
@@ -243,6 +251,9 @@ const EASY=new Set([...EASY0,
 // colours: yellow = EASY0; green = flags, seas, borders, languages; blue = politics, size, people, sport; purple = names, capitals
 const TIER7={flagc:1,flags:1,flag7:1,sea:1,border:1,lang:1,money:1,region:1,geo:2,geo2:2,pol:2,pol2:2,mon7:2,cw7:2,people:2,sport:2,sport2:2,name:3,name7:3,cap:3};
 // the categories checked for "no other four share one": everything the game knows (old GAME) plus the new ones and "Flag has a star" (from 2026-11-24 the star makes no hidden second four; 23 Nov players found one)
+// 1 Dec 2026 (player report: Guyana, Jamaica, Trinidad and Tobago and Uganda are all English-speaking): the broad categories players
+// reach for first are checked too: exactly four of the 16 may not share them unless a real group is that category (more or fewer is fine; see pickClean, SUPER)
+const OBVIOUS=new Set(['Official language: English','Commonwealth member','Drives on the left','Independence from the UK','Monarchy']);
 const CHECK7=[...GAME,...CATS.filter(k=>k.v7),...CATS.filter(k=>k.label==='Flag has a star')],CHECK7_OF=new Map(SOV.map(i=>[i,CHECK7.filter(k=>k.set[i])]));
 CATS.filter(k=>k.v7).forEach(k=>MEMBERS.set(k,SOV.filter(i=>k.set[i])));
 function pools7(){const P=[{},{},{},{}];
