@@ -389,8 +389,11 @@ function lockList(rows){return '<ol class="lbl">'+rows.slice(0,3).join('')+'</ol
    gm-dist {d, g: [ids]} remembers which ones this device already sent). Anyone can read it; nothing in it names anyone. */
 const DIST={},distRef={},bucketOf=km=>Math.min(10,Math.floor(km/10));
 const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'citygrid'};
-function distPut(id){if(!COUNT||!db||!G.playedToday(id))return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;x.g.push(id);put('gm-dist',x);
-  const km=+((G.geo().today||{})[id])||0;db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).catch(()=>{})}
+const distBusy={};
+// the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
+function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
+  distBusy[id]=1;const km=+((G.geo().today||{})[id])||0;
+  db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
   distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed()},()=>{})}
