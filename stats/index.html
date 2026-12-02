@@ -48,6 +48,11 @@ h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02e
 .meter i{display:block;height:100%;background:var(--green)}
 @media (max-width:420px){.row{grid-template-columns:78px 1fr 112px;gap:8px}}
 .game .sub{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.prow{display:grid;grid-template-columns:1fr 78px 78px 60px;gap:6px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.prow span+span,.prow b{text-align:right;font-family:var(--type)}
+.prow.ph{color:var(--muted);font-size:12px}
+.prow.pt{border-bottom:0;font-weight:700}
+@media (max-width:420px){.prow{grid-template-columns:1fr 64px 64px 52px}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:4px 0 10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 code{font-family:var(--type);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;word-break:break-all}
@@ -79,6 +84,15 @@ function load(){const from=days(30)[0];state='wait';draw();
     .then(s=>{data=s.val()||{};state='ok';draw()})
     .catch(e=>{state=/permission/i.test(String(e&&e.message||e))?'denied':'error';err=String(e&&e.message||e);draw()})}
 
+// daily players per game: total = Firebase dist (everyone who finished the daily), signed-in = rows in that game's daily ranking (lb/...)
+const LBP={borderline:'leaderboard',citygrid:'lb/capitals',connections:'lb/connections',top10:'lb/top10',silhouette:'lb/sil-normal',customs:'lb/customs',flagpie:'lb/flagpie',impostor:'lb/impostor',compass:'lb/compass'};
+const PD={};   // PD[day][game]={t,s}
+function loadPlayers(){const ds=days(range),jobs=[];
+  ds.forEach(d=>G.GAMES.forEach(g=>{if(PD[d]&&PD[d][g.id])return;
+    jobs.push(Promise.all([firebase.database().ref('dist/'+d+'/'+g.id).once('value'),firebase.database().ref(LBP[g.id]+'/'+d).once('value')]).then(([a,b])=>{
+      const v=a.val()||{};let t=0;for(let i=0;i<=10;i++)t+=+v['b'+i]||0;
+      const sg=b.numChildren();(PD[d]=PD[d]||{})[g.id]={t:Math.max(t,sg),s:sg}}).catch(()=>{(PD[d]=PD[d]||{})[g.id]={t:0,s:0}}))}));
+  if(jobs.length)Promise.all(jobs).then(()=>{if(state==='ok')draw()})}
 function sum(ds,page,k){let t=0;ds.forEach(d=>{const v=data[d]&&data[d][page]&&data[d][page][k];if(v)t+=v});return t}
 function allPages(ds,k){return PAGES.reduce((t,x)=>t+sum(ds,x.p,k),0)}
 function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
@@ -86,7 +100,7 @@ function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
 function bars(vals,labels){const max=Math.max(1,...vals);
   return '<div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'z')+'" style="height:'+(v?Math.max(4,100*v/max):2)+'%" title="'+esc(labels[i])+': '+v+'"></i>').join('')+'</div>'}
 
-function okHTML(){const ds=days(range);
+function okHTML(){const ds=days(range);loadPlayers();
   const views=allPages(ds,'view'),phone=allPages(ds,'phone'),comp=allPages(ds,'computer'),signed=allPages(ds,'in'),guest=allPages(ds,'guest');
   const fin=MODES.reduce((t,[m])=>t+allPages(ds,'fin-'+m),0);
   let h='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
@@ -104,6 +118,12 @@ function okHTML(){const ds=days(range);
   h+='<div class="tiles" style="margin-top:8px;grid-template-columns:repeat(2,1fr)"><div class="tile"><b>'+pct(sum(c1,'_players','d1'),n1)+'</b><span>vuelven al día siguiente (de '+n(n1)+' nuevos)</span></div>'+
     '<div class="tile"><b>'+pct(sum(c7,'_players','d7'),n7)+'</b><span>siguen jugando a la semana (de '+n(n7)+' nuevos)</span></div></div>';
   h+='<p class="note">Cada jugador con cuenta se cuenta una vez al día, cuando termina su primera partida. «Vuelven al día siguiente» y «a la semana» miran a los nuevos de los últimos 30 días (siempre, sea cual sea la pestaña). El total de cuentas está en Firebase → Authentication.</p>';
+  // daily players per game: signed-in vs guests
+  const pr=G.GAMES.map(g=>{let t=0,sg=0,ok2=1;ds.forEach(d=>{const x=PD[d]&&PD[d][g.id];if(x){t+=x.t;sg+=x.s}else ok2=0});return {g,t,s:sg,ok:ok2}}),pt=pr.reduce((a,x)=>a+x.t,0),ps=pr.reduce((a,x)=>a+x.s,0);
+  h+='<h3>Jugadores por juego</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div class="tile"><b>'+n(ps)+'</b><span>con cuenta</span></div><div class="tile"><b>'+n(pt-ps)+'</b><span>sin cuenta</span></div><div class="tile"><b>'+n(pt)+'</b><span>total</span></div></div><div class="box"><div class="prow ph"><span></span><span>Con cuenta</span><span>Sin cuenta</span><span>Total</span></div>'+
+    pr.map(x=>'<div class="prow"><span>'+esc(x.g.name)+'</span><span>'+(x.ok?n(x.s):'…')+'</span><span>'+(x.ok?n(x.t-x.s):'…')+'</span><b>'+(x.ok?n(x.t):'…')+'</b></div>').join('')+
+    '<div class="prow pt"><span>Total</span><span>'+n(ps)+'</span><span>'+n(pt-ps)+'</span><b>'+n(pt)+'</b></div></div>'+
+    '<p class="note">'+(range===1?'Hoy':'Suma de los '+range+' días')+': personas que han terminado el Daily de cada juego. «Con cuenta» sale del ranking de ese juego; «sin cuenta» es el resto. Una persona que juega varios juegos cuenta en cada uno; los totales de arriba suman todos los juegos.</p>';
   // each person's day: how many of today's games, and the streak
   const gN=i=>sum(ds,'_day','g'+i),ppl=gN(1),line=(l,v,of)=>'<div class="row"><span class="m">'+l+'</span><span class="meter"><i style="width:'+(of?Math.min(100,100*v/of):0)+'%"></i></span><span class="n">'+n(v)+' · '+pct(v,of)+'</span></div>';
   h+='<h3>Cuánto juega cada persona al día</h3><div class="box">'+line('1 juego',gN(1)-gN(2),ppl)+line('2 a 4',gN(2)-gN(5),ppl)+line('5 a 8',gN(5)-gN(9),ppl)+line('los 9',gN(9),ppl)+
