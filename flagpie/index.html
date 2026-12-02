@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,16 +94,16 @@
 .frow .rn small{color:var(--ink-2);font-size:.85rem}
 .frow .rpts{margin-left:auto;font-family:var(--mono);color:var(--gold);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="../shared/data.js?v=202611141100"></script>
-<script src="pies.js?v=202611220800"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="../shared/data.js?v=202612012230"></script>
+<script src="pies.js?v=202611302130"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -165,10 +165,10 @@ function cluesHTML(q){return `<ol class="clues">${[2,3,4,5].map(i=>{if(i>q.k)ret
 
 /* answering: the same box as in the other games */
 const wkeys=c=>c.wk||(c.wk=c.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w,i,a)=>a.slice(i).join('')).slice(1));
-function matches(t){const k=N(t);if(!k)return [];
+function matches(t){const k=N(t);if(k.length<2)return [];
   const ex=[],st=[],wd=[],ins=[];for(const c of SOV){if(c.k===k||c.ak.includes(k))ex.push(c);else if(c.k.startsWith(k)||c.ak.some(a=>a.startsWith(k)))st.push(c);else if(k.length>=2&&wkeys(c).some(w=>w.startsWith(k)))wd.push(c);else if(k.length>=3&&(c.k.includes(k)||c.ak.some(a=>a.includes(k))))ins.push(c)}
   return (window.Geomingo&&Geomingo.withOld||(r=>r))([...ex,...st,...wd,...ins].slice(0,6),t,SOV)}
-function suggHTML(q){if(!query)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=matches(query);
+function suggHTML(q){if(query.trim().length<2)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=matches(query);
   if(!res.length)return `<li class="hint" style="padding:8px 2px">No country matches “${esc(query)}”.</li>`;
   return res.map(c=>{const t=q.tries.includes(c.c)||(q.twins||[]).includes(c.c);return `<li><button data-g="${c.c}" ${t?'disabled':''}>${esc(c.n)}${t?'<span class="tag">not it</span>':''}</button></li>`}).join('')}
 function answerBoxHTML(q){
@@ -235,7 +235,9 @@ const squaresHTML=G=>`<span class="dsq" aria-hidden="true">${G.qs.map(q=>`<i cla
    comes back until the deck is used up. Saved as fp-daily {date, over, S: the game}. */
 // the daily deck, kept as it was on the first day so a day's flags never change when the pies are measured again
 const DECK=["AFG","AND","ARE","ARM","ATG","AZE","BEN","BFA","BGD","BHS","BIH","BLR","BLZ","BRA","BRB","BRN","BTN","BWA","CHL","CMR","COD","CPV","CUB","CYP","DEU","DJI","DMA","DNK","DZA","ERI","ESP","ETH","FIN","FJI","GAB","GEO","GMB","GNQ","GRC","GRD","GUY","IRN","ISL","ISR","JAM","JOR","JPN","KAZ","KEN","KHM","KIR","KNA","KOR","LAO","LBN","LBR","LBY","LCA","LKA","LSO","LUX","MDA","MDV","MHL","MMR","MNE","MNG","MOZ","MRT","MUS","MWI","NAM","NER","NGA","NOR","NPL","NRU","OMN","PAK","PAN","PER","PHL","PLW","PNG","PRK","PRT","PSE","RWA","SAU","SLB","SLE","SMR","SSD","STP","SUR","SWE","SWZ","SYC","TGO","TJK","TKM","TUR","TUV","TZA","UGA","UKR","UNK","URY","USA","UZB","VAT","VCT","VUT","ZAF","ZMB","ZWE"];
-function dailyCodes(key){const n=dayNum(key,FIRST)-1,codes=DECK.filter(c=>cByCode[c]).sort(),days=Math.floor(codes.length/PER);
+// From PLAIN_FROM Peru is shown without arms (civil flag, as on Wikipedia): its pie equals Austria's, so it leaves the daily deck
+const PLAIN_FROM='2026-12-01';
+function dailyCodes(key){const n=dayNum(key,FIRST)-1,codes=DECK.filter(c=>cByCode[c]&&!(c==='PER'&&key>=PLAIN_FROM)).sort(),days=Math.floor(codes.length/PER);
   const cyc=Math.floor(n/days),i=((n%days)+days)%days;return shuffle(codes,rngFrom(seedOf('flagpie5-'+cyc))).slice(i*PER,(i+1)*PER)}
 let D=null;
 // saves from the first day, when a game was one flag ({c, k, …} without qs), are left behind
@@ -275,7 +277,7 @@ function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   return `${Geomingo.doneTicket('flagpie',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('flagpie')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong answers, then who finished first
-const rankingHTML=()=>Geomingo.account.rankingHTML('flagpie',{what:'game',score:r=>[EU(Geomingo.rowKm('flagpie',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')],how:'20, 15, 10, 5 or 3 km an answer, by the clues you needed; +20 km if all 5 at the first clue.'});
+const rankingHTML=()=>Geomingo.account.rankingHTML('flagpie',{what:'game',score:r=>[EU(Geomingo.rowKm('flagpie',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
 Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&D.date===todayKey()){D=dailyGame();liveKey=''}
   if(!typing&&(view==='home'||view==='daily'&&D&&D.over))render()});
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}

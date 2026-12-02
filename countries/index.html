@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,16 +44,16 @@
 .cell.flag .cc{position:absolute;left:0;bottom:0;z-index:1;background:#0F1626;color:#fff;font-family:var(--display);font-weight:800;font-stretch:75%;font-size:clamp(.66rem,2.8vw,.85rem);letter-spacing:0;padding:2px 5px 1px 4px;border-radius:0 7px 0 0;line-height:1.15}
 .b5 .cell.flag .cc{font-size:.6rem;padding:1px 4px 0 3px;border-radius:0 5px 0 0}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="daily.js?v=202611181400"></script>
-<script src="../data/flag-files.js?v=c66e702f29"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="daily.js?v=202611281000"></script>
+<script src="../data/flag-files.js?v=8383010e42"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 C.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.letters=c.k;});
@@ -71,6 +71,7 @@ add('geo','Landlocked',c=>c.ll===1);
 // Spain borders the UK through Gibraltar, France borders Brazil; China's are 14, Hong Kong and Macau are China); daily grids
 // from before ONLY_COUNTRIES_FROM still count territories (OLD_RULES), so those days stay as they were
 let OLD_RULES=false;
+let OLD_VAT=false;const VAT_FROM='2026-12-02';
 const NB=c=>OLD_RULES?c.b.length:landNeighbours(c).length;
 add('geo','Island nation (no land borders)',c=>NB(c)===0&&!c.ll);
 add('geo','Has 5+ land neighbours',c=>NB(c)>=5);
@@ -81,7 +82,7 @@ add('geo','Centre north of 45°N',c=>c.lat>45);
 add('geo','Area over 1 million km²',c=>c.a>1e6);
 add('geo','Area under 30,000 km²',c=>c.a<3e4);
 add('geo','Area over 2 million km²',c=>c.a>2e6);
-add('geo','Area under 1,000 km²',c=>c.a>0&&c.a<1000);
+add('geo','Area under 1,000 km²',c=>c.a<1000&&(c.a>0||!OLD_VAT));   // the Vatican is stored as area 0 (0,44 km²): it counts from VAT_FROM (OLD_VAT = days before)
 add('geo','Exactly 2 land neighbours',c=>NB(c)===2);
 add('geo','3 or 4 land neighbours',c=>NB(c)>=3&&NB(c)<=4);
 // population: UN estimate for 1 July 2023; places without a UN figure never count
@@ -173,22 +174,27 @@ add('geo2','Has a peak over 5,000 m',inList('geo_5000'));
 // and daily grids before that day keep them (setAll), so those days stay exactly as they were.
 const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
-CATS.forEach(k=>{dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
-  k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;});
+CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
+  dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
+  k.setV2=C.map(c=>!c.t&&!!k.test(c));OLD_VAT=false;
+  k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
+  // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
+  OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
+  try{k.setCap=C.map(c=>!c.t&&!!k.test(c))}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay(key)?'set':'setPre';
+const setMode=key=>oldDay(key)?'setAll':key>=VAT_FROM?'set':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
-const CAPNOTE='Source: Wikipedia, "List of national capitals by population". Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
+const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
 const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coast", "Czechia", "DR Congo"). Spaces, hyphens and accents are ignored.';
 function describe(k){
   const L=k.label;let m;
-  if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Russia and Cyprus count as Europe here.','Asia':' Turkey, Georgia, Armenia, Azerbaijan and Kazakhstan count as Asia here.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Australia, New Zealand and the Pacific islands.','Africa':' Egypt counts as Africa.','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
+  if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the country.','Asia':' Countries between two continents follow the usual continent of the country.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
   if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.';
   const D={
     'Landlocked':'Has no coastline on the open sea. A coast only on the Caspian Sea does not count, so Kazakhstan and Azerbaijan are landlocked here.',
-    'Island nation (no land borders)':'Has no land border with any other country. Countries sharing an island with a neighbour, like Haiti or Ireland, do not count.',
+    'Island nation (no land borders)':'Has no land border with any other country. Countries sharing an island with a neighbour do not count.',
     'Has 5+ land neighbours':'Shares a land border with at least 5 different countries.',
     'Exactly 1 land neighbour':'Shares a land border with exactly one country.',
     'Centre south of the Equator':'The geographic centre of the country is south of the Equator. Countries crossing the Equator count by where their centre is.',
@@ -222,37 +228,37 @@ function describe(k){
 '100+ Olympic medals':'Has won at least 100 medals in all Summer and Winter Olympics together, up to the 2026 Winter Games. Medals won as part of a former team (Soviet Union, East Germany, Czechoslovakia...) are not added. '+NOTE('all-time totals','All-time Olympic Games medal table'),
 '500+ Olympic medals':'Has won at least 500 medals in all Summer and Winter Olympics together, up to the 2026 Winter Games. '+NOTE('all-time totals','All-time Olympic Games medal table'),
 'Never won an Olympic medal':'An independent country that has never won a medal at the Summer or Winter Olympics, up to the 2026 Winter Games. Territories do not count. Source: Wikipedia, "All-time Olympic Games medal table".',
-'Played the men\'s World Cup':'Has played at least one men\'s FIFA World Cup finals, up to and including 2026. The United Kingdom counts through England, Scotland, Wales and Northern Ireland. Source: Wikipedia, "National team appearances in the FIFA World Cup".',
+'Played the men\'s World Cup':'Has played at least one men\'s FIFA World Cup finals, up to and including 2026. Source: Wikipedia, "National team appearances in the FIFA World Cup".',
 'Took part in Eurovision':'Has competed at least once in the Eurovision Song Contest. Countries only announced for a future contest do not count. Source: Wikipedia, "List of countries in the Eurovision Song Contest".',
 'Has a metro system':'Has at least one metro (underground or rapid transit) system in service. Source: Wikipedia, "List of metro systems".',
-'Is a territory (not independent)':'A place that is not an independent country, like Greenland, Puerto Rico or Hong Kong. The game marks these with "territory" in the country list.',
-'Has nuclear weapons':'One of the eight countries that have declared nuclear weapons: United States, Russia, China, France, United Kingdom, India, Pakistan and North Korea. Israel never confirmed or denied having them, so it does not count. Source: Wikipedia, "List of states with nuclear weapons".',
-'Arab League member':'A member state of the Arab League (22 members, including Palestine). Source: Wikipedia, "Member states of the Arab League".',
+'Is a territory (not independent)':'A place that is not an independent country. The game marks these with "territory" in the country list.',
+'Has nuclear weapons':'One of the eight countries that have declared nuclear weapons. A country that never confirmed or denied having them does not count. Source: Wikipedia, "List of states with nuclear weapons".',
+'Arab League member':'A member state of the Arab League (22 members). Source: Wikipedia, "Member states of the Arab League".',
 'ASEAN member':'A member of the Association of Southeast Asian Nations (11 members since Timor-Leste joined in October 2025). Source: Wikipedia, "Member states of ASEAN".',
-'APEC member':'One of the 21 member economies of Asia-Pacific Economic Cooperation, which include Hong Kong and Taiwan. Source: Wikipedia, "Asia-Pacific Economic Cooperation".',
+'APEC member':'One of the 21 member economies of Asia-Pacific Economic Cooperation. Some members are not independent countries. Source: Wikipedia, "Asia-Pacific Economic Cooperation".',
 'Antarctic Treaty party':'Has signed and ratified (or acceded to) the Antarctic Treaty. Source: Wikipedia, "Antarctic Treaty System".',
-'No standing army':'A sovereign country with no army: either no armed forces at all, like Iceland or Andorra, or only limited forces such as police units, like Costa Rica or Panama. Source: Wikipedia, "List of countries without armed forces".',
+'No standing army':'A sovereign country with no army: either no armed forces at all, or only limited forces such as police units. Source: Wikipedia, "List of countries without armed forces".',
 'Over 90% urban population':'At least 90% of the people live in urban areas. '+NOTE('UN figures for 2023','Urbanization by sovereign state'),
 'Under 25% urban population':'Fewer than 25% of the people live in urban areas. '+NOTE('UN figures for 2023','Urbanization by sovereign state'),
-'Independence from the UK':'An independent country that became independent from the United Kingdom (or the British Empire), including the old dominions such as Canada and Australia. Some were never formally colonies, like Afghanistan. Countries that split from another former colony later, like Singapore or Bangladesh, do not count. Source: Wikipedia, "List of countries that have gained independence from the United Kingdom".',
-'Independence from Spain':'An independent country that became independent from Spain: most of Latin America, the Philippines, Equatorial Guinea and Morocco, and also the Netherlands (1648) and Portugal (1640). Source: Wikipedia, "List of countries that have gained independence from Spain".',
-'Has nuclear power plants':'Has at least one nuclear reactor producing electricity. Countries that have closed all theirs, like Germany or Italy, do not count. '+NOTE('operating reactors','Nuclear power by country'),
-'Area under 1,000 km²':'Total area below 1,000 km², smaller than the island of Menorca.',
+'Independence from the UK':'An independent country that became independent from the United Kingdom (or the British Empire), including the old dominions. Some were never formally colonies. Countries that split from another former colony later do not count. Source: Wikipedia, "List of countries that have gained independence from the United Kingdom".',
+'Independence from Spain':'An independent country that became independent from Spain. Source: Wikipedia, "List of countries that have gained independence from Spain".',
+'Has nuclear power plants':'Has at least one nuclear reactor producing electricity. Countries that have closed all theirs do not count. '+NOTE('operating reactors','Nuclear power by country'),
+'Area under 1,000 km²':'Total area below 1,000 km².',
 'Exactly 2 land neighbours':'Shares a land border with exactly two countries.',
 '3 or 4 land neighbours':'Shares a land border with three or four countries.',
-'Capital over 1 million people':'The capital city has at least 1 million inhabitants within its city limits (not its whole metropolitan area). '+CAPNOTE,
-'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants within its city limits. '+CAPNOTE,
-'Capital is not the largest city':'Another city in the country is bigger than the capital, like Sydney in Australia or Istanbul in Türkiye. Countries where this is disputed (China, Israel, Palestine, Equatorial Guinea) do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',
+'Capital over 1 million people':'The capital city has at least 1 million inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
+'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
+'Capital is not the largest city':'Another city in the country is bigger than the capital. Countries where this is disputed do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',
     'Drives on the left':'Traffic keeps to the left side of the road.',
     'Name ends in "-ia"':'The country name ends in the letters "ia". '+NAMEWORD,
     'Name ends in "-stan"':'The country name ends in "stan". '+NAMEWORD,
-    'Name ends in "-land"':'The country name ends in "land" or "lands", like Finland or Netherlands. Names ending in "Island" or "Islands" do not count. '+NAMEWORD,
+    'Name ends in "-land"':'The country name ends in "land" or "lands". Names ending in "Island" or "Islands" do not count. '+NAMEWORD,
     'Name has 5 letters or fewer':'The country name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The country name has 10 letters or more, not counting spaces. '+NAMEWORD,
     'Name of 2+ words':'The country name is made of two or more words. '+NAMEWORD,
     'Name contains Z':'The country name contains the letter Z anywhere. '+NAMEWORD,
     'Starts and ends with the same letter':'The first and last letters of the country name are the same. '+NAMEWORD,
-    'Uses the euro':'The euro is the official currency, including countries outside the EU that use it. Only places in Europe count: overseas territories like Martinique or Réunion do not.',
+    'Uses the euro':'The euro is the official currency, including countries outside the EU that use it. Only places in Europe count: overseas territories do not.',
     'Currency called "dollar"':'The official currency is a dollar of any kind (US, Canadian, East Caribbean, etc.), including countries that use the US dollar.',
     'Capital starts with same letter':'The name of the capital starts with the same letter as the name of the country.',
     'Capital name has 2+ words':'The name of the capital is made of two or more words.',
@@ -264,23 +270,23 @@ function describe(k){
     'Flag has green':'Green appears anywhere on the flag, including stars, emblems and coats of arms. '+FLAGNOTE,
     'Flag has yellow or gold':'Yellow or gold appears anywhere on the flag, including stars, suns, emblems and coats of arms. '+FLAGNOTE,
     'Flag has black':'Black appears anywhere on the flag as a stripe, a symbol or part of an emblem. Thin outlines do not count. '+FLAGNOTE,
-    'Flag has orange':'The flag has a clearly orange area, like India, Ireland or Niger. Gold does not count as orange. '+FLAGNOTE,
+    'Flag has orange':'The flag has a clearly orange area. Gold does not count as orange. '+FLAGNOTE,
     'No red on the flag':'There is no red anywhere on the flag, not even in a star or emblem. Maroon, crimson and red-orange count as red. '+FLAGNOTE,
-    'Flag of exactly 2 colours':'The flag uses exactly two colours, counting white and black, like Japan (red and white) or Ukraine (blue and yellow). Colours inside emblems count if clearly visible. '+FLAGNOTE,
-    'Flag of exactly 3 colours':'The flag uses exactly three colours, counting white and black, like France or Germany. Colours inside emblems count if clearly visible. '+FLAGNOTE,
+    'Flag of exactly 2 colours':'The flag uses exactly two colours, counting white and black. Colours inside emblems count if clearly visible. '+FLAGNOTE,
+    'Flag of exactly 3 colours':'The flag uses exactly three colours, counting white and black. Colours inside emblems count if clearly visible. '+FLAGNOTE,
     'Flag has a star':'The flag shows at least one star of any size or number of points, including the Star of David. '+FLAGNOTE,
-    'Flag has a crescent moon':'The flag shows a crescent moon, like Türkiye or Pakistan. A full round moon (Palau) does not count. '+FLAGNOTE,
-    'Flag has a sun':'The flag shows a sun with rays, like Argentina or Kazakhstan. A plain disc (Japan, Bangladesh) does not count. '+FLAGNOTE,
-    'Flag has a cross':'The flag shows a cross, upright or diagonal, like the Nordic flags, Switzerland, Greece or Jamaica. The crosses inside the Union Jack do not count. '+FLAGNOTE,
+    'Flag has a crescent moon':'The flag shows a crescent moon. A full round moon does not count. '+FLAGNOTE,
+    'Flag has a sun':'The flag shows a sun with rays. A plain disc does not count. '+FLAGNOTE,
+    'Flag has a cross':'The flag shows a cross, upright or diagonal. The crosses inside the Union Jack do not count. '+FLAGNOTE,
     'Flag has the Union Jack':'The British Union Jack appears on the flag, usually in the top-left corner. '+FLAGNOTE,
-    'Flag has a coat of arms or seal':'The flag carries a coat of arms, shield, seal or national emblem, like Spain, Mexico or Portugal. A single symbol on its own (a star, a leaf, an eagle) does not count. '+FLAGNOTE,
+    'Flag has a coat of arms or seal':'The flag carries a coat of arms, shield, seal or national emblem. A single symbol on its own (a star, a leaf, an eagle) does not count. '+FLAGNOTE,
     'Flag has an animal':'An animal appears on the flag, on its own or inside a coat of arms: birds, lions, a dragon, a sheep and so on. '+FLAGNOTE,
-    'Coast on the Mediterranean':'Has a coastline on the Mediterranean Sea, including the Adriatic and Aegean. Bosnia and Herzegovina counts (Neum); the Black Sea does not.',
-    'Coast on the Caribbean Sea':'Has a coastline on the Caribbean Sea. Islands facing only the open Atlantic (Bahamas, Barbados, Turks and Caicos) do not count.',
+    'Coast on the Mediterranean':'Has a coastline on the Mediterranean Sea, including the Adriatic and Aegean. A country with only a short stretch of coast counts too; the Black Sea does not.',
+    'Coast on the Caribbean Sea':'Has a coastline on the Caribbean Sea. Islands facing only the open Atlantic do not count.',
     'Coast on the Baltic Sea':'Has a coastline on the Baltic Sea, including its gulfs.',
     'Coast on the Black Sea':'Has a coastline on the Black Sea.',
-    'Coast on the Red Sea':'Has a coastline on the Red Sea or its Gulf of Aqaba (Jordan, Israel). Djibouti counts at the Bab-el-Mandeb strait.',
-    'Coast on the Persian Gulf':'Has a coastline on the Persian Gulf. Oman counts through its Musandam exclave.',
+    'Coast on the Red Sea':'Has a coastline on the Red Sea or its Gulf of Aqaba or a narrow strait at its mouth.',
+    'Coast on the Persian Gulf':'Has a coastline on the Persian Gulf. A country that reaches it only through an exclave counts.',
     'Coast on the Caspian Sea':'Has a coastline on the Caspian Sea.',
     'Coast on the North Sea':'Has a coastline on the North Sea.',
     'Crossed by the Equator':'The Equator crosses the country\'s land or territorial waters.',
@@ -292,9 +298,9 @@ function describe(k){
     'Monarchy':'The head of state is a monarch: a king, queen, emperor, emir, sultan, grand duke, prince or the Pope. Commonwealth realms with King Charles III count. Overseas territories do not count.',
     'OPEC member':'A member of OPEC, the Organization of the Petroleum Exporting Countries (12 members).',
     'Former Soviet republic':'One of the 15 republics of the former Soviet Union.',
-    'Hosted the Summer Olympics':'Has hosted the Summer Olympic Games at least once. Moscow 1980 counts for Russia.',
-    'Hosted the Winter Olympics':'Has hosted the Winter Olympic Games at least once, up to Milano Cortina 2026. Sarajevo 1984 counts for Bosnia and Herzegovina, Sochi 2014 for Russia.',
-    'Hosted the men\'s World Cup':'Has hosted (or co-hosted) the men\'s FIFA World Cup, up to 2026. England 1966 counts for the United Kingdom.',
+    'Hosted the Summer Olympics':'Has hosted the Summer Olympic Games at least once.',
+    'Hosted the Winter Olympics':'Has hosted the Winter Olympic Games at least once, up to Milano Cortina 2026.',
+    'Hosted the men\'s World Cup':'Has hosted (or co-hosted) the men\'s FIFA World Cup, up to 2026.',
     'Won the men\'s World Cup':'Has won the men\'s FIFA World Cup, up to Spain\'s win in 2026. England counts as the United Kingdom.',
     'Hosts a Formula 1 race (2026)':'Hosts at least one Formula 1 Grand Prix on the 2026 calendar.'
   };
@@ -328,10 +334,14 @@ const isSafe=ans=>ans.every((_,c)=>!canBlock(ans,c));
 const NOT_IN_GRIDS=new Set(['Population under 100,000','Capital under 100,000 people',
   'HDI 0.95 or higher','GDP per person under $1,000','Life expectancy under 65','CO₂ over 10 t per person',
   'APEC member','Antarctic Treaty party','Under 25% urban population','Coastline under 100 km','500+ Olympic medals']);
+// share of the smaller category that the other one also holds, from which the square is a giveaway
+const GIVEAWAY=0.95;
 function evalGrid(rows,cols){
   const answers=[];let bad=0;
   for(const rk of rows)for(const ck of cols){const a=inter(rk,ck);answers.push(a);
-    if(a.length<2)bad+=10;if(a.length>C.length*0.5)bad+=10;}
+    if(a.length<2)bad+=10;if(a.length>C.length*0.5)bad+=10;
+    // a square where one category (nearly) holds the other (Won the World Cup × Played the World Cup) is a giveaway: never used
+    if(a.length>=GIVEAWAY*Math.min(rk.count,ck.count))bad+=10;}
   if(bad)return{answers,score:bad+100};
   let u=0;for(let c=0;c<answers.length;c++)if(canBlock(answers,c))u++;
   return{answers,score:u};
@@ -381,7 +391,7 @@ function generate(n,seed){return searchGrid(n,rngFrom(seed),80)}
 const stampCell=(c,cell,cls)=>{const pts=(cell.p||0)+(cell.sb||0);
   return Geomingo.stampHTML(c.n,'',cls||'',FLAGS[c.c]).replace(/<\/span>$/,'<span class="pts">+'+pts+'</span><span class="cc">'+c.c+'</span></span>')};
 function matches(q){
-  const k=N(q);if(!k)return[];
+  const k=N(q);if(k.length<2)return[];
   const starts=[],words=[]; // words: the name from its 2nd, 3rd… word on, so "Korea" finds North and South Korea
   const terr=S&&oldDay(S.daily); // territories can only be typed in daily grids from before ONLY_COUNTRIES_FROM
   for(const c of C){if(c.t&&!terr)continue;if(c.ak.some(a=>a.startsWith(k))||c.k.startsWith(k))starts.push(c);else if(k.length>=2&&wordKeys(c).some(w=>w.startsWith(k)))words.push(c)}
@@ -403,7 +413,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
         <dt>Country data</dt>
         <dd><a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> (package <i>world-countries</i>): names, borders, regions, area, coordinates, languages, currencies and capitals. Made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL) 1.0</a>. Adapted for this game: some country names shortened; a few borders, official languages, currencies and capitals corrected by hand (for example Sri Lanka has no land border with India, Belize's only official language is English); Antarctica removed; the "drives on the left" list added by hand.</dd>
         <dt>Population and capitals</dt>
-        <dd>From Wikipedia (text under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), downloaded in October 2026: population from <a href="https://en.wikipedia.org/wiki/List_of_countries_by_population_(United_Nations)" target="_blank" rel="noopener">List of countries by population (United Nations)</a>, UN estimates for 1 July 2023; capital populations from <a href="https://en.wikipedia.org/wiki/List_of_national_capitals_by_population" target="_blank" rel="noopener">List of national capitals by population</a>; capitals that are not the largest city from <a href="https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city" target="_blank" rel="noopener">List of countries whose capital is not their largest city</a>. Disputed cases are left out, as each category's <span class="ib">i</span> explains.</dd>
+        <dd>From Wikipedia (text under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), downloaded in October 2026: population from <a href="https://en.wikipedia.org/wiki/List_of_countries_by_population_(United_Nations)" target="_blank" rel="noopener">List of countries by population (United Nations)</a>, UN estimates for 1 July 2023; capital populations from <a href="https://en.wikipedia.org/wiki/List_of_largest_cities" target="_blank" rel="noopener">List of largest cities</a> (urban area, for the 29 capitals over 5 million people) and <a href="https://en.wikipedia.org/wiki/List_of_national_capitals_by_population" target="_blank" rel="noopener">List of national capitals by population</a> (city, for the others); capitals that are not the largest city from <a href="https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city" target="_blank" rel="noopener">List of countries whose capital is not their largest city</a>. Disputed cases are left out, as each category's <span class="ib">i</span> explains.</dd>
         <dt>Development and economy</dt>
         <dd>From Wikipedia (CC BY-SA 4.0), downloaded in October 2026, which in turn cites the original sources: Human Development Index from the UNDP, 2023 figures (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_Human_Development_Index" target="_blank" rel="noopener">list</a>); GDP per person from the World Bank, 2025 column (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_GDP_(nominal)_per_capita" target="_blank" rel="noopener">list</a>); life expectancy from the UN, 2023 (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_life_expectancy" target="_blank" rel="noopener">list</a>); median age from the CIA World Factbook, 2024 estimates (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_median_age" target="_blank" rel="noopener">list</a>); Corruption Perceptions Index 2025 from Transparency International (<a href="https://en.wikipedia.org/wiki/Corruption_Perceptions_Index" target="_blank" rel="noopener">article</a>); CO₂ per person, 2023 (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_carbon_dioxide_emissions_per_capita" target="_blank" rel="noopener">list</a>); countries with operating nuclear reactors (<a href="https://en.wikipedia.org/wiki/Nuclear_power_by_country" target="_blank" rel="noopener">article</a>).</dd>
         <dt>Politics and history</dt>
@@ -439,6 +449,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <h3>Km</h3><ul>
       <li><b>Square</b>: the ${DAILY_N*DAILY_N} squares share ${KMSQ_TOTAL} km. Hard squares (few countries fit) are worth more, up to three times an easy one.</li>
       <li><b>Perfect grid</b> (all ${DAILY_N*DAILY_N}, no life lost): +20 km.</li>
+      <li><b>Tie</b> in the ranking: the faster one goes first.</li>
       <li><b>Practice</b>: the same, counted as points.</li>
       <li><b>With friends</b>: the same square values, counted as points, and +${LINE_BONUS} for every full row or column that is all yours.</li></ul>
       <h3>Example</h3>
@@ -451,6 +462,11 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <p class="hint">Where the data comes from: <b>Menu</b>, Countries data sources.</p>
       </div>`}};
 </script>
-<script src="../grid/engine.js?v=202611272245"></script>
+<script src="../grid/engine.js?v=202612021900"></script>
+<script>
+// the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
+{const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});
+dailyGrid=function(day){const key=day||todayKey();if(fixedDay2(key)||DAILY_FIXED.days[key])return build(day);swap();try{return build(day)}finally{swap()}}}
+</script>
 </body>
 </html>

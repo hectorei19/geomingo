@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,15 +100,15 @@
 .claim:disabled{cursor:default}
 .frow .rpts{margin-left:auto;font-family:var(--mono);color:var(--gold);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="../shared/data.js?v=202611141100"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="../shared/data.js?v=202612012230"></script>
 <script src="../top10/extra-data.js?v=202611162100"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -254,7 +254,7 @@ function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   return `${Geomingo.doneTicket('impostor',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('impostor')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong picks, then who finished first
-const rankingHTML=()=>Geomingo.account.rankingHTML('impostor',{what:'game',score:r=>[EU(Geomingo.rowKm('impostor',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')],how:'20, 15, 10, 5 or 3 km a round, by the tries you needed; +20 km if all 5 at the first try.'});
+const rankingHTML=()=>Geomingo.account.rankingHTML('impostor',{what:'game',score:r=>[EU(Geomingo.rowKm('impostor',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
 Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&D.date===todayKey()){D=dailyGame();liveKey=''}
   if(!typing&&(view==='home'||view==='daily'&&D&&D.over))render()});
 function openDaily(){D=dailyGame();chosen=null;view='daily';render();window.scrollTo(0,0)}

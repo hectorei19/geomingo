@@ -16,8 +16,8 @@
 .wl .w{display:grid;grid-template-columns:auto 16px minmax(0,1fr);column-gap:6px;align-items:center;padding:3px 8px;border:1.5px solid var(--line);border-left:5px solid var(--pc,var(--line));border-radius:6px;font-size:.84rem;line-height:1.25;min-width:0;overflow:hidden}
 .wl .w img{grid-row:span 2;width:16px;height:16px;border-radius:3px;opacity:.75}
 .wl .w .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wl .w small{grid-column:3;opacity:.7;font-size:.74rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wl .w .wr{grid-row:span 2;font-weight:800;color:var(--ink);min-width:2.1em}
+.wl .w small{grid-column:3;opacity:.7;font-size:.74rem;min-width:0;white-space:normal}
+.wl .w .wr{grid-row:span 2;font-weight:800;color:var(--ink);min-width:1em}
 .t10list .nm .pin{flex:none}
 </style>
 <title>Top 10 · Geomingo</title>
@@ -37,8 +37,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +67,8 @@
 .wrongs{margin:22px 0 0;font-size:.92rem;color:var(--ink-2)}
 .modes{max-width:320px;width:100%;align-self:center}
 /* Geomingo look for the list */
-.t10q{font-family:var(--display);font-weight:600;text-transform:none;letter-spacing:0;font-size:1.6rem;line-height:1.1}
+.t10q .t10i{cursor:pointer;margin-left:.3em;width:20px;height:20px;vertical-align:-3px}
+.t10q{font-family:var(--display);font-weight:600;text-transform:none;letter-spacing:0;font-size:1.6rem;line-height:1.1;text-wrap:wrap;font-size:clamp(1.3rem,6vw,1.6rem)}
 .t10list{border:2px solid var(--line);border-radius:18px;box-shadow:none}
 .t10list li{border-top:2px dashed var(--line)}
 .t10list .rk{font-family:var(--display);font-weight:700;color:var(--flamingo-text)}
@@ -96,7 +97,7 @@
 body.kbon .kbgu{display:flex;flex-direction:column;align-items:center;gap:14px}
 body.kbon .kbgu #src{align-self:center!important}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -107,9 +108,9 @@ body.kbon .kbgu #src{align-self:center!important}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="../brand/firebase-config.js?v=202611151700"></script>
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="../data/flag-files.js?v=c66e702f29"></script>
-<script src="../shared/data.js?v=202611141100"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="../data/flag-files.js?v=8383010e42"></script>
+<script src="../shared/data.js?v=202612012230"></script>
 <script src="extra-data.js?v=202611261100"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -173,8 +174,8 @@ const WORLD_LISTS=[
   L('forest-hi','The 10 most forested countries (share of land)',D('forest'),-1,v=>d1(v)+'%',FORESTNOTE),
   L('forestkm-hi','The 10 countries with the most forest (area)',c=>D('forest')(c)!==undefined&&AREA(c)?D('forest')(c)*AREA(c)/100:undefined,-1,v=>n0(v)+' km²','Forest share of land times total area, so a rough figure. '+FORESTNOTE+' '+AREANOTE),
   L('olymp-hi','The 10 countries with the most Olympic medals',Z(D('olymp')),-1,PL('medal'),'All Summer and Winter Olympics together, up to the 2026 Winter Games. Medals won as part of a former team (Soviet Union, East Germany...) are not added. Source: Wikipedia, "All-time Olympic Games medal table".'),
-  L('cap-hi','The 10 countries with the most populous capital city',c=>DATA.cap_skip.includes(c.c)?undefined:num(DATA.cappop[c.c]),-1,ppl,'Population of the capital within its city limits. '+CAPNOTE),
-  L('cap-lo','The 10 countries with the least populous capital city',c=>DATA.cap_skip.includes(c.c)||!(DATA.cappop[c.c]>0)?undefined:DATA.cappop[c.c],1,v=>n0(v)+' inhabitants','Population of the capital within its city limits. '+CAPNOTE),
+  L('cap-hi','The 10 countries with the most populous capital city',c=>DATA.cap_skip.includes(c.c)?undefined:num(DATA.cappop[c.c]),-1,ppl,'Population of the capital: the whole urban area (suburbs included) for the biggest capitals, the city itself for small ones. '+CAPNOTE),
+  L('cap-lo','The 10 countries with the least populous capital city',c=>DATA.cap_skip.includes(c.c)||!(DATA.cappop[c.c]>0)?undefined:DATA.cappop[c.c],1,v=>n0(v)+' inhabitants','Population of the capital: the whole urban area (suburbs included) for the biggest capitals, the city itself for small ones. '+CAPNOTE),
   L('gdptot-lo','The 10 countries with the smallest economy (total GDP)',c=>D('pop')(c)&&D('gdp')(c)?D('pop')(c)*D('gdp')(c):undefined,1,v=>'$'+big(v),'GDP per person times population. '+GDPNOTE+' '+POPNOTE),
   L('co2-lo','The 10 countries with the least CO₂ emissions per person',D('co2'),1,v=>EU(+v,2)+' tonnes',CO2NOTE),
   L('urban-hi','The 10 most urban countries (share of urban population)',D('urban'),-1,v=>d1(v)+'%',NOTE('UN figures for 2023','Urbanization by sovereign state')),
@@ -182,8 +183,8 @@ const WORLD_LISTS=[
   L('coast-lo','The 10 countries with the shortest coastline (landlocked ones left out)',c=>D('coast')(c)>0?D('coast')(c):undefined,1,v=>EU(+(+v).toFixed(1))+' km',NOTE('CIA World Factbook figures','List of countries by length of coastline')),
   L('landb-lo','The 10 countries with the shortest land borders (islands left out)',c=>D('landb')(c)>0?D('landb')(c):undefined,1,v=>EU(+(+v).toFixed(1))+' km',NOTE('total land border length','List of countries and territories by land borders')),
   L('nb-hi','The 10 countries with the most neighbouring countries',c=>landNeighbours(c).length,-1,v=>v+' neighbours','Independent countries that share a land border with it, from the country data used in Countries (mledoze/countries). Territories are not counted.'),
-  L('lat-hi','The 10 northernmost countries',c=>c.lat,-1,v=>EU(Math.abs(v))+'°'+(v<0?'S':'N'),'Latitude of the centre of the country, from the country data used in Countries (mledoze/countries).'),
-  L('lat-lo','The 10 southernmost countries',c=>c.lat,1,v=>EU(Math.abs(v))+'°'+(v<0?'S':'N'),'Latitude of the centre of the country, from the country data used in Countries (mledoze/countries).'),
+  L('lat-hi','The 10 countries with the northernmost centre',c=>c.lat,-1,v=>EU(Math.abs(v))+'°'+(v<0?'S':'N'),'Latitude of the centre of the country, from the country data used in Countries (mledoze/countries).'),
+  L('lat-lo','The 10 countries with the southernmost centre',c=>c.lat,1,v=>EU(Math.abs(v))+'°'+(v<0?'S':'N'),'Latitude of the centre of the country, from the country data used in Countries (mledoze/countries).'),
   L('name-hi','The 10 countries with the longest names',c=>c.letters.length,-1,v=>v+' letters','Letters in the country\'s name as Geomingo writes it (spaces and hyphens not counted).'),
   L('name-lo','The 10 countries with the shortest names',c=>c.letters.length,1,v=>v+' letters','Letters in the country\'s name as Geomingo writes it (spaces and hyphens not counted).'),
   // "twist" lists: the usual figures, but only for countries whose name fits a rule (letters of the name as Geomingo writes it)
@@ -226,6 +227,10 @@ const ZERO_NOTE={'olymp-hi':'Countries that never won a medal count as 0.','olym
 WORLD_LISTS.forEach(l=>{if(ZERO_NOTE[l.id])l.src+=' '+ZERO_NOTE[l.id]});
 // lists taken out (November 2026): their sources give figures for only some countries, or two sources disagree on the top 10.
 // They stay defined so old games and rooms still open, but they no longer come up.
+// From 2 Dec 2026 the capital lists below are out of play (Héctor, 30 Nov 2026: capital population = whole urban area, one definition):
+// only the 29 capitals over 5 million have an urban-area figure, so the rest of the continent and share rankings could not be checked.
+// 'cap-hi' (world top 10) and 'cap-lo' (tiny capitals, where city and urban area are the same) stay. They stay defined so old rooms and past days still open.
+const OFF_CAP=['capshare-hi','cap-hi-eu','cap-hi-as','cap-hi-af','cap-hi-am','capshare-hi-eu','capshare-hi-as','capshare-hi-af','capshare-hi-am'],OFF_CAP_FROM='2026-12-02';
 const OFF=['beer-hi','tour-hi','gold-hi','wine-hi','rice-hi','oil-hi','gas-hi','steel-hi','cars-hi','mil-hi','tower-hi','mcdpc-hi','life-hi','life-hi-eu',
   // a country with no figure here (Taiwan, North Korea, Kosovo, Vatican City) could belong in the top 10
   'gdp-hi-as','gdptot-hi-as','hdi-hi-as','forest-hi-as','gdp-lo','gdp-lo-as','gdptot-lo','gdptot-lo-eu','hdi-lo-eu','forest-hi-eu'];
@@ -260,6 +265,83 @@ function tailFull(l,top,found,code){const t=tail(l,top);return t.g.includes(code
 // lists used: at least 20 countries with a figure, and at most 12 countries level with the top 10
 const LISTS=ALL_LISTS.filter(l=>{if(OFF.includes(l.id))return false;const r=ranking(l);return r.length>=20&&topCodes(l).length<=12});
 const listById=id=>ALL_LISTS.find(l=>l.id===id);
+// what each list measures, in plain words, for the "i" button next to the question (no hints: no country names)
+const EXPLAIN={
+'pop-hi':'Ranked by total number of people living in the country.',
+'pop-lo':'Ranked by total number of people living in the country, fewest first.',
+'area-hi':'Ranked by total surface, land and inland water together, biggest first.',
+'area-lo':'Ranked by total surface, land and inland water together, smallest first.',
+'dens-hi':'Density = people per square kilometre (population divided by area). Most crowded first.',
+'dens-lo':'Density = people per square kilometre (population divided by area). Emptiest first.',
+'gdptot-hi':'GDP is the value of everything a country produces in a year. This list uses the total for the whole country, biggest first.',
+'gdptot-lo':'GDP is the value of everything a country produces in a year. This list uses the total for the whole country, smallest first.',
+'gdp-hi':'GDP is the value of everything a country produces in a year. This list divides it by the number of people, a sign of how rich an average person is. Highest first.',
+'gdp-lo':'GDP is the value of everything a country produces in a year. This list divides it by the number of people, a sign of how rich an average person is. Lowest first.',
+'hdi-hi':'The Human Development Index (UN) mixes life expectancy, years of schooling and income into one score from 0 to 1. Highest first.',
+'hdi-lo':'The Human Development Index (UN) mixes life expectancy, years of schooling and income into one score from 0 to 1. Lowest first.',
+'life-hi':'Life expectancy = how many years a newborn is expected to live. Longest first.',
+'life-lo':'Life expectancy = how many years a newborn is expected to live. Shortest first.',
+'age-hi':'Median age splits the population in two equal halves: half the people are younger, half older. Oldest first.',
+'age-lo':'Median age splits the population in two equal halves: half the people are younger, half older. Youngest first.',
+'cpi-hi':'The Corruption Perceptions Index scores how corrupt a country\'s public sector is seen to be. A high score means clean. This list starts with the cleanest.',
+'cpi-lo':'The Corruption Perceptions Index scores how corrupt a country\'s public sector is seen to be. A low score means corrupt. This list starts with the most corrupt.',
+'co2-hi':'Carbon dioxide (CO₂) released in a year, divided by the number of people. Most per person first.',
+'co2-lo':'Carbon dioxide (CO₂) released in a year, divided by the number of people. Least per person first.',
+'co2tot-hi':'Carbon dioxide (CO₂) released in a year by the whole country, no matter how many people live there. Most first.',
+'urban-hi':'Urban share = the percentage of a country\'s people who live in towns and cities rather than the countryside. Highest share first.',
+'urban-lo':'Urban share = the percentage of a country\'s people who live in towns and cities rather than the countryside. Lowest share first.',
+'capshare-hi':'The percentage of all the people in the country who live in its capital city. Highest share first.',
+'coast-hi':'Length of the coastline, where land meets the sea. Longest first.',
+'coast-lo':'Length of the coastline, where land meets the sea. Shortest first. Countries with no coast are left out.',
+'elev-hi':'Height above sea level of the highest point in the country. Highest first.',
+'elev-lo':'Height above sea level of the highest point in the country. Lowest first, so these are the flattest countries.',
+'landb-hi':'Total length of the borders a country shares with other countries on land. Longest first.',
+'landb-lo':'Total length of the borders a country shares with other countries on land. Shortest first. Countries with no land border are left out.',
+'forest-hi':'The percentage of a country\'s land covered by forest. Highest share first.',
+'forest-lo':'The percentage of a country\'s land covered by forest. Lowest share first.',
+'forestkm-hi':'The total area covered by forest, in square kilometres, no matter how big the country is. Most first.',
+'olymp-hi':'All medals (gold, silver and bronze) won at the Summer and Winter Olympic Games together, over all time. Most first.',
+'olympc-hi':'All Olympic medals won over all time, divided by the number of people in the country. Most per person first.',
+'ogold-hi':'Only gold medals, from the Summer and Winter Olympic Games together, over all time. Most first.',
+'cap-hi':'Ranked by the number of people living in the capital city (its whole urban area). Biggest first.',
+'cap-lo':'Ranked by the number of people living in the capital city. Smallest first.',
+'nb-hi':'Neighbouring countries are those that share a land border. Most neighbours first.',
+'lat-hi':'Latitude is the distance north or south of the equator. It is measured at the centre of each country, not at its most northern point, so Alaska or Greenland do not count. These are the countries whose centre lies furthest north.',
+'lat-lo':'Latitude is the distance north or south of the equator. It is measured at the centre of each country, not at its most southern point. These are the countries whose centre lies furthest south.',
+'name-hi':'Ranked by the number of letters in the country\'s name. Longest first.',
+'name-lo':'Ranked by the number of letters in the country\'s name. Shortest first.',
+'popvow-hi':'Only countries whose name starts with a vowel (A, E, I, O or U) count. Ranked by population, biggest first.',
+'popnoa-hi':'Only countries with no letter A anywhere in their name count. Ranked by population, biggest first.',
+'areashort-hi':'Only countries whose name has 5 letters or fewer count. Ranked by area, biggest first.',
+'beer-hi':'Litres of beer drunk in a year, divided by the number of people. Most per person first.',
+'tour-hi':'Tourists who arrive from abroad in a year. Most visitors first.',
+'wc-hi':'How many times a country\'s men\'s team has played in the FIFA World Cup finals. Most first.',
+'mcd-hi':'The number of McDonald\'s restaurants in the country. Most first.',
+'mcdpc-hi':'McDonald\'s restaurants divided by the number of people. Most per person first.',
+'temp-hi':'Average temperature over a whole year across the country. Hottest first.',
+'temp-lo':'Average temperature over a whole year across the country. Coldest first.',
+'nobel-hi':'Nobel Prize winners counted by country, over all time. Most first.',
+'spanish-hi':'Number of people who speak Spanish, as a first or a second language. Most first.',
+'gold-hi':'Gold held by the country\'s central bank as a reserve, in tonnes. Most first.',
+'wine-hi':'Litres of wine made in a year. Most first.',
+'coffee-hi':'Tonnes of coffee beans grown in a year. Most first.',
+'rice-hi':'Tonnes of rice grown in a year. Most first.',
+'oil-hi':'Oil produced in a year (extracted from the ground). Most first.',
+'gas-hi':'Natural gas produced in a year (extracted from the ground). Most first.',
+'steel-hi':'Tonnes of steel made in a year. Most first.',
+'cars-hi':'Motor vehicles (cars, vans, lorries and buses) built in a year. Most first.',
+'nuke-hi':'Nuclear power reactors that can run and are connected to the electricity grid. Most first.',
+'mil-hi':'Money spent on the armed forces in a year, in US dollars. Most first.',
+'tower-hi':'Each country\'s tallest finished building is compared by height. Tallest first.',
+'ll-area-hi':'Landlocked countries have no coast on the open sea. Only they count here, ranked by area, biggest first.',
+'capel-hi':'Height of the capital city above sea level. Highest first.',
+'volc-hi':'Volcanoes that have erupted in the last 12.000 years. Most first.',
+'imm-hi':'The percentage of the people living in a country who were born in another country. Highest share first.',
+'sheeppc-hi':'Number of sheep divided by the number of people. Most sheep per person first.'
+};
+function explainHTML(l){const b=l.reg&&l.id.endsWith('-'+l.reg.k)?l.id.slice(0,-l.reg.k.length-1):l.id;
+  return `<p>${esc(EXPLAIN[b]||'')}</p>${l.reg?`<p>Only countries in ${esc(l.reg.name)} count.</p>`:''}<p class="hint">Independent countries only.</p>`}
+
 const DAILY_LISTS=LISTS.filter(l=>!SOLO_ONLY.includes(l.id));
 // the daily list: lists come in a shuffled order that is the same for everyone, so none repeats until all were used.
 // The first round (2026-10-19 to 2026-11-05) keeps the 18 lists the game began with, in the same order as before.
@@ -271,7 +353,10 @@ const EASY_FROM='2026-11-17',EASY_TO='2027-01-16';
 const EASY_IDS=['pop-hi','pop-lo','area-hi','area-lo','dens-hi','gdptot-hi','olymp-hi','ogold-hi','cap-hi','name-hi','name-lo','wc-hi','mcd-hi','coffee-hi','nobel-hi','lat-hi','lat-lo','temp-lo',
   ...['eu','as','af','am'].flatMap(g=>['pop-hi','area-hi','area-lo','gdptot-hi','olymp-hi','cap-hi','name-hi','name-lo'].map(id=>id+'-'+g))];
 function easyList(key){const ok=EASY_IDS.filter(id=>LISTS.some(l=>l.id===id)).sort(),n=dayNum(key,EASY_FROM)-1,round=Math.floor(n/ok.length);
-  return listById(shuffle(ok,rngFrom(seedOf('top10-easy-'+round)))[n%ok.length])}
+  const id=shuffle(ok,rngFrom(seedOf('top10-easy-'+round)))[n%ok.length];
+  // from OFF_CAP_FROM a retired capital list is swapped for another easy list (other days keep their list)
+  if(key>=OFF_CAP_FROM&&OFF_CAP.includes(id)){const o=ok.filter(x=>!OFF_CAP.includes(x));return listById(shuffle(o,rngFrom(seedOf('top10-easy-cap-'+round)))[n%o.length])}
+  return listById(id)}
 // Archive days before List #1 (Héctor 2026-11-17: the Archive starts with Countries' first day for every game): easy lists,
 // counted back from the day before List #1
 function beforeList(key){const ok=EASY_IDS.filter(id=>LISTS.some(l=>l.id===id)).sort(),n=dayNum(T10_FIRST,key)-2;
@@ -280,8 +365,8 @@ function dailyList(key){if(TWIST_DAYS[key]&&LISTS.some(l=>l.id===TWIST_DAYS[key]
   if(n<FIRST_ROUND.length)return shuffle(FIRST_ROUND,rngFrom(seedOf('top10-cycle-0')))[Math.max(n,0)];
   const m=n-FIRST_ROUND.length,r2=round2();
   if(m<r2.length)return listById(r2[m]);
-  const m2=m-r2.length,len=DAILY_LISTS.length,cycle=1+Math.floor(m2/len);
-  return shuffle(DAILY_LISTS,rngFrom(seedOf('top10-round-'+cycle)))[m2%len]}
+  const m2=m-r2.length,pool=DAILY_LISTS.filter(l=>!OFF_CAP.includes(l.id)),len=pool.length,cycle=1+Math.floor(m2/len);
+  return shuffle(pool,rngFrom(seedOf('top10-round-'+cycle)))[m2%len]}
 // the second round (from 2026-11-06) keeps the order it began with; from R2_CHANGE on, the lists taken out are skipped
 const R2_CHANGE='2026-11-07';
 const ROUND2_ORDER=["beer-hi","forest-lo-as","age-lo-af","cpi-hi-af","dens-lo-eu","hdi-hi-eu","elev-hi-eu","elev-lo-am","lat-lo-am","landb-hi-as","co2tot-hi-as","gdptot-hi-eu","life-hi-af","name-hi-eu","area-lo-eu","life-lo","name-lo-as","pop-hi-af","wine-hi","forestkm-hi-as","rice-hi","capshare-hi-am","urban-hi-as","area-hi-af","age-lo","nuke-hi","capshare-hi-eu","dens-hi-af","olympc-hi-as","age-lo-eu","hdi-hi-as","area-lo-am","coffee-hi","olymp-hi-as","cap-hi-eu","urban-lo-am","pop-lo-eu","pop-lo-as","elev-hi-am","mil-hi","landb-lo","urban-hi-eu","pop-hi","gdptot-lo-as","pop-hi-am","life-lo-as","gdptot-hi-am","olymp-hi-af","urban-hi-am","co2-hi","lat-hi-eu","life-hi-as","coast-hi-eu","age-hi-am","gdptot-lo-eu","cap-hi-as","hdi-hi-af","hdi-hi","forest-hi","lat-lo-as","coast-lo-as","cars-hi","landb-lo-eu","co2-lo-as","forestkm-hi-am","elev-lo-eu","lat-hi-as","mcdpc-hi","olympc-hi","forest-lo","nb-hi","cap-lo-as","dens-hi-as","tour-hi","life-lo-eu","gdptot-lo-af","hdi-lo-as","life-hi-eu","forest-hi-as","gas-hi","elev-lo","cpi-lo-eu","name-hi","life-lo-af","mcd-hi","tower-hi","age-hi-as","cap-lo-eu","co2-lo","forest-hi-eu","hdi-hi-am","lat-lo-eu","lat-lo-af","nb-hi-am","olymp-hi","gdp-lo-as","forestkm-hi","age-hi-af","area-hi-am","pop-lo","landb-lo-as","dens-lo","age-lo-as","forestkm-hi-af","gdptot-lo-am","gdp-lo","forest-hi-am","pop-lo-af","elev-lo-af","area-hi-as","co2-hi-as","forest-lo-am","life-lo-am","coast-hi-as","hdi-lo-af","cpi-hi-as","coast-hi-am","olympc-hi-af","urban-lo-as","coast-lo","urban-lo-eu","dens-hi","gdp-lo-am","olymp-hi-am","capshare-hi","forest-lo-af","gdp-hi-af","cap-lo-af","cpi-hi-eu","urban-lo-af","forest-hi-af","area-lo","area-lo-af","landb-lo-af","capshare-hi-as","capshare-hi-af","dens-hi-eu","elev-lo-as","hdi-lo-eu","age-hi-eu","cap-lo-am","landb-hi-af","gold-hi","co2tot-hi-am","gdp-hi-am","cap-hi-af","co2-hi-af","elev-hi-as","hdi-lo-am","area-lo-as","area-hi-eu","co2tot-hi","cpi-lo-af","gdp-hi-as","cap-hi-am","temp-lo","nobel-hi","forest-lo-eu","cpi-hi-am","forestkm-hi-eu","cpi-lo-as","landb-lo-am","cap-hi","ogold-hi","olympc-hi-eu","landb-hi-am","gdp-hi-eu","co2tot-hi-eu","steel-hi","coast-hi","dens-lo-af","landb-hi","elev-hi-af","landb-hi-eu","elev-hi","coast-hi-af","co2-lo-am","gdptot-hi-as","gdptot-lo","area-hi","gdptot-hi","gdp-hi","lat-hi-am","wc-hi","hdi-lo","lat-lo","life-hi","pop-hi-as","co2tot-hi-af","name-lo","co2-lo-eu","pop-lo-am","urban-hi-af","name-lo-am","gdp-lo-eu","age-lo-am","coast-lo-am","co2-hi-am","coast-lo-af","pop-hi-eu","gdptot-hi-af","olymp-hi-eu","cpi-lo-am","cap-lo","coast-lo-eu","name-lo-af","cpi-lo","lat-hi-af","oil-hi","urban-hi","urban-lo","age-hi","dens-hi-am","gdp-lo-af","dens-lo-am","dens-lo-as","life-hi-am","lat-hi","cpi-hi","olympc-hi-am","co2-hi-eu","co2-lo-af"];
@@ -292,12 +377,13 @@ const TWIST_DAYS={'2026-11-29':'popvow-hi','2026-12-01':'popnoa-hi','2026-12-03'
 const NEW6_FROM='2027-01-17',NEW6=['capel-hi','temp-hi','ll-area-hi','volc-hi','sheeppc-hi','imm-hi','spanish-hi'];
 function round2(){if(R2)return R2;const k=dayNum(R2_CHANGE,T10_FIRST)-1-FIRST_ROUND.length,ok=new Set(DAILY_LISTS.map(l=>l.id));
   R2=[...ROUND2_ORDER.slice(0,k),...ROUND2_ORDER.slice(k).filter(id=>ok.has(id)&&!NEW6.includes(id))];
+  const kc=dayNum(OFF_CAP_FROM,T10_FIRST)-1-FIRST_ROUND.length;R2=[...R2.slice(0,kc),...R2.slice(kc).filter(id=>!OFF_CAP.includes(id))];
   const k6=dayNum(NEW6_FROM,T10_FIRST)-1-FIRST_ROUND.length;NEW6.filter(id=>ok.has(id)).forEach((id,i)=>R2.splice(k6+i*5,0,id));
   return R2}
 // Solo: a random list you have not played on this device yet (never today's daily); when all were played, they all come back
 function soloList(){const seen=new Set(load('t10-seen',[])),cur=S&&S.list,today=(dailyList(todayKey())||{}).id;
-  let o=LISTS.filter(x=>!seen.has(x.id)&&x.id!==cur&&x.id!==today);
-  if(!o.length){store('t10-seen',[]);o=LISTS.filter(x=>x.id!==cur&&x.id!==today)}
+  let o=LISTS.filter(x=>!OFF_CAP.includes(x.id)&&!seen.has(x.id)&&x.id!==cur&&x.id!==today);
+  if(!o.length){store('t10-seen',[]);o=LISTS.filter(x=>!OFF_CAP.includes(x.id)&&x.id!==cur&&x.id!==today)}
   return o[Math.floor(Math.random()*o.length)]}
 function markSeen(id){const s=load('t10-seen',[]);if(!s.includes(id)){s.push(id);store('t10-seen',s)}}
 function newGame(mode,l,day){
@@ -348,8 +434,8 @@ const archiveView=()=>header('Top <span>10</span>','Archive')+archiveHTML({first
 const wordKeys=c=>c.wk||(c.wk=c.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w,i,a)=>a.slice(i).join('')).slice(1));
 const hit=(c,k)=>c.k.startsWith(k)||c.ak.some(a=>a.startsWith(k))||(k.length>=2&&wordKeys(c).some(w=>w.startsWith(k)));
 const WO=(r,q,p)=>window.Geomingo&&Geomingo.withOld?Geomingo.withOld(r,q,p):r;
-function matches(q){const k=N(q),l=listById(S.list);if(!k)return[];const pool=SOVC.filter(c=>!l.reg||l.reg.in(c));return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
-function suggHTML(){if(!query)return KB?'<li class="hint">Type the first letters of a country, then tap it here.</li>':'';const res=matches(query);
+function matches(q){const k=N(q),l=listById(S.list);if(k.length<2)return[];const pool=SOVC;return WO(pool.filter(c=>hit(c,k)).slice(0,8),q,pool)}
+function suggHTML(){if(query.trim().length<2)return KB?'<li class="hint">Type the first letters of a country, then tap it here.</li>':'';const res=matches(query);
   if(!res.length){const l=listById(S.list),k=N(query),out=l.reg&&(SOVC.find(c=>hit(c,k))||WO([],query,SOVC)[0]);
     return `<li class="hint" style="padding:8px 2px">${out?`${esc(out.n)} is not in ${esc(l.reg.name)}: only countries in ${esc(l.reg.name)} count in this list.`:`No country matches “${esc(query)}”.`}</li>`}
   return res.map(c=>{const f=S.found.includes(c.c),w=S.wrong.includes(c.c);
@@ -363,6 +449,7 @@ function guess(code){if(!S||S.over)return;const c=byCode[code];
   if(S.mode==='online'){onlineGuess(code);return}
   const i=S.top.indexOf(code);
   if(i>=0&&tailFull(listById(S.list),S.top,S.found,code)){const t=tail(listById(S.list),S.top);say(tKey(),'think','Hold on.',`${c.n} is #${t.p} too, but ${t.n>1?"those boxes are":"that box is"} already filled. No life lost.`);render();return}
+  if(i<0&&unmeasured(listById(S.list),code)){say(tKey(),'think','Not measured.',`${c.n} has no figure in this list, so no life lost. Try another. `+livesTxt());render();return}
   if(i>=0){S.found.push(code);fresh=code;Geomingo.stamp('top10',c.n,'#'+placeOf(listById(S.list),code),code);if(S.found.length>=10){S.over=true;S.won=true}}
   else{S.wrong.push(code);if(!S.nolives){S.lives--;if(S.lives<=0)S.over=true}}
     save();render();if(S.over)window.scrollTo(0,0);
@@ -401,7 +488,7 @@ const evId=()=>Math.random().toString(36).slice(2,9);
 const pinStyle=i=>`background:var(--p${i%6})`;
 const lobbyOrder=r=>Object.entries(r.players||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(x=>x[0]);
 const topOf=id=>topCodes(listById(id));
-const randomList=not=>{const o=LISTS.filter(x=>x.id!==not);return o[Math.floor(Math.random()*o.length)].id};
+const randomList=not=>{const o=LISTS.filter(x=>x.id!==not&&!OFF_CAP.includes(x.id));return o[Math.floor(Math.random()*o.length)].id};
 function saveSetup(){const el=$('fname');if(el)setup.fname=el.value.trim().slice(0,16);store('t10-setup',{fname:setup.fname,timer:setup.timer})}
 const ACN=()=>{const a=window.Geomingo&&Geomingo.account;return a&&a.user&&a.name?String(a.name).trim().slice(0,16):(Geomingo.party&&Geomingo.party.name())||''};
 function needName(){saveSetup();const an=ACN();if(an){setup.fname=an;return false}if(setup.fname)return false;
@@ -481,6 +568,7 @@ function advance(r){const order=r.order,len=order.length;r.mc=(r.mc||0)+1;
   if(next<0)next=(t+1)%len;
   r.turn=next;r.deadline=r.cfg.timer?now()+r.cfg.timer*1000:0}
 async function onlineGuess(code){const c=byCode[code];let note='';
+  if(unmeasured(listById(S.list),code)){toast(c.n+' has no figure in this list: not a miss. Try another.');return}
   try{const res=await roomRef.transaction(r=>{
       if(!r)return r;
       if(r.status!=='playing'){note='over';return}
@@ -538,7 +626,7 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 // "Where the numbers come from": after the wrong answers, before the quick rules
 const srcHTML='';
 function askHTML(tkt){const l=listById(S.list);
-  return `<p class="t10q">${esc(l.title)}</p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
+  return `<p class="t10q">${esc(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
 // the answer box (and Pass / Give up): right under the ten rows, before the wrong answers
 function controlsHTML(){if(S.over)return '';const on=S.mode==='online',mine=!on||S.turn===S.me;
   if(KB)return `<div class="kbgu">${mine?askBtnHTML():''}${on&&mine?'<button class="ghost" id="opass">Pass</button>':''}</div>`;
@@ -566,6 +654,7 @@ function shortFig(t){return t.replace(/\d{1,3}(?:\.\d{3}){2,}(?:,\d+)?/g,m=>{con
   .replace(/ inhabitants per km²/g,'/km²').replace(/ inhabitants/g,' inhab.').replace(/ tonnes/g,' t').replace(/ neighbours/g,' nbrs').replace(/ vehicles/g,' cars')}
 // why a country has no figure in a list, shown instead of a number
 function noFigure(l,code){const id=l.id.replace(/-(eu|as|af|am)$/,''),c=byCode[code];
+  if(l.reg&&!l.reg.in(c))return 'not in '+l.reg.name;
   if(id==='coast-lo'&&D('coast')(c)===0)return 'landlocked';
   if(id==='ll-area-hi'&&!c.ll)return 'has a coast';
   if(id==='landb-lo'&&D('landb')(c)===0)return 'no land border';
@@ -576,6 +665,8 @@ function noFigure(l,code){const id=l.id.replace(/-(eu|as|af|am)$/,''),c=byCode[c
   if(id==='areashort-hi'&&c.letters.length>5)return 'name too long';
   if(id==='spanish-hi')return 'not in report';
   return 'not measured'}
+// a country of the list's region with no figure at all (e.g. Monaco in the Corruption Perceptions Index): not a miss, no life lost
+const unmeasured=(l,code)=>placeOf(l,code)===0&&noFigure(l,code)==='not measured';
 function wrongsHTML(){const l=listById(S.list),r=ranking(l),val=Object.fromEntries(r.map(x=>[x.c,x.v])),on=S.mode==='online';
   const who=c=>on&&S.by[c]!=null&&S.players[S.by[c]]?S.players[S.by[c]].name:'',pc=c=>`--pc:var(--p${S.by[c]%6})`;let h='';
   // wrong answers: sorted by their real place, each showing its place first and its figure, like the rows above
@@ -688,7 +779,7 @@ function resultHTML(body){const v=verdict();
     :`${SHARE_BTN}<div class="row-btns sharerow"><button class="ghost" id="again" style="flex:1">New list</button></div>`}
     ${S.mode==='daily'?`<span class="label">Your daily lists</span>${statsHTML()}`:''}</section>${S.mode==='daily'?rankingHTML():''}`}
 // today's ranking (signed-in players, first try of the day): countries found, then fewer misses, then who finished first
-const rankingHTML=()=>Geomingo.account.rankingHTML('top10',{what:'list',score:r=>[EU(Geomingo.rowKm('top10',r,todayKey()))+' km',r.s+'/10'+(r.s>=10&&!r.m?' +20':'')],how:'10 km an answer; +20 km for all 10 with no misses.'});
+const rankingHTML=()=>Geomingo.account.rankingHTML('top10',{what:'list',score:r=>[EU(Geomingo.rowKm('top10',r,todayKey()))+' km',r.s+'/10'+(r.s>=10&&!r.m?' +20':'')]});
 // signed in or out, today's result arrived from another device, the ranking moved: show it (not while typing)
 Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&S&&S.mode==='daily'){const d=dailySaved();if(d){S=d;liveKey=''}}
   if(!typing&&!roomCode&&(view==='home'||view==='game'&&S&&S.over))render()});
@@ -722,6 +813,7 @@ function bind(){
   if($('rules'))$('rules').onclick=()=>dialog('How to play',rulesHTML());
   // give up: the list ends as it stands and the full ranking is shown
   bindGiveUp(()=>{if(!S||S.over||S.mode==='online')return;S.over=true;query='';typing=false;if(view==='home')view='game';save();render();window.scrollTo(0,0)});
+  if($('t10info'))$('t10info').onclick=()=>{const l=listById(S.list);dialog('About this list',explainHTML(l))};
   if($('src'))$('src').onclick=()=>{const l=listById(S.list);dialog(esc(l.title),`<p>${esc(l.src)}</p><p class="hint">Independent countries only. Countries the source does not measure have no place.</p>`)};
   // phones: the ten places in two columns while you play; the button (or an empty place) opens the answer sheet
   document.body.classList.toggle('kbon',!!(KB&&S&&!S.over&&document.querySelector('.t10list')));

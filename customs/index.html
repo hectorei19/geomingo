@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,15 +88,15 @@
 .cpre{display:flex;gap:6px;width:100%}
 .cpre i{flex:1;aspect-ratio:3/4;border-radius:8px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="../shared/data.js?v=202611141100"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="../shared/data.js?v=202612012230"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -224,7 +224,7 @@ const GROUPS2=[
   // 5 The obvious
   GROUPS1[4]];
 // daily and archive games before FIX_FROM (data/countries.js) use the data as it was then, so their clues stay the same
-function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay(D.date)?dataAsBefore(()=>f(c)):f(c),v=(q.v||[])[i];
+function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay2(D.date)?dataAsBefore(()=>f(c),fixedDay(D.date)?1:0):f(c),v=(q.v||[])[i];
   // old saves without v: always the same pick for the country
   const x=o[(v!=null?v:seedOf(q.c+i))%o.length];
   return x[2]?{ico:i+1,lab:'Flag',main:'',sub:'',flag:q.c}:{ico:i+1,lab,main:x[0],sub:x[1]}}
@@ -236,10 +236,10 @@ function cluesHTML(q){const done=q.st!=='play';
 
 /* answering: the same box as in the other games */
 const wkeys=c=>c.wk||(c.wk=c.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w,i,a)=>a.slice(i).join('')).slice(1));
-function matches(t){const k=N(t);if(!k)return [];
+function matches(t){const k=N(t);if(k.length<2)return [];
   const ex=[],st=[],wd=[],ins=[];for(const c of SOV){if(c.k===k||c.ak.includes(k))ex.push(c);else if(c.k.startsWith(k)||c.ak.some(a=>a.startsWith(k)))st.push(c);else if(k.length>=2&&wkeys(c).some(w=>w.startsWith(k)))wd.push(c);else if(k.length>=3&&(c.k.includes(k)||c.ak.some(a=>a.includes(k))))ins.push(c)}
   return (window.Geomingo&&Geomingo.withOld||(r=>r))([...ex,...st,...wd,...ins].slice(0,6),t,SOV)}
-function suggHTML(q){if(!query)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=matches(query);
+function suggHTML(q){if(query.trim().length<2)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the country.</li>':'';const res=matches(query);
   if(!res.length)return `<li class="hint" style="padding:8px 2px">No country matches “${esc(query)}”.</li>`;
   return res.map(c=>{const t=q.tries.includes(c.c);return `<li><button data-g="${c.c}" ${t?'disabled':''}>${esc(c.n)}${t?'<span class="tag">not it</span>':''}</button></li>`}).join('')}
 function answerBoxHTML(q){
@@ -342,7 +342,7 @@ function resultHTML(G){const p=pointsOf(G),v=verdict(G);
 // the summary under a finished game: who each traveller was
 const summaryHTML=G=>`<section class="panel"><span class="label">The travellers</span>${G.qs.map(revealHTML).join('')}</section>`;
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong answers, then who finished first
-const rankingHTML=()=>Geomingo.account.rankingHTML('customs',{what:'game',score:r=>[EU(Geomingo.rowKm('customs',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')],how:'20, 15, 10, 5 or 3 km an answer, by the clues you needed; +20 km if all 5 at the first clue.'});
+const rankingHTML=()=>Geomingo.account.rankingHTML('customs',{what:'game',score:r=>[EU(Geomingo.rowKm('customs',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
 Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&D.date===todayKey()){D=dailyGame();liveKey=''}
   if(!typing&&(view==='home'||view==='daily'&&D&&D.over))render()});
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}

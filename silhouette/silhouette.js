@@ -40,7 +40,7 @@ function silSVG(code, rot, cls) {
 // the answer box: countries named exactly by what was typed, then those whose name starts with it, then contain it
 function searchCountries(q, pool, max) {
   const k = norm(q);
-  if (!k) return [];
+  if (k.length < 2) return [];
   const list = pool || COUNTRIES, exact = [], starts = [], words = [], inside = [];
   const wkeys = c => c.wk || (c.wk = c.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/).filter(Boolean).map((w, i, a) => a.slice(i).join('')).slice(1));
   for (const c of list) {

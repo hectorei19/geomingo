@@ -47,7 +47,7 @@ function silhouette(L){return {
     if(JSON.stringify(x[L])===JSON.stringify(j))return false;x[L]=j;x.over=true;put('sil-daily',x);return true}}}
 // ranking score: s more is better, m fewer is better (then whoever finished first)
 const ADAPT={
-  connections:simple('cx-hist','cx-daily',S=>({s:(S.found||[]).length,m:S.mistakes||0,h:+S.hc||0})),
+  connections:simple('cx-hist','cx-daily',S=>({s:(S.found||[]).length,m:(S.mistakes||0)+(+S.hc||0)})),
   top10:simple('t10-hist','t10-daily',S=>({s:(S.found||[]).length,m:(S.wrong||[]).length})),
   'sil-easy':silhouette('easy'),'sil-normal':silhouette('normal'),'sil-hard':silhouette('hard'),
   customs:simple('cu-hist','cu-daily',S=>({x3:(S.qs||[]).some(q=>q.x3)?1:0,s:(S.qs||[]).reduce((n,q)=>n+G.clFlag(q),0),r:(S.qs||[]).filter(q=>q.st==='right').length,m:(S.qs||[]).reduce((n,q)=>n+(q.tries||[]).length,0)})),
@@ -403,11 +403,11 @@ function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return
   const pts=[];for(let v=0;v<=110;v+=2)pts.push([v,dens(v)]);const mx=Math.max(...pts.map(q=>q[1]))||1,Y=d=>B-d/mx*(H-30);
   const line=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(''),my=Y(dens(km));
   const area='M'+X(0)+' '+B+pts.filter(q=>q[0]<=km).map(q=>'L'+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')+'L'+X(km).toFixed(1)+' '+my.toFixed(1)+'L'+X(km).toFixed(1)+' '+B+'Z';
-  return '<div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
+  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
     '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(km).toFixed(1)+'" x2="'+X(km).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
     '<circle cx="'+X(km).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(km).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span>0 km</span><span>50</span><span>100</span></div></div>'}
-function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Today's ranking";
+    '<div class="crv-x"><span>0 km</span><span>50</span><span>100</span></div></div></section>'}
+function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
   const row=(r,k)=>{const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
@@ -415,7 +415,7 @@ function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{}
   const cv=curveHTML(g),podium=u===null&&cv;   // a guest with the curve sees no names: the names are for signed-in players
   const foot=!u?'<button class="primary" data-gm-signin>'+(podium?'Sign in to see the ranking':'See my place')+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
     :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':'';
-  return '<section class="panel lb"><span class="label">'+esc(title)+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+cv+
+  return cv+'<section class="panel lb"><span class="label">'+esc(title)+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+
     (podium?'':rows.length?(u===null?lockList(rows.slice(0,10).map(row)):'<ol class="lbl">'+list+'</ol>')+(o.how?'<p class="hint">'+esc(o.how)+'</p>':''):'<p class="hint">Nobody in today\'s ranking yet.</p>')+foot+'</section>'}
 
 /* ---- the ranking visas of the GeoPass (Gold medal, First to arrive, Fastest of the day…) ----

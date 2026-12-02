@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202611272100"></script>
-<script src="../brand/account.js?v=202611272245"></script>
+<script src="../brand/mingo.js?v=202611280955"></script>
+<script src="../brand/account.js?v=202612021900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,16 +83,16 @@
 .hcmp .mini{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;color:var(--gold);font-size:1.3rem;background:var(--bg)}
 .hcmp img{width:52px;height:auto;align-self:center;border-radius:3px}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202611272245">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612021900">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611262300"></script>
-<script src="../shared/data.js?v=202611141100"></script>
-<script src="../capitals/data.js?v=202611211600"></script>
+<script src="../data/countries.js?v=202611302300"></script>
+<script src="../shared/data.js?v=202612012230"></script>
+<script src="../capitals/data.js?v=202611302300"></script>
 <script src="clues.js?v=202611220900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -194,10 +194,10 @@ function newsHTML(q,last){const cl=shown(q);
 // a capital already on the compass (a clue or a wrong guess) can't be the answer
 const onCompass=(q,c)=>q.tries.includes(c)||shown(q).some(x=>x.c===c);
 const KEYS=CITIES.map(x=>({x,k:[x.n,...(x.al||[])].map(N)}));
-function matches(t){const k=N(t);if(!k)return [];
+function matches(t){const k=N(t);if(k.length<2)return [];
   const ex=[],st=[],ins=[];for(const o of KEYS){if(o.k.includes(k))ex.push(o.x);else if(o.k.some(a=>a.startsWith(k)))st.push(o.x);else if(k.length>=3&&o.k.some(a=>a.includes(k)))ins.push(o.x)}
   const by=(a,b)=>a.n.localeCompare(b.n);return [...ex.sort(by),...st.sort(by),...ins.sort(by)].slice(0,6)}
-function suggHTML(q){if(!query)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the capital.</li>':'';const res=matches(query);
+function suggHTML(q){if(query.trim().length<2)return SHEETS?'<li class="hint" style="padding:8px 2px">Start typing, then tap the capital.</li>':'';const res=matches(query);
   if(!res.length)return `<li class="hint" style="padding:8px 2px">No capital matches “${esc(query)}”.</li>`;
   return res.map(x=>{const t=onCompass(q,x.c);return `<li><button data-g="${x.c}" ${t?'disabled':''}>${esc(x.n)} <small style="opacity:.7">· ${esc(coName(x))}</small>${t?'<span class="tag">on the compass</span>':''}</button></li>`}).join('')}
 function answerBoxHTML(q){
@@ -320,7 +320,7 @@ function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   return `${Geomingo.doneTicket('compass',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('compass')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong guesses, then who finished first
-const rankingHTML=()=>Geomingo.account.rankingHTML('compass',{what:'game',score:r=>[EU(Geomingo.rowKm('compass',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')],how:'20, 15, 10, 5 or 3 km an answer, by the clues and guesses you needed; +20 km if all 5 at the first clue.'});
+const rankingHTML=()=>Geomingo.account.rankingHTML('compass',{what:'game',score:r=>[EU(Geomingo.rowKm('compass',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
 Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&D.date===todayKey()){D=dailyGame();liveKey=''}
   if(!typing&&(view==='home'||view==='daily'&&D&&D.over))render()});
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
