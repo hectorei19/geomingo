@@ -26,6 +26,7 @@ h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02e
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:6px;margin:16px 0 4px}
 .tabs button{flex:1;font:600 14px var(--body);background:var(--page);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 0;cursor:pointer}
+.tabs.sec button{border-radius:10px;font-size:13px}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
@@ -48,6 +49,11 @@ h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02e
 .meter i{display:block;height:100%;background:var(--green)}
 @media (max-width:420px){.row{grid-template-columns:78px 1fr 112px;gap:8px}}
 .game .sub{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.prow{display:grid;grid-template-columns:1fr 78px 78px 60px;gap:6px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.prow span+span,.prow b{text-align:right;font-family:var(--type)}
+.prow.ph{color:var(--muted);font-size:12px}
+.prow.pt{border-bottom:0;font-weight:700}
+@media (max-width:420px){.prow{grid-template-columns:1fr 64px 64px 52px}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:4px 0 10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 code{font-family:var(--type);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;word-break:break-all}
@@ -67,7 +73,7 @@ const G=Geomingo,A=G.account,$=id=>document.getElementById(id),esc=G.esc;
 // the pages counted (st/<day>/<page>): the home page and every game, by the folder of its address
 const PAGES=[{p:'home',name:'Página de inicio'}].concat(G.GAMES.map(g=>({p:g.path.replace(/\/$/,''),name:g.name})));
 const MODES=[['daily','Hoy'],['solo','Practice'],['friends','With friends']];
-let range=1,data=null,state='wait',err='';   // state: wait | out | denied | ok | error
+let tab='r',range=1,data=null,state='wait',err='';   // state: wait | out | denied | ok | error
 try{range=+localStorage.getItem('gm-st-range')||1}catch(e){}
 const n=x=>window.EU?EU(x):String(x);
 function header(){$('top').innerHTML=G.header({game:'Stats'});const b=$('brand');if(b)b.onclick=()=>scrollTo(0,0)}
@@ -79,6 +85,15 @@ function load(){const from=days(30)[0];state='wait';draw();
     .then(s=>{data=s.val()||{};state='ok';draw()})
     .catch(e=>{state=/permission/i.test(String(e&&e.message||e))?'denied':'error';err=String(e&&e.message||e);draw()})}
 
+// daily players per game: total = Firebase dist (everyone who finished the daily), signed-in = rows in that game's daily ranking (lb/...)
+const LBP={borderline:'leaderboard',citygrid:'lb/capitals',connections:'lb/connections',top10:'lb/top10',silhouette:'lb/sil-normal',customs:'lb/customs',flagpie:'lb/flagpie',impostor:'lb/impostor',compass:'lb/compass'};
+const PD={};   // PD[day][game]={t,s}
+function loadPlayers(){const ds=days(range),jobs=[];
+  ds.forEach(d=>G.GAMES.forEach(g=>{if(PD[d]&&PD[d][g.id])return;
+    jobs.push(Promise.all([firebase.database().ref('dist/'+d+'/'+g.id).once('value'),firebase.database().ref(LBP[g.id]+'/'+d).once('value')]).then(([a,b])=>{
+      const v=a.val()||{};let t=0;for(let i=0;i<=10;i++)t+=+v['b'+i]||0;
+      const sg=b.numChildren();(PD[d]=PD[d]||{})[g.id]={t:Math.max(t,sg),s:sg}}).catch(()=>{(PD[d]=PD[d]||{})[g.id]={t:0,s:0}}))}));
+  if(jobs.length)Promise.all(jobs).then(()=>{if(state==='ok')draw()})}
 function sum(ds,page,k){let t=0;ds.forEach(d=>{const v=data[d]&&data[d][page]&&data[d][page][k];if(v)t+=v});return t}
 function allPages(ds,k){return PAGES.reduce((t,x)=>t+sum(ds,x.p,k),0)}
 function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
@@ -86,13 +101,15 @@ function pct(a,b){return b?Math.round(100*a/b)+'%':'–'}
 function bars(vals,labels){const max=Math.max(1,...vals);
   return '<div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'z')+'" style="height:'+(v?Math.max(4,100*v/max):2)+'%" title="'+esc(labels[i])+': '+v+'"></i>').join('')+'</div>'}
 
-function okHTML(){const ds=days(range);
+function okHTML(){const ds=days(range);loadPlayers();
   const views=allPages(ds,'view'),phone=allPages(ds,'phone'),comp=allPages(ds,'computer'),signed=allPages(ds,'in'),guest=allPages(ds,'guest');
   const fin=MODES.reduce((t,[m])=>t+allPages(ds,'fin-'+m),0);
-  let h='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  const S={r:'',j:'',c:'',g:''};let h='';const sec=k=>{S[k]+=h;h=''};
+  const top='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
   h+='<p class="note">Números anónimos: cuántas veces pasa cada cosa, sin nombres ni datos de las personas. Una persona que entra dos veces cuenta dos visitas.</p>';
   h+='<div class="tiles"><div class="tile"><b>'+n(views)+'</b><span>visitas</span></div><div class="tile"><b>'+n(fin)+'</b><span>partidas terminadas</span></div>'+
     '<div class="tile"><b>'+pct(phone,phone+comp)+'</b><span>desde el móvil</span></div><div class="tile"><b>'+pct(signed,signed+guest)+'</b><span>con sesión iniciada</span></div></div>';
+  sec('r');
   // signed-in players (counted once a day, at their first finished game)
   const pl=sum(ds,'_players','play'),nw=sum(ds,'_players','new'),bk=sum(ds,'_players','back');
   h+='<h3>Jugadores con cuenta</h3><div class="tiles"><div class="tile"><b>'+n(pl)+'</b><span>'+(range===1?'han jugado hoy':'días jugados')+'</span></div>'+
@@ -104,23 +121,33 @@ function okHTML(){const ds=days(range);
   h+='<div class="tiles" style="margin-top:8px;grid-template-columns:repeat(2,1fr)"><div class="tile"><b>'+pct(sum(c1,'_players','d1'),n1)+'</b><span>vuelven al día siguiente (de '+n(n1)+' nuevos)</span></div>'+
     '<div class="tile"><b>'+pct(sum(c7,'_players','d7'),n7)+'</b><span>siguen jugando a la semana (de '+n(n7)+' nuevos)</span></div></div>';
   h+='<p class="note">Cada jugador con cuenta se cuenta una vez al día, cuando termina su primera partida. «Vuelven al día siguiente» y «a la semana» miran a los nuevos de los últimos 30 días (siempre, sea cual sea la pestaña). El total de cuentas está en Firebase → Authentication.</p>';
+  // daily players per game: signed-in vs guests
+  const pr=G.GAMES.map(g=>{let t=0,sg=0,ok2=1;ds.forEach(d=>{const x=PD[d]&&PD[d][g.id];if(x){t+=x.t;sg+=x.s}else ok2=0});return {g,t,s:sg,ok:ok2}}),pt=pr.reduce((a,x)=>a+x.t,0),ps=pr.reduce((a,x)=>a+x.s,0);
+  h+='<h3>Jugadores por juego</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div class="tile"><b>'+n(ps)+'</b><span>con cuenta</span></div><div class="tile"><b>'+n(pt-ps)+'</b><span>sin cuenta</span></div><div class="tile"><b>'+n(pt)+'</b><span>total</span></div></div><div class="box"><div class="prow ph"><span></span><span>Con cuenta</span><span>Sin cuenta</span><span>Total</span></div>'+
+    pr.map(x=>'<div class="prow"><span>'+esc(x.g.name)+'</span><span>'+(x.ok?n(x.s):'…')+'</span><span>'+(x.ok?n(x.t-x.s):'…')+'</span><b>'+(x.ok?n(x.t):'…')+'</b></div>').join('')+
+    '<div class="prow pt"><span>Total</span><span>'+n(ps)+'</span><span>'+n(pt-ps)+'</span><b>'+n(pt)+'</b></div></div>'+
+    '<p class="note">'+(range===1?'Hoy':'Suma de los '+range+' días')+': personas que han terminado el Daily de cada juego. «Con cuenta» sale del ranking de ese juego; «sin cuenta» es el resto. Una persona que juega varios juegos cuenta en cada uno; los totales de arriba suman todos los juegos. <b>Los invitados se empezaron a contar la noche del 2 de diciembre: hasta el 3 de diciembre (primer día completo) los «sin cuenta» salen de menos.</b></p>';
   // each person's day: how many of today's games, and the streak
   const gN=i=>sum(ds,'_day','g'+i),ppl=gN(1),line=(l,v,of)=>'<div class="row"><span class="m">'+l+'</span><span class="meter"><i style="width:'+(of?Math.min(100,100*v/of):0)+'%"></i></span><span class="n">'+n(v)+' · '+pct(v,of)+'</span></div>';
   h+='<h3>Cuánto juega cada persona al día</h3><div class="box">'+line('1 juego',gN(1)-gN(2),ppl)+line('2 a 4',gN(2)-gN(5),ppl)+line('5 a 8',gN(5)-gN(9),ppl)+line('los 9',gN(9),ppl)+
     '<div style="height:8px"></div>'+line('racha 3+',sum(ds,'_day','s3'),ppl)+line('racha 7+',sum(ds,'_day','s7'),ppl)+'</div>';
   h+='<p class="note">Todos, con o sin cuenta: cada móvil u ordenador cuenta una vez al día ('+n(ppl)+'), con los juegos de hoy que terminó. La racha es la del Daily en ese momento.</p>';
+  sec('j');
   // new people and sharing
   const shares=PAGES.reduce((t,x)=>t+MODES.reduce((u,[m])=>u+sum(ds,x.p,'share-'+m),0),0),ng=sum(ds,'_day','new-game'),nn=ng+sum(ds,'_day','new-home')+sum(ds,'_day','new-other');
   h+='<h3>Gente nueva y compartir</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="tile"><b>'+n(nn)+'</b><span>personas nuevas</span></div>'+
     '<div class="tile"><b>'+n(ng)+'</b><span>entran directas a un juego</span></div><div class="tile"><b>'+n(shares)+'</b><span>veces compartido</span></div></div>';
   h+='<p class="note">«Personas nuevas»: un móvil u ordenador que abre Geomingo por primera vez. Si entra directo a un juego y no a la página de inicio, casi siempre viene de un resultado compartido. «Compartido»: cada vez que alguien pulsa Share.</p>';
+  sec('c');
   // visits by day (or by hour today)
   if(range===1){h+='<h3>Visitas de hoy por hora</h3>'}else{h+='<h3>Visitas por día</h3>';const v=ds.map(d=>PAGES.reduce((t,x)=>t+((data[d]&&data[d][x.p]&&data[d][x.p].view)||0),0));
     h+='<div class="box">'+bars(v,ds)+'<div class="axis"><span>'+esc(ds[0].slice(8)+'/'+ds[0].slice(5,7))+'</span><span>hoy</span></div></div>'}
+  sec('r');
   // what time people play
   const hrs=[];for(let i=0;i<24;i++)hrs.push(sum(ds,'_hour','h'+i));
   if(range!==1)h+='<h3>A qué hora juega la gente</h3>';
   h+='<div class="box">'+bars(hrs,hrs.map((_,i)=>i+':00'))+'<div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><p class="note" style="margin:8px 0 0">Hora de España.</p></div>';
+  sec('c');
   // each game
   h+='<h3>Cada juego</h3><div class="legend"><span><i style="background:var(--green)"></i>terminadas de las abiertas</span><span>abiertas → terminadas · rendidas</span></div><div class="games">';
   const rows=PAGES.map(x=>({x,v:sum(ds,x.p,'view')})).sort((a,b)=>b.v-a.v);
@@ -134,7 +161,8 @@ function okHTML(){const ds=days(range);
       if(ct)h+='<p class="sub">Rondas del Daily: '+C.slice(0,5).map((v,i)=>(i+1)+'ª pista '+pct(v,ct)).join(' · ')+' · <b>no acertadas '+pct(C[5],ct)+'</b></p>'}
     h+='</div>'});
   h+='</div><p class="note" style="margin-top:18px">«Abiertas» cuenta la primera vez que alguien ve Hoy, Practice o With friends en esa visita. «Terminadas» cuenta las partidas acabadas (ganadas o perdidas). «Rendidas» cuenta los Give up / End game (también salen en terminadas). Visitas, países y de dónde viene la gente: en Cloudflare Web Analytics.</p>';
-  return h}
+  sec('g');const T=[['r','Resumen'],['j','Jugadores'],['c','Crecimiento'],['g','Juegos']];
+  return top+'<div class="tabs sec">'+T.map(([k,l])=>'<button data-s="'+k+'" class="'+(k===tab?'on':'')+'">'+l+'</button>').join('')+'</div>'+S[tab]}
 
 function draw(){const u=A&&A.user,el=$('app');let h='';
   if(state==='out')h='<div class="box" style="margin-top:20px"><p>Esta página es solo para el dueño de Geomingo. Inicia sesión con tu cuenta de Google para ver los números.</p><button class="btn" id="in">Sign in with Google</button></div>';
@@ -148,6 +176,7 @@ function draw(){const u=A&&A.user,el=$('app');let h='';
   el.innerHTML=h;
   if($('in'))$('in').onclick=()=>A.signIn();
   if($('copy'))$('copy').onclick=copyRules;
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab=b.dataset.s;draw();scrollTo(0,0)});
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;try{localStorage.setItem('gm-st-range',range)}catch(e){}draw()})}
 
 // the site's rules (countries/database.rules.json) with this account as the one that can read st/
