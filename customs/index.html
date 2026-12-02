@@ -123,7 +123,7 @@ const isNew=G=>G.qs.some(q=>q.x3);
 // v: which clue of each group this traveller gives (picked once, so a saved game keeps its clues)
 const newQ=(c,rand,day)=>{rand=rand||Math.random;return Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{})};   // day: a daily's day (none: Practice, With friends)
 // new clue order from CL5_FROM (Héctor 2026-11-26): passport stamp, size, daily life, the map, the obvious. Travellers made before (g2 missing) keep GROUPS1.
-const CL5_FROM='2026-11-27',CL6_FROM='2026-11-28';   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
+const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03';   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
 let query='',typing=false;
 
 /* ---- the clues: five groups, from not obvious to obvious ----
