@@ -26,6 +26,7 @@ h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02e
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .tabs{display:flex;gap:6px;margin:16px 0 4px}
 .tabs button{flex:1;font:600 14px var(--body);background:var(--page);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 0;cursor:pointer}
+.tabs.sec button{border-radius:10px;font-size:13px}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
@@ -72,7 +73,7 @@ const G=Geomingo,A=G.account,$=id=>document.getElementById(id),esc=G.esc;
 // the pages counted (st/<day>/<page>): the home page and every game, by the folder of its address
 const PAGES=[{p:'home',name:'Página de inicio'}].concat(G.GAMES.map(g=>({p:g.path.replace(/\/$/,''),name:g.name})));
 const MODES=[['daily','Hoy'],['solo','Practice'],['friends','With friends']];
-let range=1,data=null,state='wait',err='';   // state: wait | out | denied | ok | error
+let tab='r',range=1,data=null,state='wait',err='';   // state: wait | out | denied | ok | error
 try{range=+localStorage.getItem('gm-st-range')||1}catch(e){}
 const n=x=>window.EU?EU(x):String(x);
 function header(){$('top').innerHTML=G.header({game:'Stats'});const b=$('brand');if(b)b.onclick=()=>scrollTo(0,0)}
@@ -103,10 +104,12 @@ function bars(vals,labels){const max=Math.max(1,...vals);
 function okHTML(){const ds=days(range);loadPlayers();
   const views=allPages(ds,'view'),phone=allPages(ds,'phone'),comp=allPages(ds,'computer'),signed=allPages(ds,'in'),guest=allPages(ds,'guest');
   const fin=MODES.reduce((t,[m])=>t+allPages(ds,'fin-'+m),0);
-  let h='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  const S={r:'',j:'',c:'',g:''};let h='';const sec=k=>{S[k]+=h;h=''};
+  const top='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
   h+='<p class="note">Números anónimos: cuántas veces pasa cada cosa, sin nombres ni datos de las personas. Una persona que entra dos veces cuenta dos visitas.</p>';
   h+='<div class="tiles"><div class="tile"><b>'+n(views)+'</b><span>visitas</span></div><div class="tile"><b>'+n(fin)+'</b><span>partidas terminadas</span></div>'+
     '<div class="tile"><b>'+pct(phone,phone+comp)+'</b><span>desde el móvil</span></div><div class="tile"><b>'+pct(signed,signed+guest)+'</b><span>con sesión iniciada</span></div></div>';
+  sec('r');
   // signed-in players (counted once a day, at their first finished game)
   const pl=sum(ds,'_players','play'),nw=sum(ds,'_players','new'),bk=sum(ds,'_players','back');
   h+='<h3>Jugadores con cuenta</h3><div class="tiles"><div class="tile"><b>'+n(pl)+'</b><span>'+(range===1?'han jugado hoy':'días jugados')+'</span></div>'+
@@ -129,18 +132,22 @@ function okHTML(){const ds=days(range);loadPlayers();
   h+='<h3>Cuánto juega cada persona al día</h3><div class="box">'+line('1 juego',gN(1)-gN(2),ppl)+line('2 a 4',gN(2)-gN(5),ppl)+line('5 a 8',gN(5)-gN(9),ppl)+line('los 9',gN(9),ppl)+
     '<div style="height:8px"></div>'+line('racha 3+',sum(ds,'_day','s3'),ppl)+line('racha 7+',sum(ds,'_day','s7'),ppl)+'</div>';
   h+='<p class="note">Todos, con o sin cuenta: cada móvil u ordenador cuenta una vez al día ('+n(ppl)+'), con los juegos de hoy que terminó. La racha es la del Daily en ese momento.</p>';
+  sec('j');
   // new people and sharing
   const shares=PAGES.reduce((t,x)=>t+MODES.reduce((u,[m])=>u+sum(ds,x.p,'share-'+m),0),0),ng=sum(ds,'_day','new-game'),nn=ng+sum(ds,'_day','new-home')+sum(ds,'_day','new-other');
   h+='<h3>Gente nueva y compartir</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="tile"><b>'+n(nn)+'</b><span>personas nuevas</span></div>'+
     '<div class="tile"><b>'+n(ng)+'</b><span>entran directas a un juego</span></div><div class="tile"><b>'+n(shares)+'</b><span>veces compartido</span></div></div>';
   h+='<p class="note">«Personas nuevas»: un móvil u ordenador que abre Geomingo por primera vez. Si entra directo a un juego y no a la página de inicio, casi siempre viene de un resultado compartido. «Compartido»: cada vez que alguien pulsa Share.</p>';
+  sec('c');
   // visits by day (or by hour today)
   if(range===1){h+='<h3>Visitas de hoy por hora</h3>'}else{h+='<h3>Visitas por día</h3>';const v=ds.map(d=>PAGES.reduce((t,x)=>t+((data[d]&&data[d][x.p]&&data[d][x.p].view)||0),0));
     h+='<div class="box">'+bars(v,ds)+'<div class="axis"><span>'+esc(ds[0].slice(8)+'/'+ds[0].slice(5,7))+'</span><span>hoy</span></div></div>'}
+  sec('r');
   // what time people play
   const hrs=[];for(let i=0;i<24;i++)hrs.push(sum(ds,'_hour','h'+i));
   if(range!==1)h+='<h3>A qué hora juega la gente</h3>';
   h+='<div class="box">'+bars(hrs,hrs.map((_,i)=>i+':00'))+'<div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><p class="note" style="margin:8px 0 0">Hora de España.</p></div>';
+  sec('c');
   // each game
   h+='<h3>Cada juego</h3><div class="legend"><span><i style="background:var(--green)"></i>terminadas de las abiertas</span><span>abiertas → terminadas · rendidas</span></div><div class="games">';
   const rows=PAGES.map(x=>({x,v:sum(ds,x.p,'view')})).sort((a,b)=>b.v-a.v);
@@ -154,7 +161,8 @@ function okHTML(){const ds=days(range);loadPlayers();
       if(ct)h+='<p class="sub">Rondas del Daily: '+C.slice(0,5).map((v,i)=>(i+1)+'ª pista '+pct(v,ct)).join(' · ')+' · <b>no acertadas '+pct(C[5],ct)+'</b></p>'}
     h+='</div>'});
   h+='</div><p class="note" style="margin-top:18px">«Abiertas» cuenta la primera vez que alguien ve Hoy, Practice o With friends en esa visita. «Terminadas» cuenta las partidas acabadas (ganadas o perdidas). «Rendidas» cuenta los Give up / End game (también salen en terminadas). Visitas, países y de dónde viene la gente: en Cloudflare Web Analytics.</p>';
-  return h}
+  sec('g');const T=[['r','Resumen'],['j','Jugadores'],['c','Crecimiento'],['g','Juegos']];
+  return top+'<div class="tabs sec">'+T.map(([k,l])=>'<button data-s="'+k+'" class="'+(k===tab?'on':'')+'">'+l+'</button>').join('')+'</div>'+S[tab]}
 
 function draw(){const u=A&&A.user,el=$('app');let h='';
   if(state==='out')h='<div class="box" style="margin-top:20px"><p>Esta página es solo para el dueño de Geomingo. Inicia sesión con tu cuenta de Google para ver los números.</p><button class="btn" id="in">Sign in with Google</button></div>';
@@ -168,6 +176,7 @@ function draw(){const u=A&&A.user,el=$('app');let h='';
   el.innerHTML=h;
   if($('in'))$('in').onclick=()=>A.signIn();
   if($('copy'))$('copy').onclick=copyRules;
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab=b.dataset.s;draw();scrollTo(0,0)});
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;try{localStorage.setItem('gm-st-range',range)}catch(e){}draw()})}
 
 // the site's rules (countries/database.rules.json) with this account as the one that can read st/
