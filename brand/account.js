@@ -409,7 +409,7 @@ function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return
   return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
     '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(km).toFixed(1)+'" x2="'+X(km).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
     '<circle cx="'+X(km).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(km).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span>0 km</span><span>50</span><span>100</span></div></div></section>'}
+    '<div class="crv-x"><span style="left:'+(100*X(0)/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*X(50)/W).toFixed(1)+'%">50</span><span style="left:'+(100*X(100)/W).toFixed(1)+'%">100+</span></div></div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
