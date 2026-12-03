@@ -764,8 +764,10 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
     ({faq:()=>g.openFaq(),contact:()=>g.openFeedback('Contact'),privacy:()=>g.openPrivacy(),sources:()=>{const c=document.getElementById('creditsbtn');c?c.click():g.openCredits()}})[b.dataset.gmFoot]()});
   const IG=LINKS;
   function put(){q=false;document.querySelectorAll('footer.foot').forEach(f=>{if(!f.querySelector('.gm-foot'))f.insertAdjacentHTML('beforeend',LINKS)});document.querySelectorAll('.gm-done-btns').forEach(b=>{
-    if(b.classList.contains('gm-solo-btns')||!document.querySelector('.ticket.gm-done')||(b.nextElementSibling&&b.nextElementSibling.classList.contains('gm-foot')))return;
-    b.insertAdjacentHTML('afterend',IG)})}
+    if(b.classList.contains('gm-solo-btns')||!document.querySelector('.ticket.gm-done'))return;
+    // the links go at the very end of the done screen, under the cards (Héctor 2026-12-03); moved down again if a card arrives after them
+    const p=b.parentElement,f=p.querySelector(':scope>.gm-foot');
+    if(!f)p.insertAdjacentHTML('beforeend',IG);else if(p.lastElementChild!==f)p.appendChild(f)})}
   new MutationObserver(()=>{if(!q){q=true;requestAnimationFrame(put)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
