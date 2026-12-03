@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040600"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +186,7 @@ function bindAnswer(G,onPick){const q=G.qs[G.sel];
 // one answer: 'right' (the country), 'twin' (a flag with the same pie: try again, no clue opens, from TWIN_FROM),
 // 'wrong' (the next clue opens) or 'out' (all five were open). Before TWIN_FROM a twin counted as right (q.alt).
 const TWIN_FROM='2026-11-16';
-function answer(q,code,date){if(code===q.c){q.st='right';q.alt=null;return 'right'}
+function answer(q,code,date){Geomingo.stat('start');if(code===q.c){q.st='right';q.alt=null;return 'right'}
   if((SAME[q.c]||[]).includes(code)){if(date&&date<TWIN_FROM){q.st='right';q.alt=code;return 'right'}
     q.twins=q.twins||[];if(!q.twins.includes(code))q.twins.push(code);return 'twin'}
   q.tries.push(code);if(q.k>=CLUES){q.st='wrong';return 'out'}q.k++;return 'wrong'}

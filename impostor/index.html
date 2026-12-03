@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040600"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,7 +197,7 @@ function leftHTML(G,i){const q=G.qs[i],ok=q.st==='right';
 
 // a tap on a country picks it; the big button says it; a wrong one ends the round with 0
 function choose(G,code){const q=G.qs[G.sel];if(!q||q.st!=='play'||G.over)return;chosen=chosen===code?null:code;render()}
-function answer(q,code){q.pick=code;if(code===q.c){q.st='right';return 'right'}
+function answer(q,code){Geomingo.stat('start');q.pick=code;if(code===q.c){q.st='right';return 'right'}
   // "Who's lying?": a wrong pick shows that sentence is true and the round goes on, one point less (5 down to 1)
   if(isLie(q)&&q.k<SENT){q.k++;q.w.push(code);q.pick=null;return 'again'}q.st='wrong';return 'wrong'}
 function moreFacts(q){if(q.st!=='play')return;if(q.k<SENT)q.k++;else q.st='wrong'}

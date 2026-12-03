@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040600"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,7 +213,7 @@ function bindAnswer(G,onPick){const q=G.qs[G.sel];
   box.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const m=matches(query).filter(x=>!onCompass(q,x.c));if(m[0])onPick(m[0].c)}};
   draw();if(query||typing)setTimeout(()=>{box.focus();box.setSelectionRange(box.value.length,box.value.length)},0)}
 // one answer: 'right', 'wrong' (it goes on the compass, 1 point less) or 'out' (no points left)
-function answer(q,code){if(code===q.c){q.p=worth(q);q.st='right';return 'right'}
+function answer(q,code){Geomingo.stat('start');if(code===q.c){q.p=worth(q);q.st='right';return 'right'}
   if(onCompass(q,code))return 'same';q.tries.push(code);q.last={bad:1,c:code};if(left(q)<=0){q.st='wrong';return 'out'}return 'wrong'}
 // the next clue (1 point less); with 1 point left, "I don't know" lets the capital go
 function nextClue(q){if(q.st!=='play')return;if(q.k<CLUES&&left(q)>1){const n=nextOf(q);if(!n){q.st='wrong';return}q.cl=shown(q).concat(n);q.k++;q.last=null}else q.st='wrong'}

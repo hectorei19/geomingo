@@ -37,8 +37,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040600"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -443,7 +443,7 @@ function suggHTML(){if(query.trim().length<2)return KB?'<li class="hint">Type th
 // Mingo's key for the game on screen (his bubble and the summary belong to one game)
 const tKey=()=>S?S.mode+':'+(S.date||'')+':'+S.list+':'+(roomCode||''):'';
 const livesTxt=()=>S.nolives?'Mistakes: '+S.wrong.length+'.':S.lives+' li'+(S.lives===1?'fe':'ves')+' left.';
-function guess(code){if(!S||S.over)return;const c=byCode[code];
+function guess(code){if(!S||S.over)return;Geomingo.stat('start');const c=byCode[code];
   if(S.found.includes(code)||S.wrong.includes(code)){say(tKey(),'think','Hold on.',c.n+' is already in your pages.');render();return}
   query='';typing=true;
   if(S.mode==='online'){onlineGuess(code);return}
