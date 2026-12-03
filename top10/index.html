@@ -813,6 +813,7 @@ function bind(){
   if($('rules'))$('rules').onclick=()=>dialog('How to play',rulesHTML());
   // give up: the list ends as it stands and the full ranking is shown
   bindGiveUp(()=>{if(!S||S.over||S.mode==='online')return;S.over=true;query='';typing=false;if(view==='home')view='game';save();render();window.scrollTo(0,0)});
+  {const q=$('t10info')&&$('t10info').closest('.t10q');if(q){q.style.fontSize='';let f=parseFloat(getComputedStyle(q).fontSize);const lh=()=>parseFloat(getComputedStyle(q).lineHeight);while(f>15&&q.getBoundingClientRect().height>lh()*2.2){f-=.5;q.style.fontSize=f+'px'}}}
   if($('t10info'))$('t10info').onclick=()=>{const l=listById(S.list);dialog('About this list',explainHTML(l))};
   if($('src'))$('src').onclick=()=>{const l=listById(S.list);dialog(esc(l.title),`<p>${esc(l.src)}</p><p class="hint">Independent countries only. Countries the source does not measure have no place.</p>`)};
   // phones: the ten places in two columns while you play; the button (or an empty place) opens the answer sheet
