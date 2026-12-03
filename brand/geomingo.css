@@ -394,8 +394,11 @@ button.hcard:hover,button.hcard:active{border-color:var(--ink);background:var(--
 .lb>.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;letter-spacing:.12em}
 .lb>.label b{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--gold);white-space:nowrap}
 /* the curve, in its own card above the ranking: where today's km put you among all players */
-.cvcard{margin:0;background:#1B2742;border:1.5px dashed #4A5C85;border-radius:16px;padding:14px}
-.cvcard h3{margin:0 0 6px;font:700 11px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0}
+.cvcard{margin:0;background:var(--guil);border:1px solid var(--line);border-radius:18px;padding:18px 16px}
+.cvcard h3{margin:0 0 8px;font:400 12px var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+/* the same plain card as My GeoPass and Your score on the home page (Héctor 2026-12-03) */
+.cv-lb>.label{font:400 12px var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-items:center}
+.cv-lb>.label b{font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:.12em;color:#F3D98B;text-transform:uppercase}
 .crv{margin:0}.crv-t{margin:0 0 8px;font:900 20px var(--display);line-height:1.15}.crv-t b{color:var(--gold)}
 .crv svg{display:block;width:100%;height:auto}.crv-l{fill:none;stroke:#7FA2F0;stroke-width:2.5;stroke-linejoin:round}.crv-a{fill:var(--gold);opacity:.28}
 .cv-lb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.crv-b{fill:#7FA2F0}.crv-me{fill:var(--gold)}.crv-p{fill:#4FD1A5}.crv-s{fill:#4FD1A5}.crv-y{fill:var(--gold);font:800 11px var(--type)}
