@@ -50,16 +50,23 @@ const FIX2_DEL={flag_two:['NIC','ESP','VAT','MNE'],flag_blue:['PER'],flag_green:
 // (Héctor, 30 Nov 2026: one definition everywhere); before that day the old city figures stay (FIX2_OLD_CAP).
 const FIX2_CAP={"JPN":37785000,"IDN":33756000,"IND":32226000,"PHL":24922000,"KOR":23016000,"MEX":21804000,"EGY":20296000,"BGD":19134000,"CHN":18522000,"THA":18007000,"RUS":17332000,"ARG":16710000,"IRN":14148000,"COD":12836000,"GBR":11262000,"FRA":11060000,"PER":10320000,"COL":10085000,"TWN":9866000,"AGO":9051000,"MYS":8911000,"ETH":7922000,"SDN":7869000,"USA":7631000,"SAU":7237000,"CHL":7171000,"ESP":6211000,"IRQ":6183000,"SGP":5983000};
 const FIX2_OLD_CAP={"JPN":14094034,"IDN":10562088,"IND":249998,"PHL":1846513,"KOR":9508451,"MEX":9209944,"EGY":10107125,"BGD":8906039,"CHN":21858000,"THA":8305218,"RUS":13274285,"ARG":3120612,"IRN":8693706,"COD":12691000,"GBR":9002488,"FRA":2139907,"PER":10151000,"COL":7181469,"TWN":2608332,"AGO":2571861,"MYS":1782500,"ETH":3040740,"SDN":2682431,"USA":670050,"SAU":7676654,"CHL":6310000,"ESP":3305408,"IRQ":7682136,"SGP":5917600};
+// THIRD FIX from FIX3_FROM (Héctor, 3 Dec 2026): the Union Jack counts as a cross, so every flag with the Union Jack (Australia, New Zealand, Fiji, Tuvalu, the UK...) is in flag_cross.
+// Days before FIX3_FROM keep the data as it was then (dataAsBefore).
+const FIX3_FROM='2026-12-04';
+const FIX3_ADD={flag_cross:['AIA','AUS','BMU','IOT','VGB','CYM','COK','FLK','FJI','HMD','MSR','NZL','NIU','PCN','SHN','SGS','TCA','TUV','GBR']};
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM (true = 2, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM (true = 3, false = 0)
 function fixData(level){
-  if(level===true)level=2;if(level===false)level=0;
+  if(level===true)level=3;if(level===false)level=0;
   C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c]});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
-  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2)}
-fixData(2);
+  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3)}
+// the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list, so nothing changes mid-day
+let FIX_NOW=3;try{if(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date())<FIX3_FROM)FIX_NOW=2}catch(e){}
+fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
-function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(2)}}
+function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
 const fixedDay=key=>!key||key>=FIX_FROM;
 const fixedDay2=key=>!key||key>=FIX2_FROM;
+const fixedDay3=key=>!key||key>=FIX3_FROM;

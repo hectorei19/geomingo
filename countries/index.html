@@ -51,7 +51,7 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202611302300"></script>
+<script src="../data/countries.js?v=202612031400"></script>
 <script src="daily.js?v=202611281000"></script>
 <script src="../data/flag-files.js?v=8383010e42"></script>
 <script>
@@ -176,13 +176,14 @@ const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
 CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
   dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
-  k.setV2=C.map(c=>!c.t&&!!k.test(c));OLD_VAT=false;
+  dataAsBefore(()=>{k.setV2=C.map(c=>!c.t&&!!k.test(c))},2);OLD_VAT=false;
+  dataAsBefore(()=>{k.setV3=C.map(c=>!c.t&&!!k.test(c))},2);
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
   // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
   OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
-  try{k.setCap=C.map(c=>!c.t&&!!k.test(c))}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
+  try{dataAsBefore(()=>{Object.keys(FIX2_OLD_CAP).forEach(x=>{DATA.cappop[x]=FIX2_OLD_CAP[x]});k.setCap=C.map(c=>!c.t&&!!k.test(c))},2)}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':key>=VAT_FROM?'set':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
+const setMode=key=>oldDay(key)?'setAll':fixedDay3(key)?'set':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
@@ -277,7 +278,7 @@ function describe(k){
     'Flag has a star':'The flag shows at least one star of any size or number of points, including the Star of David. '+FLAGNOTE,
     'Flag has a crescent moon':'The flag shows a crescent moon. A full round moon does not count. '+FLAGNOTE,
     'Flag has a sun':'The flag shows a sun with rays. A plain disc does not count. '+FLAGNOTE,
-    'Flag has a cross':'The flag shows a cross, upright or diagonal. The crosses inside the Union Jack do not count. '+FLAGNOTE,
+    'Flag has a cross':'The flag shows a cross, upright or diagonal. The crosses inside the Union Jack count too (from 4 December 2026). '+FLAGNOTE,
     'Flag has the Union Jack':'The British Union Jack appears on the flag, usually in the top-left corner. '+FLAGNOTE,
     'Flag has a coat of arms or seal':'The flag carries a coat of arms, shield, seal or national emblem. A single symbol on its own (a star, a leaf, an eagle) does not count. '+FLAGNOTE,
     'Flag has an animal':'An animal appears on the flag, on its own or inside a coat of arms: birds, lions, a dragon, a sheep and so on. '+FLAGNOTE,
