@@ -229,11 +229,9 @@ footer .links i{font-style:normal}
 /* home ranking = the same card as the done screens: blue dashed edge, "Ranking" + "You: #N", tabs, your km by game as
    bars in each game's colour with the km in the little square below (1,2k over 1.000), Best 5 below (Héctor 2026-12-03) */
 .week{background:#1B2742;border:1.5px dashed #4A5C85;border-radius:16px;padding:14px;gap:10px}
-.week h3{font:700 11px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0}
-.week h3 b{font:900 16px var(--display);letter-spacing:.02em;color:var(--gold);text-transform:uppercase}
-.mine .mt{margin:2px 0 0;font:900 20px var(--display);line-height:1.15;color:var(--ink)}
-.mine .mt b{color:var(--gold)}
-.mine .mb{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:22px}
+.week h3{font:700 13px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0}
+.week h3 b{font:900 13px var(--display);letter-spacing:.02em;color:var(--gold);text-transform:uppercase}
+.mine .mb{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:16px}
 .mine .mb i{flex:1;min-width:0;border-radius:4px;background:var(--c);position:relative}
 .mine .mb i.z{height:4px!important;background:var(--line)}
 .mine .mb i.s:before{content:"★";position:absolute;bottom:100%;left:0;right:0;margin-bottom:1px;text-align:center;color:#4FD1A5;font-size:15px;font-style:normal;line-height:1}
@@ -242,8 +240,8 @@ footer .links i{font-style:normal}
 .mine .mn b.off{background:none;color:var(--c);opacity:.55}
 .week .rtabs button{letter-spacing:.04em;white-space:nowrap}
 .mine+p{border-top:1px solid var(--line);padding-top:4px}
-.week h4.top5{margin:0;border-top:1px solid var(--line);padding-top:14px;font:700 11px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0;display:flex;justify-content:space-between;align-items:center}
-.week h4.top5 b{font:900 16px var(--display);letter-spacing:.02em;color:var(--gold)}
+.week h4.top5{margin:0;border-top:1px solid var(--line);padding-top:14px;font:700 13px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0;display:flex;justify-content:space-between;align-items:center}
+.week h4.top5 b{font:900 13px var(--display);letter-spacing:.02em;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -538,7 +536,7 @@ function mineHTML(me,tot){const p=RANK.ppl.find(x=>x.id===me),ds=tabDays(TAB),wo
   const v=G.live().map(g=>{let k=0,on=false;for(const d of ds){const x=p&&p.g&&p.g[d]&&p.g[d][g.id];if(x!=null){on=true;k+=x}}return{g,k,on}}),mx=Math.max(1,...v.map(x=>x.k));
   const bars=v.map(x=>x.on&&x.k>0?'<i class="'+(TAB==='day'&&x.k>=120?'s':'')+'" style="--c:'+(GCOL[x.g.id]||'#9AA6B6')+';height:'+Math.max(3,100*x.k/mx).toFixed(1)+'%"></i>':'<i class="z"></i>').join('');
   const nums=v.map((x,n)=>'<b class="'+(x.on?'':'off')+'" style="--c:'+(GCOL[x.g.id]||'#9AA6B6')+'" title="'+esc(x.g.name)+'">'+(x.on?kmShort(x.k):n+1)+'</b>').join('');
-  return '<div class="mine"><p class="mt">You: <b>'+fmt(tot)+' km</b> '+word+'</p><div class="mb" role="img" aria-label="Your km in each game '+word+'">'+bars+'</div><div class="mn">'+nums+'</div></div>'}
+  return '<div class="mine"><div class="mb" role="img" aria-label="Your km in each game '+word+'">'+bars+'</div><div class="mn">'+nums+'</div></div>'}
 function drawWeek(){const el=document.getElementById('week'),acc=A();loadRank();
   // each player's current name (Héctor 2026-11-16: a new name shows on past days too)
   if(RANK&&acc&&acc.nameOf)RANK.ppl.forEach(p=>{p.name=acc.nameOf(p.id,p.n0||p.name)});
@@ -549,7 +547,7 @@ function drawWeek(){const el=document.getElementById('week'),acc=A();loadRank();
   const foot=!me?'<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>See my place</button>':i<0&&rows.length?'<p>Finish a daily game signed in to join this ranking.</p>':'';
   const tabs='<div class="rtabs" role="tablist">'+TABS.map(([k,l])=>'<button type="button" role="tab" data-rtab="'+k+'" aria-selected="'+(k===TAB)+'">'+l+'</button>').join('')+'</div>';
   el.hidden=false;if(wantRank){wantRank=false;setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),60)}
-  const h='<h3>'+(me?'Your score':'Top 5')+'</h3>'+tabs+(me?mineHTML(me,i>=0?rows[i].mi:0)+(rows.length?'<h4 class="top5">Top 5'+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</h4>':''):'')+(rows.length?(!me?'<ol>'+rows.slice(0,5).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,5).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
+  const h='<h3>'+(me?'Your score<b>'+fmt(i>=0?rows[i].mi:0)+' km</b>':'Top 5')+'</h3>'+tabs+(me?mineHTML(me,i>=0?rows[i].mi:0)+(rows.length?'<h4 class="top5">Top 5'+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</h4>':''):'')+(rows.length?(!me?'<ol>'+rows.slice(0,5).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,5).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
   if(el.innerHTML!==h)el.innerHTML=h}
 document.getElementById('week').addEventListener('keydown',e=>{const w=e.target.closest('li[data-who]');
   if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();OPEN=OPEN===w.dataset.who?null:w.dataset.who;drawWeek();const n=document.querySelector('#week li[data-who="'+CSS.escape(w.dataset.who)+'"]');if(n)n.focus()}});
