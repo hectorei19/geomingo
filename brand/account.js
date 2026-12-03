@@ -396,7 +396,7 @@ function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;con
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
-  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed()},()=>{})}
+  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed('dist')},()=>{})}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
 function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';

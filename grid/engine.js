@@ -468,7 +468,7 @@ function saveProfile(v){const name=(v||'').trim().slice(0,16);if(!name){toast('T
 const pname=(id,n)=>{const A=window.Geomingo&&Geomingo.account;return A&&A.nameOf?A.nameOf(id,n):(n||'Player')};
 if(window.Geomingo&&Geomingo.account&&Geomingo.account.onChange)Geomingo.account.onChange((why,typing)=>{
   if(why==='myname'&&USER&&PROFILE&&Geomingo.account.name&&Geomingo.account.name!==PROFILE)applyProfile(Geomingo.account.name);
-  else if(why==='names'&&!typing&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()});
+  else if((why==='names'||why==='dist')&&!typing&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()});
 const AUTH_OK=FB_OK&&typeof firebase.auth==='function';
 // until Firebase says who you are, a device that was signed in last time is shown as signed in (no Sign in banner flashing)
 let AUTH_KNOWN=false;
