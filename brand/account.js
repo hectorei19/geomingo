@@ -402,14 +402,12 @@ function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
   const km=Math.min(110,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
-  const W=330,H=104,B=H-4,X=v=>6+v/110*(W-12),dens=v=>{let d=0;b.forEach((c,i)=>{const u=(v-(i*10+5))/9;d+=c*Math.exp(-u*u/2)});return d};
-  const pts=[];for(let v=0;v<=110;v+=2)pts.push([v,dens(v)]);const mx=Math.max(...pts.map(q=>q[1]))||1,Y=d=>B-d/mx*(H-30);
-  const line=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(''),my=Y(dens(km));
-  const area='M'+X(0)+' '+B+pts.filter(q=>q[0]<=km).map(q=>'L'+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')+'L'+X(km).toFixed(1)+' '+my.toFixed(1)+'L'+X(km).toFixed(1)+' '+B+'Z';
-  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
-    '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(km).toFixed(1)+'" x2="'+X(km).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
-    '<circle cx="'+X(km).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(km).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span style="left:'+(100*X(0)/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*X(50)/W).toFixed(1)+'%">50</span><span style="left:'+(100*X(100)/W).toFixed(1)+'%">100+</span></div></div></section>'}
+  const W=330,H=104,B=H-4,bw=(W-12)/11,mx=Math.max(...b)||1,x0=6+bw/2;
+  const bars=b.map((c,i)=>{const h=Math.max(c?3:1.5,c/mx*(H-30));return '<rect x="'+(6+i*bw+2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" class="'+(i===mb?'crv-me':'crv-b')+'"/>'}).join('');
+  const mh=Math.max(b[mb]?3:1.5,b[mb]/mx*(H-30));
+  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
+    '<text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
+    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span></div></div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
