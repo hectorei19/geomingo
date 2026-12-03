@@ -385,9 +385,9 @@ function rankLine(g){if(TEST||who()===undefined)return '';watch(g);const m=mine(
 function lockList(rows){return '<ol class="lbl">'+rows.slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol class="lbl">'+rows.slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':'')}
 // today's ranking: the top 10, plus your own row further down. o: {title, what ("list"), score: r=>[main, small], how: one line on how the km are counted}
 /* ---- the curve: where today's km put you among ALL players, guests included (Héctor 2026-11-27) ----
-   dist/<day>/<game id>/b0…b10 = how many players finished today's daily with 0-9, 10-19 … 100+ km (one count per player and game;
+   dist/<day>/<game id>/b0…b11 = how many players finished today's daily with 0-9, 10-19 … 90-99, exactly 100, and 120 (perfect) km (one count per player and game;
    gm-dist {d, g: [ids]} remembers which ones this device already sent). Anyone can read it; nothing in it names anyone. */
-const DIST={},distRef={},bucketOf=km=>Math.min(10,Math.floor(km/10));
+const DIST={},distRef={},bucketOf=km=>km>100?11:Math.min(10,Math.floor(km/10));
 const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'citygrid'};
 const distBusy={};
 // the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
@@ -396,18 +396,18 @@ function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;con
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
-  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed('dist')},()=>{})}
+  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=11;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed('dist')},()=>{})}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
 function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
-  const km=Math.min(110,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
+  const km=Math.min(120,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
-  const W=330,H=104,B=H-4,bw=(W-12)/11,mx=Math.max(...b)||1,x0=6+bw/2;
+  const W=330,H=104,B=H-4,bw=(W-12)/12,mx=Math.max(...b)||1,x0=6+bw/2;
   const bars=b.map((c,i)=>{const h=Math.max(c?3:1.5,c/mx*(H-30));return '<rect x="'+(6+i*bw+2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" class="'+(i===mb?'crv-me':'crv-b')+'"/>'}).join('');
   const mh=Math.max(b[mb]?3:1.5,b[mb]/mx*(H-30));
   return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
     '<text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span></div></div></section>'}
+    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div></div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
