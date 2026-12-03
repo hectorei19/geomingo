@@ -397,19 +397,27 @@ function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;con
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
   distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed()},()=>{})}
-// the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
+// the card's top: "You beat 83% of players today" and a classic bell curve with your place on it. The percentage comes from the real counts
+// (nothing until at least 5 players have finished); the curve itself is always the same clean bell, because the real km are lumpy (Héctor 2026-12-03)
+function zOf(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  c=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+  d=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  e=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  if(p<0.02425){const q=Math.sqrt(-2*Math.log(p));return(((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+d[4])*q+d[5])/((((e[0]*q+e[1])*q+e[2])*q+e[3])*q+1)}
+  if(p>1-0.02425){const q=Math.sqrt(-2*Math.log(1-p));return-(((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+d[4])*q+d[5])/((((e[0]*q+e[1])*q+e[2])*q+e[3])*q+1)}
+  const q=p-0.5,r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((c[0]*r+c[1])*r+c[2])*r+c[3])*r+c[4])*r+1)}
 function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
   const km=Math.min(110,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
-  const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
-  const W=330,H=104,B=H-4,X=v=>6+v/110*(W-12),dens=v=>{let d=0;b.forEach((c,i)=>{const u=(v-(i*10+5))/9;d+=c*Math.exp(-u*u/2)});return d};
-  const pts=[];for(let v=0;v<=110;v+=2)pts.push([v,dens(v)]);const mx=Math.max(...pts.map(q=>q[1]))||1,Y=d=>B-d/mx*(H-30);
-  const line=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(''),my=Y(dens(km));
-  const area='M'+X(0)+' '+B+pts.filter(q=>q[0]<=km).map(q=>'L'+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')+'L'+X(km).toFixed(1)+' '+my.toFixed(1)+'L'+X(km).toFixed(1)+' '+B+'Z';
-  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
-    '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(km).toFixed(1)+'" x2="'+X(km).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
-    '<circle cx="'+X(km).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(km).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span>0 km</span><span>50</span><span>100</span></div></div></section>'}
+  const f=Math.max(0.02,Math.min(0.98,(below+b[mb]/2)/tot)),pct=Math.max(1,Math.min(99,Math.round(f*100))),z=zOf(f);
+  const W=330,H=104,B=H-4,X=v=>6+(v+3)/6*(W-12),Y=v=>B-Math.exp(-v*v/2)*(H-30);
+  const pts=[];for(let v=-3;v<=3.001;v+=0.1)pts.push(v);
+  const line=pts.map((v,i)=>(i?'L':'M')+X(v).toFixed(1)+' '+Y(v).toFixed(1)).join(''),my=Y(z);
+  const area='M'+X(-3)+' '+B+pts.filter(v=>v<=z).map(v=>'L'+X(v).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'L'+X(z).toFixed(1)+' '+my.toFixed(1)+'L'+X(z).toFixed(1)+' '+B+'Z';
+  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your place among today\'s players">'+
+    '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(z).toFixed(1)+'" x2="'+X(z).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
+    '<circle cx="'+X(z).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(z).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
+    '<div class="crv-x"><span>Fewer km</span><span>More km</span></div></div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
