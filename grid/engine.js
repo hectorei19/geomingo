@@ -149,7 +149,6 @@ function dailyStatsFrom(h){const days=Object.keys(h).sort(),day=k=>Math.round(Da
   const set=new Set(days.map(day));while(set.has(d)){streak++;d--}
   return {played:days.length,streak,best:days.length?Math.max(...days.map(k=>h[k].s)):0,avg:days.length?Math.round(days.reduce((t,k)=>t+(h[k].s||0),0)/days.length)+' pts':'–'}}
 // the three numbers under today's result, as in every game
-const statTiles=st=>`<div class="stgrid"><div class="st"><b>${st.played}</b><span>played</span></div><div class="st"><b>${st.avg}</b><span>average</span></div><div class="st"><b>${st.streak}</b><span>streak</span></div></div>`;
 /* ---- Solo and With friends games: one entry per finished game, kept on the device and, when signed in,
    in users/<uid>/(game)/games; a public summary of all three modes is published in (profiles)/<uid> ---- */
 function loadGames(){try{return JSON.parse(localStorage.getItem(GRID.key+'games')||'[]')||[]}catch(e){return []}}
@@ -788,35 +787,18 @@ try{document.fonts&&document.fonts.ready.then(()=>fitHeaders())}catch(e){}
 addEventListener('resize',()=>{clearTimeout(fitHeaders.t);fitHeaders.t=setTimeout(fitHeaders,120)});
 function onTickVisual(){const left=S.deadline-now();const bar=document.querySelector('.tbar');const sub=document.getElementById('tleft');if(bar){bar.style.width=Math.max(0,left/(S.timer*1000)*100)+'%';bar.classList.toggle('low',left<=5000)}if(sub)sub.textContent=Geomingo.mmss(left)}
 
-// player stats page: your own (from this device and your account) or another player's public summary (profiles/<uid>)
-let STATS_UID=null,statsBack='home';const statsCache={};
-function openStats(uid){STATS_UID=uid||null;if(screen!=='stats')statsBack=screen;screen='stats';ui.reveal=-1;
-  if(STATS_UID&&!(USER&&STATS_UID===USER.uid)&&statsCache[STATS_UID]===undefined&&initFB())
-    db.ref(GRID.profiles+STATS_UID).once('value').then(s=>{statsCache[STATS_UID]=s.val()||null;render()}).catch(()=>{statsCache[STATS_UID]=null;render()});
-  render();window.scrollTo(0,0)}
+// player stats page: your own (from this device and your account)
+let statsBack='home';
+function openStats(){if(screen!=='stats')statsBack=screen;screen='stats';ui.reveal=-1;render();window.scrollTo(0,0)}
 function statsView(){
-  const mine=!STATS_UID||(USER&&STATS_UID===USER.uid);let st,name;
-  const back=`<div class="backline"><span class="ht">${'%NAME%'}</span></div>`;
-  if(mine){st=computeStats(loadHist(),loadGames());name=PROFILE||setup.user||'You'}
-  else{const p=statsCache[STATS_UID];
-    if(p===undefined)return `<section class="panel">${back.replace('%NAME%','Player')}<p class="hint">Loading…</p></section>`;
-    if(!p||!p.d)return `<section class="panel">${back.replace('%NAME%','Player')}<p class="hint">No stats yet for this player.</p></section>`;
-    st=p;name=pname(STATS_UID,p.name)}
-  const tile=(v,l)=>`<div class="st"><b>${v}</b><span>${l}</span></div>`,D=st.d,So=st.s,F=st.f;
-  // your own stats: the same cards as every game (../brand/account.js statsPage): Daily, Solo, With friends
-  const A=mine&&window.Geomingo&&Geomingo.account,days=A?Object.keys(loadHist()):[];
-  if(A)return `<section class="panel stats">${back.replace('%NAME%','My stats')}${A.statsPage({game:GAME_NAME,dates:days,lbs:[{path:GRID.lb,dates:days}],num:k=>'Grid #'+dayNumber(k),
+  const st=computeStats(loadHist(),loadGames()),D=st.d,So=st.s,F=st.f;
+  const back=`<div class="backline"><span class="ht">My stats</span></div>`;
+  // the same cards as every game (../brand/account.js statsPage): Daily, Solo, With friends
+  const days=Object.keys(loadHist());
+  return `<section class="panel stats">${back}${Geomingo.account.statsPage({game:GAME_NAME,dates:days,lbs:[{path:GRID.lb,dates:days}],num:k=>'Grid #'+dayNumber(k),
     daily:{n:D.played,unit:'grid',streak:D.streak,avg:D.avg},
     solo:{n:So.played,unit:'game',medal:So.best,stats:[[So.best,'best'],[(So.acc||0)+'%','accuracy'],[So.perfect,'perfect']]},
-    friends:{n:F.played,w:F.wins,place:(F.place||0)*F.played,third:[F.best,'best']}})}</section>`;
-  return `<section class="panel stats">${back.replace('%NAME%',esc(name))}
-    <span class="label">Today's grid</span>
-    <div class="stgrid">${tile(D.played,'played')}${tile(D.streak,'streak')}${tile(D.max,'best streak')}${tile(D.best,'best score')}${tile(D.avg,'average')}${tile(D.perfect,'perfect grids')}</div>
-    <span class="label">Practice</span>
-    <div class="stgrid">${tile(So.played,'games')}${tile(So.best,'best score')}${tile(So.avg,'average')}${tile(So.perfect,'perfect grids')}${tile(So.acc===undefined?'–':So.acc+'%','accuracy')}${tile(So.squares===undefined?'–':So.squares,'squares')}</div>
-    <span class="label">With friends</span>
-    <div class="stgrid">${tile(F.played,'games')}${tile(F.wins,'wins')}${tile(F.pct+'%','win rate')}${tile(F.best,'best score')}${tile(F.avg===undefined?'–':F.avg,'average')}${tile(F.place===undefined||!F.played?'–':String(F.place),'avg. place')}</div>
-  </section>`}
+    friends:{n:F.played,w:F.wins,place:(F.place||0)*F.played,third:[F.best,'best']}})}</section>`}
 // welcome: sign in with Google (name kept in the account, ranking, synced stats) or play as a guest on this device
 function nameView(){
   if(USER&&NEEDNAME){const first=((USER.displayName||'').trim().split(/\s+/)[0]||'').slice(0,16);
@@ -1040,7 +1022,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.qh
 // this game's lines in the one Menu (your initial ▾, brand/account.js; Héctor 2026-11-15: the game's own ☰ is gone)
 if(Geomingo.setGameMenu)Geomingo.setGameMenu({name:GAME_NAME,items:[
   ['How to play','help','#7FA2F0',()=>{ui.help=true;drawLayer()}],
-  ['My stats','stats','#5FC28F',()=>openStats(USER?USER.uid:null)],
+  ['My stats','stats','#5FC28F',()=>openStats()],
   // every past grid of this game, as before (Héctor 2026-11-16); the Menu's Archive is the calendar of all the games
   [GAME_NAME+' archive','cal','#D4AD4B',openArchive]],sources:()=>{ui.credits=true;drawLayer()}});
 function drawLayer(){
@@ -1098,11 +1080,11 @@ function bind(){
   if($('bclose'))$('bclose').onclick=()=>{try{localStorage.setItem(GRID.key+'nobanner','1')}catch(e){}render()};
   if($('chname'))$('chname').onclick=()=>Geomingo.account.changeName(saveUser);
   if($('gsignin'))$('gsignin').onclick=signIn;
-  if($('mystats'))$('mystats').onclick=()=>openStats(USER?USER.uid:null);
+  if($('mystats'))$('mystats').onclick=()=>openStats();
   if($('aback'))$('aback').onclick=()=>{screen=archBack==='archive'?'home':archBack;render()};
   app.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>playArchive(b.dataset.arch));
   if($('sback'))$('sback').onclick=()=>{screen=statsBack==='stats'?'home':statsBack;render()};
-  app.querySelectorAll('[data-stats]').forEach(b=>{b.onclick=()=>openStats(b.dataset.stats);b.onkeydown=e=>{if(e.key==='Enter')openStats(b.dataset.stats)}});
+  app.querySelectorAll('[data-stats]').forEach(b=>{b.onclick=()=>openStats();b.onkeydown=e=>{if(e.key==='Enter')openStats()}});
   if($('pickname')){const u=$('pickname');setTimeout(()=>u.focus(),30);u.onkeydown=e=>{if(e.key==='Enter')saveProfile(u.value)};$('savepick').onclick=()=>saveProfile(u.value)}
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{screen=b.dataset.go;render()});
   if($('signin'))$('signin').onclick=signIn;
