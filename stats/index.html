@@ -16,48 +16,79 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="../brand/geomingo.css?v=202612040600">
 <style>
-/* geomingo.com/stats: the owner's page with the anonymous counters (st/ in Firebase, written by brand/account.js) */
+/* geomingo.com/stats: the owner's report, one page from summary to detail, read from the anonymous counters
+   (st/ in Firebase, written by brand/account.js) plus dist/ and the daily rankings */
 body{background:var(--bg);color:var(--ink);font-family:var(--body)}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
-h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em;margin:26px 0 10px}
-.note{color:var(--muted);font-size:13.5px;line-height:1.45}
-.box{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:16px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+h2{font-family:var(--display);font-weight:900;font-size:24px;letter-spacing:.01em;margin:18px 0 2px}
+h3{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em;margin:30px 0 4px;display:flex;align-items:baseline;gap:8px}
+h3 small{font:400 12px var(--type);color:var(--muted);letter-spacing:0}
+h3 .k{font:700 12px var(--type);color:var(--gold);min-width:18px}
+.lead{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 10px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.45}
+.box{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:14px}
 .btn{font:600 15px var(--body);background:var(--coral);color:var(--on-coral);border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.tabs{display:flex;gap:6px;margin:16px 0 4px}
-.tabs button{flex:1;font:600 14px var(--body);background:var(--page);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 0;cursor:pointer}
-.tabs.sec button{border-radius:10px;font-size:13px}
-.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
-.tile{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px}
-.tile b{display:block;font-family:var(--display);font-size:26px;font-weight:900;line-height:1.1}
-.tile span{color:var(--muted);font-size:12.5px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
-.bars i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px;position:relative}
-.bars i.z{background:var(--line)}
-.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-top:5px;font-family:var(--type)}
-.games{display:grid;gap:10px}
-.game{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.game .top{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
-.game .top b{font-family:var(--display);font-size:17px;font-weight:800}
-.game .top span{margin-left:auto;color:var(--muted);font-size:13px}
-.row{display:grid;grid-template-columns:96px 1fr 128px;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}
-.row .m{color:var(--muted)}
+/* the period: Día / Semana / Mes and ‹ date › — stays on top while scrolling */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:4px;background:var(--page);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;font:600 14px var(--body);background:transparent;color:var(--muted);border:0;border-radius:999px;padding:8px 0;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.nav button{font:700 18px var(--body);background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;width:40px;height:32px;cursor:pointer}
+.nav button:disabled{opacity:.25;cursor:default}
+.nav b{font:700 14px var(--type);letter-spacing:.02em}
+.nav span{display:block;text-align:center;color:var(--muted);font:400 11.5px var(--type)}
+/* numbers */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px}
+.tile b{display:block;font-family:var(--display);font-size:30px;font-weight:900;line-height:1.05}
+.tile .l{display:block;font-size:12.5px;color:var(--ink);margin-top:2px}
+.tile .s{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;font-family:var(--type)}
+.d{font:700 11.5px var(--type);margin-left:4px;white-space:nowrap}
+.up{color:var(--green)}.dn{color:var(--red)}.eq{color:var(--muted)}
+.split{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:8px}
+.split i{display:block;height:100%}
+/* what to look at */
+.alerts{display:grid;gap:8px}
+.al{display:grid;grid-template-columns:10px 1fr;gap:10px;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13.5px;line-height:1.4}
+.al i{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.al small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+/* funnel and plain rows */
+.row{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:10px;font-size:13.5px;padding:4px 0}
 .row .n{text-align:right;font-family:var(--type);font-size:12.5px;white-space:nowrap}
-.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--green)}
-@media (max-width:420px){.row{grid-template-columns:78px 1fr 112px;gap:8px}}
-.game .sub{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
-.prow{display:grid;grid-template-columns:1fr 78px 78px 60px;gap:6px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
-.prow span+span,.prow b{text-align:right;font-family:var(--type)}
-.prow.ph{color:var(--muted);font-size:12px}
-.prow.pt{border-bottom:0;font-weight:700}
-@media (max-width:420px){.prow{grid-template-columns:1fr 64px 64px 52px}}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:4px 0 10px}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue);border-radius:99px}
+@media (max-width:400px){.row{grid-template-columns:100px 1fr 84px;gap:8px}}
+/* bars by day / hour */
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;padding-top:6px}
+.bars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;border-radius:2px 2px 0 0}
+.bars i+i{border-radius:0}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:5px;font-family:var(--type)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0 0}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* each game */
+.games{display:grid;gap:8px}
+.game{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.game .top{display:flex;align-items:baseline;gap:6px}
+.game .top b{font-family:var(--display);font-size:16px;font-weight:800}
+.game .top .p{margin-left:auto;font:700 15px var(--type)}
+.game .pc{display:flex;justify-content:space-between;font:400 11.5px var(--type);color:var(--muted);margin-top:5px}
+.game.warn{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:400 11.5px var(--type);color:var(--muted);text-align:right;padding:0 0 6px}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:6px 0;border-top:1px solid var(--line);font-family:var(--type);font-size:12.5px}
+td:first-child{font-family:var(--body);font-size:13px}
+tr.t td{font-weight:700}
+.hot{color:var(--red)}
+.empty{color:var(--muted);font-style:italic}
 code{font-family:var(--type);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;word-break:break-all}
 ol{padding-left:20px;line-height:1.6}
+.gloss{display:grid;gap:6px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.gloss b{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -70,99 +101,175 @@ ol{padding-left:20px;line-height:1.6}
 <script>
 'use strict';
 const G=Geomingo,A=G.account,$=id=>document.getElementById(id),esc=G.esc;
-// the pages counted (st/<day>/<page>): the home page and every game, by the folder of its address
-const PAGES=[{p:'home',name:'Página de inicio'}].concat(G.GAMES.map(g=>({p:g.path.replace(/\/$/,''),name:g.name})));
-const MODES=[['daily','Hoy'],['solo','Practice'],['friends','With friends']];
-let tab='r',range=1,data=null,state='wait',err='';   // state: wait | out | denied | ok | error
-try{range=+localStorage.getItem('gm-st-range')||1}catch(e){}
+const GP=G.GAMES.map(g=>({id:g.id,p:g.path.replace(/\/$/,''),name:g.name}));   // each game and the folder its counters use
+const MODES=[['daily','Daily'],['solo','Practice'],['friends','With friends']];
+const COL={in:'var(--gold)',guest:'var(--blue)',fin:'var(--green)',gu:'var(--gold)',ab:'var(--red)'};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+let per='d',off=0,data=null,state='wait',err='';   // per: d | w | m; off: how many periods back; state: wait | out | denied | ok | error
+try{per=localStorage.getItem('gm-st-per')||'d'}catch(e){}
 const n=x=>window.EU?EU(x):String(x);
 function header(){$('top').innerHTML=G.header({game:'Stats'});const b=$('brand');if(b)b.onclick=()=>scrollTo(0,0)}
 
-// the last days, newest last, as day keys (Madrid calendar)
-function days(k){const out=[];for(let i=k-1;i>=0;i--)out.push(G.dayKey(Date.now()-i*864e5));return out}
-function load(){const from=days(30)[0];state='wait';draw();
+// ---- dates (day keys YYYY-MM-DD on the Madrid calendar)
+const TODAY=G.dayKey();
+const kd=k=>new Date(k+'T12:00:00Z'),dk=d=>d.toISOString().slice(0,10);
+function add(k,i){const d=kd(k);d.setUTCDate(d.getUTCDate()+i);return dk(d)}
+function monday(k){const d=kd(k);return add(k,-((d.getUTCDay()+6)%7))}
+function first(k){return k.slice(0,8)+'01'}
+// the period o steps back: its days (no future days), its key day (where its distinct-people counters live) and a label
+function period(p,o){let a,b;
+  if(p==='d'){a=b=add(TODAY,-o)}
+  else if(p==='w'){a=add(monday(TODAY),-7*o);b=add(a,6)}
+  else{const d=kd(first(TODAY));d.setUTCMonth(d.getUTCMonth()-o);a=dk(d);d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);b=dk(d)}
+  const ds=[];for(let k=a;k<=b&&k<=TODAY;k=add(k,1))ds.push(k);
+  const f=k=>{const d=kd(k);return d.getUTCDate()+' '+MES[d.getUTCMonth()]};
+  const label=p==='d'?(o===0?'Hoy':o===1?'Ayer':DIA[kd(a).getUTCDay()])+' · '+f(a):p==='w'?f(a)+' – '+f(b):MES[kd(a).getUTCMonth()].replace(/^./,c=>c.toUpperCase())+' '+a.slice(0,4);
+  const sub=p==='w'?(o===0?'esta semana':o===1?'semana pasada':''):p==='m'&&o===0?'este mes':'';
+  return {a,b,ds,key:a,label,sub,pre:p==='d'?'u':p,live:b>=TODAY}}
+
+// ---- reading the numbers
+function load(){state='wait';draw();
+  const from=add(first(TODAY),-62);   // this month, the two before it, and enough days for the week and day views
   firebase.database().ref('st').orderByKey().startAt(from).once('value')
     .then(s=>{data=s.val()||{};state='ok';draw()})
     .catch(e=>{state=/permission/i.test(String(e&&e.message||e))?'denied':'error';err=String(e&&e.message||e);draw()})}
-
-// daily players per game: total = Firebase dist (everyone who finished the daily), signed-in = rows in that game's daily ranking (lb/...)
+const V=(d,p,k)=>(data[d]&&data[d][p]&&+data[d][p][k])||0;
+const S=(ds,p,k)=>ds.reduce((t,d)=>t+V(d,p,k),0);
+// distinct people in the period (counted once per phone or computer per day, week or month): page 'all' or a game folder
+const U=(P,p,k)=>V(P.key,P.pre+'_'+p,k);
+// daily players per game from dist/ (everyone who finished the daily) and the game's ranking (signed in)
 const LBP={borderline:'leaderboard',citygrid:'lb/capitals',connections:'lb/connections',top10:'lb/top10',silhouette:'lb/sil-normal',customs:'lb/customs',flagpie:'lb/flagpie',impostor:'lb/impostor',compass:'lb/compass'};
-const PD={};   // PD[day][game]={t,s}
-function loadPlayers(){const ds=days(range),jobs=[];
-  ds.forEach(d=>G.GAMES.forEach(g=>{if(PD[d]&&PD[d][g.id])return;
+const PD={};
+function loadPlayers(ds){const jobs=[];
+  ds.forEach(d=>GP.forEach(g=>{if(PD[d]&&PD[d][g.id])return;(PD[d]=PD[d]||{})[g.id]={t:0,s:0,w:1};
     jobs.push(Promise.all([firebase.database().ref('dist/'+d+'/'+g.id).once('value'),firebase.database().ref(LBP[g.id]+'/'+d).once('value')]).then(([a,b])=>{
-      const v=a.val()||{};let t=0;for(let i=0;i<=10;i++)t+=+v['b'+i]||0;
-      const sg=b.numChildren();(PD[d]=PD[d]||{})[g.id]={t:Math.max(t,sg),s:sg}}).catch(()=>{(PD[d]=PD[d]||{})[g.id]={t:0,s:0}}))}));
+      const v=a.val()||{};let t=0;for(let i=0;i<=11;i++)t+=+v['b'+i]||0;const sg=b.numChildren();PD[d][g.id]={t:Math.max(t,sg),s:sg}}).catch(()=>{PD[d][g.id]={t:0,s:0}}))}));
   if(jobs.length)Promise.all(jobs).then(()=>{if(state==='ok')draw()})}
-function sum(ds,page,k){let t=0;ds.forEach(d=>{const v=data[d]&&data[d][page]&&data[d][page][k];if(v)t+=v});return t}
-function allPages(ds,k){return PAGES.reduce((t,x)=>t+sum(ds,x.p,k),0)}
-function pct(a,b){return b?Math.min(100,Math.round(100*a/b))+'%':'–'}
+function pd(ds,id){let t=0,s=0,w=0;ds.forEach(d=>{const x=PD[d]&&PD[d][id];if(!x||x.w)w=1;else{t+=x.t;s+=x.s}});return {t,s,w}}
 
-function bars(vals,labels){const max=Math.max(1,...vals);
-  return '<div class="bars">'+vals.map((v,i)=>'<i class="'+(v?'':'z')+'" style="height:'+(v?Math.max(4,100*v/max):2)+'%" title="'+esc(labels[i])+': '+v+'"></i>').join('')+'</div>'}
+// ---- little pieces
+const pc=(a,b)=>b?Math.round(100*a/b):0,P=(a,b)=>b?pc(a,b)+'%':'–';
+function delta(now,before,live){if(live||(!before&&!now))return '';if(!before)return '<span class="d up">nuevo</span>';
+  const v=Math.round(100*(now-before)/before);
+  return '<span class="d '+(v>2?'up':v<-2?'dn':'eq')+'">'+(v>0?'▲ +':v<0?'▼ ':'= ')+(v||'')+(v?'%':'')+'</span>'}
+const tile=(v,l,s,dl)=>'<div class="tile"><b>'+v+'</b><span class="l">'+l+(dl||'')+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</div>';
+const split=parts=>'<div class="split">'+parts.map(([v,c])=>'<i style="width:'+v+'%;background:'+c+'"></i>').join('')+'</div>';
+const line=(l,v,of,txt)=>'<div class="row"><span>'+l+'</span><span class="meter"><i style="width:'+(of?Math.min(100,100*v/of):0)+'%"></i></span><span class="n">'+(txt||n(v)+' · '+P(v,of))+'</span></div>';
+function stack(cols,labels){const max=Math.max(1,...cols.map(c=>c.reduce((a,x)=>a+x[0],0)));
+  return '<div class="bars">'+cols.map((c,i)=>'<div title="'+esc(labels[i])+'">'+c.slice().reverse().map(([v,col])=>v?'<i style="height:'+(100*v/max)+'%;background:'+col+'"></i>':'').join('')+(c.every(x=>!x[0])?'<i style="height:2px;background:var(--line)"></i>':'')+'</div>').join('')+'</div>'}
+const sec=(k,t,s)=>'<h3><span class="k">'+k+'</span>'+t+(s?' <small>'+s+'</small>':'')+'</h3>';
 
-function okHTML(){const ds=days(range);loadPlayers();
-  const views=allPages(ds,'view'),phone=allPages(ds,'phone'),comp=allPages(ds,'computer'),signed=allPages(ds,'in'),guest=allPages(ds,'guest');
-  const fin=MODES.reduce((t,[m])=>t+allPages(ds,'fin-'+m),0);
-  const S={r:'',j:'',c:'',g:''};let h='';const sec=k=>{S[k]+=h;h=''};
-  const top='<div class="tabs">'+[[1,'Hoy'],[7,'7 días'],[30,'30 días']].map(([k,l])=>'<button data-r="'+k+'" class="'+(k===range?'on':'')+'">'+l+'</button>').join('')+'</div>';
-  h+='<p class="note">Números anónimos: cuántas veces pasa cada cosa, sin nombres ni datos de las personas. Una persona que entra dos veces cuenta dos visitas.</p>';
-  h+='<div class="tiles"><div class="tile"><b>'+n(views)+'</b><span>visitas</span></div><div class="tile"><b>'+n(fin)+'</b><span>partidas terminadas</span></div>'+
-    '<div class="tile"><b>'+pct(phone,phone+comp)+'</b><span>desde el móvil</span></div><div class="tile"><b>'+pct(signed,signed+guest)+'</b><span>con sesión iniciada</span></div></div>';
-  sec('r');
-  // signed-in players (counted once a day, at their first finished game)
-  const pl=sum(ds,'_players','play'),nw=sum(ds,'_players','new'),bk=sum(ds,'_players','back');
-  h+='<h3>Jugadores con cuenta</h3><div class="tiles"><div class="tile"><b>'+n(pl)+'</b><span>'+(range===1?'han jugado hoy':'días jugados')+'</span></div>'+
-    '<div class="tile"><b>'+n(nw)+'</b><span>su primer día</span></div><div class="tile"><b>'+n(bk)+'</b><span>vuelven tras 7+ días</span></div><div class="tile"><b>'+n(Math.max(0,pl-nw-bk))+'</b><span>siguen jugando</span></div></div>';
-  if(range!==1){const v=ds.map(d=>(data[d]&&data[d]._players&&data[d]._players.play)||0);
-    h+='<div class="box" style="margin-top:10px">'+bars(v,ds)+'<div class="axis"><span>'+esc(ds[0].slice(8)+'/'+ds[0].slice(5,7))+'</span><span>hoy</span></div></div>'}
-  // coming back: the new players of the last 30 days whose next day (or week) has already passed
-  const all=days(30),c1=all.slice(0,-1),c7=all.slice(0,-13),n1=sum(c1,'_players','new'),n7=sum(c7,'_players','new');
-  h+='<div class="tiles" style="margin-top:8px;grid-template-columns:repeat(2,1fr)"><div class="tile"><b>'+pct(sum(c1,'_players','d1'),n1)+'</b><span>vuelven al día siguiente (de '+n(n1)+' nuevos)</span></div>'+
-    '<div class="tile"><b>'+pct(sum(c7,'_players','d7'),n7)+'</b><span>siguen jugando a la semana (de '+n(n7)+' nuevos)</span></div></div>';
-  h+='<p class="note">Cada jugador con cuenta se cuenta una vez al día, cuando termina su primera partida. «Vuelven al día siguiente» y «a la semana» miran a los nuevos de los últimos 30 días (siempre, sea cual sea la pestaña). El total de cuentas está en Firebase → Authentication.</p>';
-  // daily players per game: signed-in vs guests
-  const pr=G.GAMES.map(g=>{let t=0,sg=0,ok2=1;ds.forEach(d=>{const x=PD[d]&&PD[d][g.id];if(x){t+=x.t;sg+=x.s}else ok2=0});return {g,t,s:sg,ok:ok2}}),pt=pr.reduce((a,x)=>a+x.t,0),ps=pr.reduce((a,x)=>a+x.s,0),pp=sum(ds,'_players','play'),pa=sum(ds,'_day','g1');
-  h+='<h3>Jugadores por juego</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"><div class="tile"><b>'+n(pp)+'</b><span>personas con cuenta</span></div><div class="tile"><b>'+n(Math.max(0,pa-pp))+'</b><span>personas sin cuenta</span></div><div class="tile"><b>'+n(Math.max(pa,pp))+'</b><span>personas en total</span></div></div><p class="note" style="margin:0 0 8px">Personas distintas que han jugado al menos un juego'+(range===1?' hoy':'')+'. Abajo, la tabla cuenta partidas del Daily por juego (una persona puede estar en varios).</p><div class="box"><div class="prow ph"><span></span><span>Con cuenta</span><span>Sin cuenta</span><span>Total</span></div>'+
-    pr.map(x=>'<div class="prow"><span>'+esc(x.g.name)+'</span><span>'+(x.ok?n(x.s):'…')+'</span><span>'+(x.ok?n(x.t-x.s):'…')+'</span><b>'+(x.ok?n(x.t):'…')+'</b></div>').join('')+
-    '<div class="prow pt"><span>Suma de partidas</span><span>'+n(ps)+'</span><span>'+n(pt-ps)+'</span><b>'+n(pt)+'</b></div></div>'+
-    '<p class="note">'+(range===1?'Hoy':'Suma de los '+range+' días')+': personas que han terminado el Daily de cada juego. «Con cuenta» sale del ranking de ese juego; «sin cuenta» es el resto. Una persona que juega varios juegos cuenta en cada uno; los totales de arriba suman todos los juegos. <b>Los invitados se empezaron a contar la noche del 2 de diciembre: hasta el 3 de diciembre (primer día completo) los «sin cuenta» salen de menos.</b></p>';
-  // each person's day: how many of today's games, and the streak
-  const gN=i=>sum(ds,'_day','g'+i),ppl=gN(1),line=(l,v,of)=>'<div class="row"><span class="m">'+l+'</span><span class="meter"><i style="width:'+(of?Math.min(100,100*v/of):0)+'%"></i></span><span class="n">'+n(v)+' · '+pct(v,of)+'</span></div>';
-  h+='<h3>Cuánto juega cada persona al día</h3><div class="box">'+line('1 juego',gN(1)-gN(2),ppl)+line('2 a 4',gN(2)-gN(5),ppl)+line('5 a 8',gN(5)-gN(9),ppl)+line('los 9',gN(9),ppl)+
-    '<div style="height:8px"></div>'+line('racha 3+',sum(ds,'_day','s3'),ppl)+line('racha 7+',sum(ds,'_day','s7'),ppl)+'</div>';
-  h+='<p class="note">Todos, con o sin cuenta: cada móvil u ordenador cuenta una vez al día ('+n(ppl)+'), con los juegos de hoy que terminó. La racha es la del Daily en ese momento.</p>';
-  sec('j');
-  // new people and sharing
-  const shares=PAGES.reduce((t,x)=>t+MODES.reduce((u,[m])=>u+sum(ds,x.p,'share-'+m),0),0),ng=sum(ds,'_day','new-game'),nn=ng+sum(ds,'_day','new-home')+sum(ds,'_day','new-other');
-  h+='<h3>Gente nueva y compartir</h3><div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="tile"><b>'+n(nn)+'</b><span>personas nuevas</span></div>'+
-    '<div class="tile"><b>'+n(ng)+'</b><span>entran directas a un juego</span></div><div class="tile"><b>'+n(shares)+'</b><span>veces compartido</span></div></div>';
-  h+='<p class="note">«Personas nuevas»: un móvil u ordenador que abre Geomingo por primera vez. Si entra directo a un juego y no a la página de inicio, casi siempre viene de un resultado compartido. «Compartido»: cada vez que alguien pulsa Share.</p>';
-  sec('c');
-  // visits by day (or by hour today)
-  if(range===1){h+='<h3>Visitas de hoy por hora</h3>'}else{h+='<h3>Visitas por día</h3>';const v=ds.map(d=>PAGES.reduce((t,x)=>t+((data[d]&&data[d][x.p]&&data[d][x.p].view)||0),0));
-    h+='<div class="box">'+bars(v,ds)+'<div class="axis"><span>'+esc(ds[0].slice(8)+'/'+ds[0].slice(5,7))+'</span><span>hoy</span></div></div>'}
-  sec('r');
-  // what time people play
-  const hrs=[];for(let i=0;i<24;i++)hrs.push(sum(ds,'_hour','h'+i));
-  if(range!==1)h+='<h3>A qué hora juega la gente</h3>';
-  h+='<div class="box">'+bars(hrs,hrs.map((_,i)=>i+':00'))+'<div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><p class="note" style="margin:8px 0 0">Hora de España.</p></div>';
-  sec('c');
-  // each game
-  h+='<h3>Cada juego</h3><div class="legend"><span><i style="background:var(--green)"></i>terminadas de las abiertas</span><span>abiertas → terminadas · rendidas</span></div><div class="games">';
-  const rows=PAGES.map(x=>({x,v:sum(ds,x.p,'view')})).sort((a,b)=>b.v-a.v);
-  rows.forEach(({x,v})=>{h+='<div class="game"><div class="top"><b>'+esc(x.name)+'</b><span>'+n(v)+' visitas</span></div>';
-    if(x.p!=='home')MODES.forEach(([m,l])=>{const o=sum(ds,x.p,'open-'+m),f=sum(ds,x.p,'fin-'+m),g=sum(ds,x.p,'giveup-'+m);
-      h+='<div class="row"><span class="m">'+l+'</span><span class="meter"><i style="width:'+(o?Math.min(100,100*f/o):0)+'%"></i></span><span class="n">'+n(o)+' → '+n(f)+' · '+n(g)+'</span></div>'});
-    if(x.p!=='home'){const B=[0,25,50,75,100].map(k=>sum(ds,x.p,'km'+k)),t=B.reduce((a,b)=>a+b,0),pf=sum(ds,x.p,'perfect'),sh=MODES.reduce((u,[m])=>u+sum(ds,x.p,'share-'+m),0);
-      const avg=t?Math.round((B[0]*12.5+B[1]*37.5+B[2]*62.5+B[3]*87.5+(B[4]-pf)*100+pf*120)/t):0;
-      h+='<p class="sub">Daily: '+(t?'~'+n(avg)+' km de media · '+pct(pf,t)+' perfectos':'sin datos de km')+' · '+n(sh)+' compartido'+(sh===1?'':'s')+'</p>';
-      const C=['c1','c2','c3','c4','c5','cx'].map(k=>sum(ds,x.p,k)),ct=C.reduce((a,b)=>a+b,0);
-      if(ct)h+='<p class="sub">Rondas del Daily: '+C.slice(0,5).map((v,i)=>(i+1)+'ª pista '+pct(v,ct)).join(' · ')+' · <b>no acertadas '+pct(C[5],ct)+'</b></p>'}
-    h+='</div>'});
-  h+='</div><p class="note" style="margin-top:18px">«Abiertas» cuenta la primera vez que alguien ve Hoy, Practice o With friends en esa visita. «Terminadas» cuenta las partidas acabadas (ganadas o perdidas). «Rendidas» cuenta los Give up / End game (también salen en terminadas). Visitas, países y de dónde viene la gente: en Cloudflare Web Analytics.</p>';
-  sec('g');const T=[['r','Resumen'],['j','Jugadores'],['c','Crecimiento'],['g','Juegos']];
-  return top+'<div class="tabs sec">'+T.map(([k,l])=>'<button data-s="'+k+'" class="'+(k===tab?'on':'')+'">'+l+'</button>').join('')+'</div>'+S[tab]}
+// ---- the numbers of one period
+function figures(P){const ds=P.ds,g={};
+  const all=k=>U(P,'all',k);
+  GP.forEach(x=>{const o={};MODES.forEach(([m])=>{o[m]={st:U(P,x.p,'start-'+m),fi:U(P,x.p,'fin-'+m),gu:U(P,x.p,'giveup-'+m),plays:S(ds,x.p,'fin-'+m),gplays:S(ds,x.p,'giveup-'+m)}});
+    o.st=MODES.reduce((t,[m])=>t+o[m].st,0);o.fi=MODES.reduce((t,[m])=>t+o[m].fi,0);o.gu=MODES.reduce((t,[m])=>t+o[m].gu,0);
+    o.people=U(P,x.p,'start');o.views=S(ds,x.p,'view');g[x.id]=o});
+  return {dev:all('dev'),inn:all('in'),start:all('start'),fin:all('fin'),g,
+    views:GP.concat([{p:'home'}]).reduce((t,x)=>t+S(ds,x.p,'view'),0),
+    plays:GP.reduce((t,x)=>t+MODES.reduce((u,[m])=>u+S(ds,x.p,'fin-'+m),0),0),
+    fresh:S(ds,'_day','new-game')+S(ds,'_day','new-home')+S(ds,'_day','new-other'),direct:S(ds,'_day','new-game'),
+    shares:GP.reduce((t,x)=>t+MODES.reduce((u,[m])=>u+S(ds,x.p,'share-'+m),0),0)+S(ds,'home','share-daily'),
+    phone:GP.concat([{p:'home'}]).reduce((t,x)=>t+S(ds,x.p,'phone'),0),comp:GP.concat([{p:'home'}]).reduce((t,x)=>t+S(ds,x.p,'computer'),0)}}
+
+// ---- what the owner should look at: plain sentences from the numbers
+function alerts(F,B,P){const out=[],word={d:'ayer',w:'la semana anterior',m:'el mes anterior'}[per];
+  const rows=GP.map(x=>{const a=F.g[x.id],b=B.g[x.id];return {x,a,b,ab:a.st?Math.max(0,a.st-a.fi)/a.st:0,gu:a.st?a.gu/a.st:0,ch:b.people>=5?(a.people-b.people)/b.people:0}}).filter(r=>r.a.st>=5);
+  const worst=rows.slice().sort((a,b)=>b.ab-a.ab)[0];
+  if(worst&&worst.ab>=.2)out.push(['ab','<b>'+esc(worst.x.name)+'</b>: '+pc(worst.ab*1000,1000)+'% de los que empiezan lo dejan a medias.','Mira si es demasiado largo o difícil, o si algo falla en el móvil.']);
+  const quit=rows.slice().sort((a,b)=>b.gu-a.gu)[0];
+  if(quit&&quit.gu>=.15&&quit!==worst)out.push(['gu','<b>'+esc(quit.x.name)+'</b>: '+pc(quit.gu*1000,1000)+'% se rinde.','Puede que el reto de este periodo fuera demasiado difícil.']);
+  if(!P.live){const dn=rows.slice().sort((a,b)=>a.ch-b.ch)[0],up=rows.slice().sort((a,b)=>b.ch-a.ch)[0];
+    if(dn&&dn.ch<=-.15)out.push(['ab','<b>'+esc(dn.x.name)+'</b> pierde jugadores: '+Math.round(dn.ch*100)+'% de personas que '+word+'.','']);
+    if(up&&up.ch>=.15)out.push(['fin','<b>'+esc(up.x.name)+'</b> gana jugadores: +'+Math.round(up.ch*100)+'% de personas que '+word+'.',''])}
+  if(F.dev>=10&&F.fin/F.dev<.6)out.push(['ab',pc(F.dev-F.fin,F.dev)+'% de los que entran no termina ninguna partida.','La primera pantalla de cada juego es donde más gente se pierde.']);
+  if(F.dev>=10){const gp=pc(F.dev-F.inn,F.dev);out.push([gp>=50?'gu':'fin',gp+'% juega sin cuenta (invitados).',gp>=50?'Sin cuenta no hay ranking ni GeoPass entre móviles: buena palanca para que vuelvan.':''])}
+  const nw=S(P.ds,'_players','new'),d1=S(P.ds.filter(d=>d<TODAY),'_players','d1');
+  if(nw>=5){const r=pc(d1,S(P.ds.filter(d=>d<TODAY),'_players','new'));out.push([r<30?'ab':'fin',r+'% de las cuentas nuevas vuelve al día siguiente.',r<30?'Lo normal en juegos diarios es 30–40%.':''])}
+  if(!out.length)out.push(['eq','Nada raro en este periodo.',''])
+  return out.slice(0,5)}
+
+function okHTML(){const Pn=period(per,off),Pb=period(per,off+1),F=figures(Pn),B=figures(Pb);loadPlayers(Pn.ds);const L=Pn.live;
+  const word={d:'con ayer',w:'con la semana anterior',m:'con el mes anterior'}[per];
+  let h='<div class="bar"><div class="seg">'+[['d','Día'],['w','Semana'],['m','Mes']].map(([k,l])=>'<button data-p="'+k+'" class="'+(k===per?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+    '<div class="nav"><button data-o="1" aria-label="Antes">‹</button><div><b>'+esc(Pn.label)+'</b>'+(Pn.sub?'<span>'+esc(Pn.sub)+'</span>':'')+'</div><button data-o="-1" '+(off?'':'disabled')+' aria-label="Después">›</button></div></div>';
+
+  // 1. the summary
+  const guests=Math.max(0,F.dev-F.inn);
+  h+=sec('1','Resumen')+'<p class="lead">Personas distintas: cada móvil u ordenador cuenta una vez '+{d:'en el día',w:'en la semana',m:'en el mes'}[per]+'. '+(L?'Las flechas (comparación '+word+') salen cuando '+{d:'acaba el día',w:'acaba la semana',m:'acaba el mes'}[per]+'; pulsa ‹ para ver '+{d:'ayer',w:'la semana pasada',m:'el mes pasado'}[per]+'.':'Las flechas comparan '+word+'.')+'</p>';
+  h+='<div class="tiles">'+tile(n(F.dev),'personas',n(F.inn)+' con cuenta · '+n(guests)+' invitados',delta(F.dev,B.dev,L)+split([[pc(F.inn,F.dev),COL.in],[pc(guests,F.dev),COL.guest]]))+
+    tile(n(F.fin),'terminan al menos 1 juego',P(F.fin,F.dev)+' de las personas',delta(F.fin,B.fin,L))+
+    tile(n(F.plays),'partidas terminadas',F.fin?'~'+(Math.round(10*F.plays/F.fin)/10).toString().replace('.',',')+' por persona':'',delta(F.plays,B.plays,L))+
+    tile(n(F.fresh),'personas nuevas',n(F.direct)+' entran directas a un juego',delta(F.fresh,B.fresh,L))+'</div>';
+  h+='<div class="legend"><span><i style="background:'+COL.in+'"></i>con cuenta</span><span><i style="background:'+COL.guest+'"></i>invitados</span></div>';
+
+  // 2. what to look at
+  h+=sec('2','Para decidir')+'<p class="lead">Lo que más se mueve en este periodo.</p><div class="alerts">'+alerts(F,B,Pn).map(([c,t,s])=>'<div class="al"><i style="background:'+(COL[c]||'var(--muted)')+'"></i><div>'+t+(s?'<small>'+s+'</small>':'')+'</div></div>').join('')+'</div>';
+
+  // 3. from coming in to finishing
+  h+=sec('3','Del primer clic al final','personas')+'<div class="box">'+line('Entran',F.dev,F.dev)+line('Empiezan un juego',F.start,F.dev)+line('Terminan 1 juego',F.fin,F.dev);
+  const g1=S(Pn.ds,'_day','g1');
+  if(per==='d')h+=line('Terminan 5+ Daily',S(Pn.ds,'_day','g5'),F.dev)+line('Terminan los 9',S(Pn.ds,'_day','g9'),F.dev);
+  h+='</div>';
+  if(per!=='d'){const gN=i=>S(Pn.ds,'_day','g'+i);h+='<p class="lead" style="margin-top:10px">Cada día, cuántos juegos del Daily termina cada persona (suma de los días: '+n(g1)+'):</p><div class="box">'+
+    line('1 juego',gN(1)-gN(2),g1)+line('2 a 4',gN(2)-gN(5),g1)+line('5 a 8',gN(5)-gN(9),g1)+line('los 9',gN(9),g1)+'</div>'}
+
+  // 4. day by day (or hour by hour)
+  if(per==='d'){const hrs=[];for(let i=0;i<24;i++)hrs.push([[S(Pn.ds,'_hour','h'+i),'var(--blue)']]);
+    h+=sec('4','Hora a hora','visitas, hora de España')+'<div class="box">'+stack(hrs,hrs.map((_,i)=>i+':00'))+'<div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>'}
+  else{const cols=Pn.ds.map(d=>{const dev=V(d,'u_all','dev'),i=V(d,'u_all','in');return [[i,COL.in],[Math.max(0,dev-i),COL.guest]]});
+    h+=sec('4','Día a día','personas cada día')+'<div class="box">'+stack(cols,Pn.ds)+'<div class="axis"><span>'+esc(+Pn.a.slice(8)+'/'+ +Pn.a.slice(5,7))+'</span><span>'+esc(+Pn.ds[Pn.ds.length-1].slice(8)+'/'+ +Pn.ds[Pn.ds.length-1].slice(5,7))+'</span></div>'+
+      '<div class="legend"><span><i style="background:'+COL.in+'"></i>con cuenta</span><span><i style="background:'+COL.guest+'"></i>invitados</span></div></div>'}
+
+  // 5. each game
+  const rows=GP.map(x=>({x,a:F.g[x.id],b:B.g[x.id]})).sort((p,q)=>q.a.people-p.a.people),maxP=Math.max(1,...rows.map(r=>r.a.people));
+  h+=sec('5','Cada juego','personas, todas las modalidades')+'<p class="lead">De las que empiezan: <span class="up">terminan</span>, <span style="color:var(--gold)">se rinden</span> o <span class="dn">lo dejan a medias</span>.</p><div class="games">'+rows.map(({x,a,b})=>{
+    const fin=Math.max(0,a.fi-a.gu),ab=Math.max(0,a.st-a.fi),t=Math.max(1,a.st),warn=a.st>=5&&ab/t>=.2;
+    return '<div class="game'+(warn?' warn':'')+'"><div class="top"><b>'+esc(x.name)+'</b>'+delta(a.people,b.people,L)+'<span class="p">'+n(a.people)+'</span></div>'+
+      split([[100*fin/t,COL.fin],[100*a.gu/t,COL.gu],[100*ab/t,COL.ab]])+
+      '<div class="pc"><span class="up">'+P(fin,a.st)+' terminan</span><span style="color:var(--gold)">'+P(a.gu,a.st)+' se rinden</span><span class="dn">'+P(ab,a.st)+' a medias</span></div></div>'}).join('')+'</div>';
+
+  // 6. by mode
+  const M=MODES.map(([m,l])=>{const o={l,st:0,fi:0,gu:0,plays:0};GP.forEach(x=>{const z=F.g[x.id][m];o.st+=z.st;o.fi+=z.fi;o.gu+=z.gu;o.plays+=z.plays});o.people=U(Pn,'all','start-'+m);return o});
+  h+=sec('6','Por modalidad')+'<div class="box"><table><tr><th></th>'+M.map(o=>'<th>'+o.l+'</th>').join('')+'</tr>'+
+    '<tr><td>Personas</td>'+M.map(o=>'<td>'+n(o.people)+'</td>').join('')+'</tr>'+
+    '<tr><td>Partidas terminadas</td>'+M.map(o=>'<td>'+n(o.plays)+'</td>').join('')+'</tr>'+
+    '<tr><td>Terminan</td>'+M.map(o=>'<td>'+P(Math.max(0,o.fi-o.gu),o.st)+'</td>').join('')+'</tr>'+
+    '<tr><td>Se rinden</td>'+M.map(o=>'<td>'+P(o.gu,o.st)+'</td>').join('')+'</tr>'+
+    '<tr><td>A medias</td>'+M.map(o=>{const v=o.st?Math.max(0,o.st-o.fi)/o.st:0;return '<td class="'+(o.st>=5&&v>=.2?'hot':'')+'">'+P(Math.max(0,o.st-o.fi),o.st)+'</td>'}).join('')+'</tr></table></div>';
+  h+='<p class="lead" style="margin-top:14px">Personas en cada juego y modalidad:</p><div class="box"><table><tr><th></th>'+MODES.map(([,l])=>'<th>'+l+'</th>').join('')+'</tr>'+
+    rows.map(({x,a})=>'<tr><td>'+esc(x.name)+'</td>'+MODES.map(([m])=>'<td>'+(a[m].st?n(a[m].st):'<span class="empty">0</span>')+'</td>').join('')+'</tr>').join('')+'</table></div>';
+
+  // 7. signed in or guest, by game (daily)
+  const pr=GP.map(x=>({x,...pd(Pn.ds,x.id)})),wait=pr.some(r=>r.w);
+  h+=sec('7','Daily: con cuenta e invitados','por juego')+'<div class="box"><table><tr><th></th><th>Con cuenta</th><th>Invitados</th><th>Total</th></tr>'+
+    pr.sort((p,q)=>q.t-p.t).map(r=>'<tr><td>'+esc(r.x.name)+'</td><td>'+(r.w?'…':n(r.s))+'</td><td>'+(r.w?'…':n(r.t-r.s))+'</td><td>'+(r.w?'…':n(r.t))+'</td></tr>').join('')+'</table></div>'+
+    '<p class="note">Personas que terminan el Daily de cada juego'+(per==='d'?'':' (suma de los días: quien juega 3 días cuenta 3)')+'. Los invitados se cuentan desde el 2 dic por la noche.</p>';
+
+  // 8. do they come back
+  const okd=Pn.ds.filter(d=>d<TODAY),nw=S(okd,'_players','new'),d1=S(okd,'_players','d1'),wk=okd.filter(d=>d<=add(TODAY,-13)),n7=S(wk,'_players','new'),d7=S(wk,'_players','d7'),pl=S(Pn.ds,'_players','play');
+  h+=sec('8','¿Vuelven?','jugadores con cuenta')+'<div class="box">'+line('Vuelven al día siguiente',d1,nw,nw?n(d1)+' de '+n(nw):'–')+line('Siguen a la semana',d7,n7,n7?n(d7)+' de '+n(n7):'–')+
+    line('Racha 3+ días',S(Pn.ds,'_day','s3'),g1)+line('Racha 7+ días',S(Pn.ds,'_day','s7'),g1)+'</div>'+
+    '<p class="note">De las cuentas nuevas de este periodo. '+n(S(Pn.ds,'_players','back'))+' vuelven tras 7+ días sin jugar. Rachas: de las personas que terminan un Daily.</p>';
+
+  // 9. where they come from
+  h+=sec('9','Cómo llegan')+'<div class="tiles">'+tile(n(F.views),'visitas',P(F.phone,F.phone+F.comp)+' desde el móvil',delta(F.views,B.views,L))+tile(n(F.shares),'veces compartido','botón Share',delta(F.shares,B.shares,L))+'</div>'+
+    '<p class="note">Países y de dónde viene cada visita (Instagram, Google…): en Cloudflare Web Analytics.</p>';
+
+  // 10. difficulty of each daily
+  h+=sec('10','Dificultad de cada Daily')+'<div class="box"><table><tr><th></th><th>Media</th><th>Perfectos</th><th>No acertadas</th></tr>'+GP.map(x=>{
+    const Bk=[0,25,50,75,100].map(k=>S(Pn.ds,x.p,'km'+k)),t=Bk.reduce((a,b)=>a+b,0),pf=S(Pn.ds,x.p,'perfect');
+    const avg=t?Math.round((Bk[0]*12.5+Bk[1]*37.5+Bk[2]*62.5+Bk[3]*87.5+(Bk[4]-pf)*100+pf*120)/t):0;
+    const C=['c1','c2','c3','c4','c5','cx'].map(k=>S(Pn.ds,x.p,k)),ct=C.reduce((a,b)=>a+b,0);
+    return '<tr><td>'+esc(x.name)+'</td><td>'+(t?'~'+n(avg)+' km':'–')+'</td><td>'+P(pf,t)+'</td><td>'+(ct?P(C[5],ct):'–')+'</td></tr>'}).join('')+'</table></div>'+
+    '<p class="note">«No acertadas»: rondas falladas, solo en los juegos de pistas (Customs, Flag Pie, Impostor, Compass).</p>';
+
+  // glossary
+  h+=sec('','Qué significa cada palabra')+'<div class="gloss"><div><b>Personas</b>: móviles u ordenadores distintos (sin nombres). Quien usa dos aparatos cuenta dos.</div>'+
+    '<div><b>Partidas</b>: veces que se juega. Una persona puede jugar muchas.</div><div><b>Empiezan</b>: ven la partida en marcha y hacen su primera jugada.</div>'+
+    '<div><b>Terminan</b>: llegan al final (ganen o pierdan). <b>Se rinden</b>: pulsan Give up o End game. <b>A medias</b>: empiezan y se van sin terminar.</div>'+
+    '<div><b>Con cuenta</b>: han iniciado sesión con Google. <b>Invitados</b>: juegan sin cuenta.</div></div>';
+  return h}
 
 function draw(){const u=A&&A.user,el=$('app');let h='';
   if(state==='out')h='<div class="box" style="margin-top:20px"><p>Esta página es solo para el dueño de Geomingo. Inicia sesión con tu cuenta de Google para ver los números.</p><button class="btn" id="in">Sign in with Google</button></div>';
@@ -176,8 +283,8 @@ function draw(){const u=A&&A.user,el=$('app');let h='';
   el.innerHTML=h;
   if($('in'))$('in').onclick=()=>A.signIn();
   if($('copy'))$('copy').onclick=copyRules;
-  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tab=b.dataset.s;draw();scrollTo(0,0)});
-  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;try{localStorage.setItem('gm-st-range',range)}catch(e){}draw()})}
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{per=b.dataset.p;off=0;try{localStorage.setItem('gm-st-per',per)}catch(e){}draw()});
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{off=Math.max(0,Math.min(per==='d'?60:per==='w'?8:1,off+ +b.dataset.o));draw()})}
 
 // the site's rules (countries/database.rules.json) with this account as the one that can read st/
 function copyRules(){const u=A.user;if(!u)return;
@@ -185,10 +292,12 @@ function copyRules(){const u=A.user;if(!u)return;
     return navigator.clipboard.writeText(t)}).then(()=>{$('copied').textContent='Copiadas. Ahora pégalas en Firebase.'})
     .catch(()=>{$('copied').textContent='No se han podido copiar. Prueba otra vez.'})}
 
+if(window.STATS_DEMO){data=STATS_DEMO.st;Object.assign(PD,STATS_DEMO.pd);state='ok';header();draw()}
+else{
 if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
 firebase.auth().onAuthStateChanged(u=>{if(u)load();else{state='out';draw()}});
 if(A)A.onChange(header);
-header();
+header()}
 </script>
 </body>
 </html>
