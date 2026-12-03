@@ -86,9 +86,20 @@ const TS=()=>firebase.database.ServerValue.TIMESTAMP;
    Only on geomingo.com and never in test mode. */
 const COUNT=!TEST&&/(^|\.)geomingo\.com$/.test(location.hostname);let seen=0;
 function count(page,k,day){if(!COUNT||!db||page==='stats')return;db.ref('st/'+(day||T())+'/'+page+'/'+k).set(firebase.database.ServerValue.increment(1)).catch(()=>{})}
-function statsOn(){if(!COUNT||!G.statTo)return;G.statTo((p,k)=>{count(p,k);if(k==='fin-daily')setTimeout(dayDone,1500)});const p=G.PAGE;
+/* distinct people: each phone or computer counts once a day, once a week and once a month for each thing, at
+   st/<day>/u_<page>/<k>, st/<Monday>/w_<page>/<k> and st/<1st of month>/m_<page>/<k>; page 'all' (the whole site) or a game's
+   folder; k dev (opened Geomingo), in (signed in), start / fin (gave a first answer / finished a game), start-<mode>,
+   fin-<mode>, giveup-<mode>. gm-stu {d, w, m, D, W, M} keeps on the device which ones were already counted. */
+function once(page,k){if(!COUNT||!db||G.PAGE==='stats')return;const d=T(),x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));
+  const w=x.toISOString().slice(0,10),m=d.slice(0,8)+'01',id=page+'/'+k;let u=json('gm-stu');if(!u||typeof u!=='object')u={};
+  if(u.d!==d)u.d=d,u.D=[];if(u.w!==w)u.w=w,u.W=[];if(u.m!==m)u.m=m,u.M=[];
+  [['u',d,'D'],['w',w,'W'],['m',m,'M']].forEach(([pre,day,L])=>{if(!Array.isArray(u[L]))u[L]=[];if(u[L].includes(id))return;u[L].push(id);count(pre+'_'+page,k,day)});
+  put('gm-stu',u)}
+function unique(p,k){const m=k.split('-')[0];if(!['start','fin','giveup'].includes(m))return;once(p,k);
+  if(m==='start'){once(p,'start');once('all','start');once('all',k)}if(m==='fin')once('all','fin')}
+function statsOn(){if(!COUNT||!G.statTo)return;G.statTo((p,k)=>{count(p,k);unique(p,k);if(k==='fin-daily')setTimeout(dayDone,1500)});const p=G.PAGE;
   let phone=false;try{phone=matchMedia('(pointer:coarse)').matches}catch(e){}
-  count(p,'view');count(p,phone?'phone':'computer');if(p!=='stats')count('_hour','h'+(+G.madridParts(Date.now()).hour));
+  once('all','dev');count(p,'view');count(p,phone?'phone':'computer');if(p!=='stats')count('_hour','h'+(+G.madridParts(Date.now()).hour));
   // a new browser: on the home page or straight into a game (a shared link almost always opens a game)
   if(G.fresh)count('_day',p==='home'?'new-home':p==='stats'?'new-other':'new-game')}
 /* today's game of this page just ended (once per game and day; gm-stx {d: day, g: [game ids]} remembers which):
@@ -107,7 +118,7 @@ const uid=()=>user&&user.uid;
 // the stats, today's games, the GeoPass and the name go; the account keeps them for the next sign-in
 const DEVICE_KEYS=['bl-daily','bl-hist','bl-games','bl-arch','bl-user','cc-daily','cc-hist','cc-games','cc-arch','cc-user',
   'cx-daily','cx-hist','t10-daily','t10-hist','sil-daily','sil-hist','sil-miss','sil-train','gm-pass','gm-days','gm-acct','gm-lbc','gm-ranks','cx-solo','cx-friends','t10-solo','t10-friends','sil-friends','gm-feats','cu-daily','cu-hist','cu-arch','cu-solo','cu-diff','fp-daily','fp-hist','fp-arch','fp-solo','fp-solo5','fp-diff','im-daily','im-hist','im-arch','cx-arch','t10-arch','sil-arch','cm-arch','im-solo','im-diff','gm-ms'];
-function onUser(u){const was=user;user=u||null;if(!user)holdOff();if(!seen){seen=1;count(G.PAGE,user?'in':'guest')}
+function onUser(u){const was=user;user=u||null;if(!user)holdOff();if(!seen){seen=1;count(G.PAGE,user?'in':'guest')}if(user)once('all','in');
   if(was&&!user){DEVICE_KEYS.forEach(k=>ls.set(k,null));ls.set('gm-acct',null);location.reload();return}
   if(user){if(!(LAST&&LAST.u===user.uid))name='';loadName()}
   remember();changed();if(user)setTimeout(scanFeats,2500)}

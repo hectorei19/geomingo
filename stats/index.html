@@ -9,8 +9,8 @@
 <title>Stats · Geomingo</title>
 <meta name="theme-color" content="#151E30">
 <link rel="icon" href="../brand/icons/favicon.svg?v=202611101235" type="image/svg+xml">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040300"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
@@ -194,6 +194,9 @@ function okHTML(){const Pn=period(per,off),Pb=period(per,off+1),F=figures(Pn),B=
   let h='<div class="bar"><div class="seg">'+[['d','Día'],['w','Semana'],['m','Mes']].map(([k,l])=>'<button data-p="'+k+'" class="'+(k===per?'on':'')+'">'+l+'</button>').join('')+'</div>'+
     '<div class="nav"><button data-o="1" aria-label="Antes">‹</button><div><b>'+esc(Pn.label)+'</b>'+(Pn.sub?'<span>'+esc(Pn.sub)+'</span>':'')+'</div><button data-o="-1" '+(off?'':'disabled')+' aria-label="Después">›</button></div></div>';
 
+  // the distinct-people counters (u_/w_/m_) started later than the others: say so while a period reaches back before them
+  const since=Object.keys(data).filter(d=>data[d].u_all).sort()[0];
+  if(!since||Pn.a<since)h+='<p class="box note" style="margin-top:14px;border-color:var(--gold)">Personas distintas, «empiezan» y «a medias» se cuentan '+(since?'desde el '+(+since.slice(8))+' '+MES[+since.slice(5,7)-1]:'desde el día en que se publique esta versión')+': antes de esa fecha salen a 0 o de menos.</p>';
   // 1. the summary
   const guests=Math.max(0,F.dev-F.inn);
   h+=sec('1','Resumen')+'<p class="lead">Personas distintas: cada móvil u ordenador cuenta una vez '+{d:'en el día',w:'en la semana',m:'en el mes'}[per]+'. '+(L?'Las flechas (comparación '+word+') salen cuando '+{d:'acaba el día',w:'acaba la semana',m:'acaba el mes'}[per]+'; pulsa ‹ para ver '+{d:'ayer',w:'la semana pasada',m:'el mes pasado'}[per]+'.':'Las flechas comparan '+word+'.')+'</p>';
@@ -266,7 +269,7 @@ function okHTML(){const Pn=period(per,off),Pb=period(per,off+1),F=figures(Pn),B=
 
   // glossary
   h+=sec('','Qué significa cada palabra')+'<div class="gloss"><div><b>Personas</b>: móviles u ordenadores distintos (sin nombres). Quien usa dos aparatos cuenta dos.</div>'+
-    '<div><b>Partidas</b>: veces que se juega. Una persona puede jugar muchas.</div><div><b>Empiezan</b>: ven la partida en marcha y hacen su primera jugada.</div>'+
+    '<div><b>Partidas</b>: veces que se juega. Una persona puede jugar muchas.</div><div><b>Empiezan</b>: dan su primera respuesta en una partida.</div>'+
     '<div><b>Terminan</b>: llegan al final (ganen o pierdan). <b>Se rinden</b>: pulsan Give up o End game. <b>A medias</b>: empiezan y se van sin terminar.</div>'+
     '<div><b>Con cuenta</b>: han iniciado sesión con Google. <b>Invitados</b>: juegan sin cuenta.</div></div>';
   return h}

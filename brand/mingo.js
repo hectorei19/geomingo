@@ -699,11 +699,12 @@ function where(m){modeWant=m==='solo'||m==='friends'?m:'';const o=modeWant||'dai
     let q=u.searchParams.toString();if(modeWant)q=modeWant+(q?'&'+q:'');const to=u.pathname+(q?'?'+q:'')+u.hash;
     if(to!==location.pathname+location.search+location.hash)history.replaceState(history.state,'',to)}catch(e){}})}
 // ---- anonymous usage counters for geomingo.com/stats (sent by account.js): +1 on a number per page and day, for
-// 'open-<mode>' (the first time a page shows today's game, Practice or With friends), 'fin-<mode>' (a game finished)
-// and 'giveup-<mode>'; mode daily | solo | friends (none given: the one on screen). No name, account or device id.
+// 'open-<mode>' (the first time a page shows today's game, Practice or With friends), 'start-<mode>' (the first answer
+// given in that mode on this visit), 'fin-<mode>' (a game finished) and 'giveup-<mode>'; mode daily | solo | friends
+// (none given: the one on screen). No name, account or device id.
 const PAGE=(location.pathname.split('/').filter(Boolean)[0]||'home').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20)||'home';
 const opened=new Set(),statQ=[];let statSink=null;
-function stat(what,mode){const k=what+'-'+(mode||modeWant||'daily');if(statSink)statSink(PAGE,k);else if(statQ.length<50)statQ.push(k)}
+function stat(what,mode){const k=what+'-'+(mode||modeWant||'daily');if(what==='start'){if(opened.has(k))return;opened.add(k)}if(statSink)statSink(PAGE,k);else if(statQ.length<50)statQ.push(k)}
 function statTo(f){statSink=f;statQ.splice(0).forEach(k=>f(PAGE,k))}
 // Cloudflare Web Analytics (visits, countries, phones, where people come from; no cookies): the site's token from
 // dash.cloudflare.com → Analytics & Logs → Web Analytics. Empty: off. Only on geomingo.com, never in test mode.

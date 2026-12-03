@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040400"></script>
-<script src="../brand/account.js?v=202612040300"></script>
+<script src="../brand/mingo.js?v=202612040800"></script>
+<script src="../brand/account.js?v=202612040800"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -493,7 +493,7 @@ function onTurnTick(){const r=room;if(!TT||!r||r.status!=='play'||!r.tEnd||!S||S
   // the player whose turn it is passes when the time runs out; if that phone has gone, anyone does, a little later
   if(left<=(r.order[r.turn||0]===ME?-300:-2500)&&turnT0!==r.tEnd){turnT0=r.tEnd;pushMove(null,true).then(ok=>{if(!ok)setTimeout(()=>{if(turnT0===r.tEnd)turnT0=null},3000)})}}
 // Submit on my turn: the same checks as alone (four tried before, four that share something else: try again), then to the room
-function submitTurn(){if(!myTurn()){toast('Wait for your turn.');return}if(sel.length!==4)return;
+function submitTurn(){if(!myTurn()){toast('Wait for your turn.');return}if(sel.length!==4)return;Geomingo.stat('start');
   const key=sel.slice().sort().join();
   if(S.guesses.some(g=>g.slice().sort().join()===key)){toast('Somebody already tried these four. Swap one.');return}
   const gs=sel.map(c=>groupOf(S,c));
@@ -553,7 +553,7 @@ function tap(c){if(!S||S.over||turning)return;if(TT&&!myTurn())return;const i=se
 const cxKey=()=>S?S.mode+':'+(S.date||S.seed)+':'+(S.code||'')+':'+(S.round||''):'';
 // with friends there are no lives: you play until the four groups are found, and only the mistakes are counted
 const leftTxt=()=>{if(S.mode==='online'||S.nolives)return 'Keep going.';const l=MAX_MISTAKES-S.mistakes;return l+' li'+(l===1?'fe':'ves')+' left.'};
-function submit(){if(!S||S.over||turning||sel.length!==4)return;
+function submit(){if(!S||S.over||turning||sel.length!==4)return;Geomingo.stat('start');
   const key=sel.slice().sort().join();
   if(S.guesses.some(g=>g.slice().sort().join()===key)){say(cxKey(),'think','Hold on.','You already tried these four. Swap one.');render();return}
   const gs=sel.map(c=>groupOf(S,c)),counts={};gs.forEach(g=>counts[g]=(counts[g]||0)+1);

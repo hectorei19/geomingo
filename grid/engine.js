@@ -410,7 +410,7 @@ function endGame(){
 function whyNot(ci,c){const n=S.n,ks=[S.rows[Math.floor(ci/n)],S.cols[ci%n]],miss=ks.filter(k=>!(CATS[k].set[c.i]||CATS[k].setAll&&CATS[k].setAll[c.i]));
   const q=k=>'“'+EUT(CATS[k].label)+'”';
   return miss.length===2?c.n+' fits neither '+q(miss[0])+' nor '+q(miss[1])+'.':miss.length?c.n+" doesn't fit "+q(miss[0])+'.':c.n+" doesn't fit that square."}
-function guess(ci,cid){
+function guess(ci,cid){Geomingo.stat('start');
   const c=byCode[cid];if(!c||S.over)return;
   if(S.mode==='online'){ui.sel=-1;ui.query='';drawLayer();onlineGuess(ci,cid);return}
   if(S.used.includes(cid)){say('think','Hold on.',c.n+' is already stamped on this grid. Try another '+GRID.one+'.');ui.sel=-1;ui.query='';render();return}
