@@ -407,9 +407,12 @@ function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;con
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
-  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=11;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed('dist')},()=>{})}
+  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=11;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};
+    const c=json('gm-distc');put('gm-distc',{d:k,c:Object.assign(c&&c.d===k?c.c:{},{[id]:b})});changed('dist')},()=>{})}
+// the last counts seen on this device: the card shows at once and is corrected when Firebase answers
+function distCached(id){if(DIST[id]&&DIST[id].date===T())return;const c=json('gm-distc');if(c&&c.d===T()&&c.c&&Array.isArray(c.c[id])&&c.c[id].length===12)DIST[id]={date:c.d,b:c.c[id]}}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
-function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
+function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id)}
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
   const km=Math.min(120,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
