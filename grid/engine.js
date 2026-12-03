@@ -131,10 +131,10 @@ function pastLB(date){if(LBD[date]===undefined&&initFB()){LBD[date]=null;db.ref(
 function lbView(date){if(!FB_OK||TESTDAY)return '';
   if(date){const src=pastLB(date);if(!src)return `<section class="panel lb"><span class="label">Best 10 of grid #${dayNumber(date)}</span><p class="hint">Loading…</p></section>`;
     const rows=lbRows(src,date),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
-    const row=(r,k)=>`<li class="${r.uid===me?'me':''}" data-stats="${esc(r.uid)}" role="button" tabindex="0"><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r,date)}</span><span class="pt">${EU(r.km)} km</span></li>`;
+    const row=(r,k)=>`<li class="${r.uid===me?'me':''}" ${r.uid===me?`data-stats="${esc(r.uid)}" role="button" tabindex="0"`:''}><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r,date)}</span><span class="pt">${EU(r.km)} km</span></li>`;
     return `<section class="panel lb"><span class="label">Best 10 of grid #${dayNumber(date)}</span>${rows.length?`<ol class="lbl">${rows.slice(0,10).map(row).join('')+(i>=10?`<li class="gap">…</li>`+row(rows[i],i):'')}</ol>`:'<p class="hint">Nobody played this grid on its day.</p>'}<p class="hint">How the players did on the day. Archive games are not added.</p></section>`}
   const rows=lbRows(),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
-  const row=(r,k)=>`<li class="${r.uid===me?'me':''}" data-stats="${esc(r.uid)}" role="button" tabindex="0"><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r)}</span><span class="pt">${EU(r.km)} km</span></li>`;
+  const row=(r,k)=>`<li class="${r.uid===me?'me':''}" ${r.uid===me?`data-stats="${esc(r.uid)}" role="button" tabindex="0"`:''}><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r)}</span><span class="pt">${EU(r.km)} km</span></li>`;
   const cv0=Geomingo.account.curveHTML(GRID.id),n=cv0?5:10;
   const list=rows.slice(0,n).map(row).join('')+(i>=n?`<li class="gap">…</li>`+row(rows[i],i):'');
   const guest=!USER&&!MAYBE_IN()&&AUTH_OK;
@@ -1012,7 +1012,7 @@ function resultsView(body){
   if(S.mode==='online'&&S.over&&Geomingo.party)Geomingo.party.result(ranked.map(p=>({n:p.name,p:Math.max(0,Math.round(p.score||0))})));
   const top=ranked[0].score,winners=ranked.filter(p=>p.score===top);
   return `<section class="panel respanel">${verdictHTML()}<p class="big">${winners.length>1?'Draw at '+top+' points':esc(winners[0].name)+' wins'}</p>
-   <div class="podium">${ranked.map((p,r)=>`<div class="place ${p.score===top?'win':''}" ${p.uid?`data-stats="${esc(p.uid)}" role="button" tabindex="0"`:''}><span class="rk">${r+1}</span><span class="pin" style="${pinStyle(p.i)}"></span><span class="nm">${esc(p.name)}</span><span class="pt">${EU(p.score)}</span></div><div class="bd">${breakdown(p)}</div>`).join('')}</div>
+   <div class="podium">${ranked.map((p,r)=>`<div class="place ${p.score===top?'win':''}" ${p.uid&&USER&&p.uid===USER.uid?`data-stats="${esc(p.uid)}" role="button" tabindex="0"`:''}><span class="rk">${r+1}</span><span class="pin" style="${pinStyle(p.i)}"></span><span class="nm">${esc(p.name)}</span><span class="pt">${EU(p.score)}</span></div><div class="bd">${breakdown(p)}</div>`).join('')}</div>
    <pre class="sharebox" id="share">${esc(shareText())}</pre>
    ${SHARE_BTN}<div class="row-btns sharerow">${S.mode==='online'&&!S.host?'':'<button class="primary" id="again" style="flex:1">Rematch, new grid</button>'}</div>
    ${S.mode==='online'?(S.host?'':(Geomingo.party&&Geomingo.party.on()?'':'<p class="hint">The host can start a rematch.</p>'))+'<button class="ghost" id="newg">Leave room</button>':''}</section>`;
