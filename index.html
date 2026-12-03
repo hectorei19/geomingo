@@ -242,7 +242,8 @@ footer .links i{font-style:normal}
 .mine .mn b.off{background:none;color:var(--c);opacity:.55}
 .week .rtabs button{letter-spacing:.04em;white-space:nowrap}
 .mine+p{border-top:1px solid var(--line);padding-top:4px}
-.week h4.top5{margin:0;border-top:1px solid var(--line);padding-top:14px;font:700 11px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0}
+.week h4.top5{margin:0;border-top:1px solid var(--line);padding-top:14px;font:700 11px var(--type);letter-spacing:.12em;text-transform:uppercase;color:#7FA2F0;display:flex;justify-content:space-between;align-items:center}
+.week h4.top5 b{font:900 16px var(--display);letter-spacing:.02em;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -548,7 +549,7 @@ function drawWeek(){const el=document.getElementById('week'),acc=A();loadRank();
   const foot=!me?'<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>See my place</button>':i<0&&rows.length?'<p>Finish a daily game signed in to join this ranking.</p>':'';
   const tabs='<div class="rtabs" role="tablist">'+TABS.map(([k,l])=>'<button type="button" role="tab" data-rtab="'+k+'" aria-selected="'+(k===TAB)+'">'+l+'</button>').join('')+'</div>';
   el.hidden=false;if(wantRank){wantRank=false;setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),60)}
-  const h='<h3>'+(me?'Your score':'Top 5')+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</h3>'+tabs+(me?mineHTML(me,i>=0?rows[i].mi:0)+(rows.length?'<h4 class="top5">Top 5</h4>':''):'')+(rows.length?(!me?'<ol>'+rows.slice(0,5).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,5).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
+  const h='<h3>'+(me?'Your score':'Top 5')+'</h3>'+tabs+(me?mineHTML(me,i>=0?rows[i].mi:0)+(rows.length?'<h4 class="top5">Top 5'+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</h4>':''):'')+(rows.length?(!me?'<ol>'+rows.slice(0,5).map(row).slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol>'+rows.slice(0,5).map(row).slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':''):'<ol>'+list+'</ol>'):'<p>'+tab[2]+'</p>')+foot;
   if(el.innerHTML!==h)el.innerHTML=h}
 document.getElementById('week').addEventListener('keydown',e=>{const w=e.target.closest('li[data-who]');
   if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();OPEN=OPEN===w.dataset.who?null:w.dataset.who;drawWeek();const n=document.querySelector('#week li[data-who="'+CSS.escape(w.dataset.who)+'"]');if(n)n.focus()}});
