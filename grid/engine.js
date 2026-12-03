@@ -135,10 +135,12 @@ function lbView(date){if(!FB_OK||TESTDAY)return '';
     return `<section class="panel lb"><span class="label">Best 10 of grid #${dayNumber(date)}</span>${rows.length?`<ol class="lbl">${rows.slice(0,10).map(row).join('')+(i>=10?`<li class="gap">…</li>`+row(rows[i],i):'')}</ol>`:'<p class="hint">Nobody played this grid on its day.</p>'}<p class="hint">How the players did on the day. Archive games are not added.</p></section>`}
   const rows=lbRows(),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
   const row=(r,k)=>`<li class="${r.uid===me?'me':''}" data-stats="${esc(r.uid)}" role="button" tabindex="0"><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r)}</span><span class="pt">${EU(r.km)} km</span></li>`;
-  const list=rows.slice(0,10).map(row).join('')+(i>=10?`<li class="gap">…</li>`+row(rows[i],i):'');
-  const guest=!USER&&!MAYBE_IN()&&AUTH_OK,cv=Geomingo.account.curveHTML(GRID.id);
-  const foot=!USER&&!MAYBE_IN()?(AUTH_OK?`<button class="primary" id="signin2">${guest&&cv?'Sign in to see the ranking':'See my place'}</button>${carryable(loadDaily())?'<p class="hint">Your result is added when you sign in.</p>':''}`:''):i<0?`<p class="hint">Your result joins the ranking when you finish today's grid signed in.</p>`:'';
-  return `${cv}<section class="panel lb"><span class="label">Best 10 today${i>=0?`<b>You: #${i+1}</b>`:''}</span>${guest&&cv?'':rows.length?(guest?Geomingo.account.lockList(rows.slice(0,10).map(row)):`<ol class="lbl">${list}</ol>`):`<p class="hint">Nobody in today's ranking yet.</p>`}${foot}</section>`}
+  const cv0=Geomingo.account.curveHTML(GRID.id),n=cv0?5:10;
+  const list=rows.slice(0,n).map(row).join('')+(i>=n?`<li class="gap">…</li>`+row(rows[i],i):'');
+  const guest=!USER&&!MAYBE_IN()&&AUTH_OK;
+  const foot=!USER&&!MAYBE_IN()?(AUTH_OK?`<button class="primary" id="signin2">${cv0?'Sign in to see the ranking':'See my place'}</button>${carryable(loadDaily())?'<p class="hint">Your result is added when you sign in.</p>':''}`:''):i<0?`<p class="hint">Your result joins the ranking when you finish today's grid signed in.</p>`:'';
+  const inner=`<span class="label">Best ${n} today${i>=0?`<b>You: #${i+1}</b>`:''}</span>${rows.length?(guest?(cv0?`<div class="lbblur"><ol class="lbl">${rows.slice(0,3).map(row).join('')}</ol></div>`:Geomingo.account.lockList(rows.slice(0,10).map(row))):`<ol class="lbl">${list}</ol>`):`<p class="hint">Nobody in today's ranking yet.</p>`}${foot}`;
+  return cv0?Geomingo.account.curveHTML(GRID.id,inner):`<section class="panel lb">${inner}</section>`}
 function lbMine(){const id=USER?USER.uid:MAYBE_IN()&&(Geomingo.account.user||{}).uid;if(!id||!LB)return null;const rows=lbRows(),i=rows.findIndex(r=>r.uid===id);
   return i<0?null:{rank:i+1,total:rows.length,top:Math.max(1,Math.round((i+1)/rows.length*100))}}
 function dailyStats(){return dailyStatsFrom(loadHist())}
@@ -468,7 +470,7 @@ function saveProfile(v){const name=(v||'').trim().slice(0,16);if(!name){toast('T
 const pname=(id,n)=>{const A=window.Geomingo&&Geomingo.account;return A&&A.nameOf?A.nameOf(id,n):(n||'Player')};
 if(window.Geomingo&&Geomingo.account&&Geomingo.account.onChange)Geomingo.account.onChange((why,typing)=>{
   if(why==='myname'&&USER&&PROFILE&&Geomingo.account.name&&Geomingo.account.name!==PROFILE)applyProfile(Geomingo.account.name);
-  else if(why==='names'&&!typing&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()});
+  else if((why==='names'||why==='dist')&&!typing&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()});
 const AUTH_OK=FB_OK&&typeof firebase.auth==='function';
 // until Firebase says who you are, a device that was signed in last time is shown as signed in (no Sign in banner flashing)
 let AUTH_KNOWN=false;

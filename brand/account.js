@@ -385,9 +385,9 @@ function rankLine(g){if(TEST||who()===undefined)return '';watch(g);const m=mine(
 function lockList(rows){return '<ol class="lbl">'+rows.slice(0,3).join('')+'</ol>'+(rows.length>3?'<div class="lbblur"><ol class="lbl">'+rows.slice(3).join('')+'</ol><span class="lbk" aria-hidden="true">🔒</span></div>':'')}
 // today's ranking: the top 10, plus your own row further down. o: {title, what ("list"), score: r=>[main, small], how: one line on how the km are counted}
 /* ---- the curve: where today's km put you among ALL players, guests included (Héctor 2026-11-27) ----
-   dist/<day>/<game id>/b0…b10 = how many players finished today's daily with 0-9, 10-19 … 100+ km (one count per player and game;
+   dist/<day>/<game id>/b0…b11 = how many players finished today's daily with 0-9, 10-19 … 90-99, exactly 100, and 120 (perfect) km (one count per player and game;
    gm-dist {d, g: [ids]} remembers which ones this device already sent). Anyone can read it; nothing in it names anyone. */
-const DIST={},distRef={},bucketOf=km=>Math.min(10,Math.floor(km/10));
+const DIST={},distRef={},bucketOf=km=>km>100?11:Math.min(10,Math.floor(km/10));
 const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'citygrid'};
 const distBusy={};
 // the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
@@ -396,30 +396,30 @@ function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;con
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
-  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=10;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed()},()=>{})}
+  distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=11;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};changed('dist')},()=>{})}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
-function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
+function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return '';distWatch(id);distPut(id);
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
-  const km=Math.min(110,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
+  const km=Math.min(120,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
-  const W=330,H=104,B=H-4,X=v=>6+v/110*(W-12),dens=v=>{let d=0;b.forEach((c,i)=>{const u=(v-(i*10+5))/9;d+=c*Math.exp(-u*u/2)});return d};
-  const pts=[];for(let v=0;v<=110;v+=2)pts.push([v,dens(v)]);const mx=Math.max(...pts.map(q=>q[1]))||1,Y=d=>B-d/mx*(H-30);
-  const line=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(''),my=Y(dens(km));
-  const area='M'+X(0)+' '+B+pts.filter(q=>q[0]<=km).map(q=>'L'+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')+'L'+X(km).toFixed(1)+' '+my.toFixed(1)+'L'+X(km).toFixed(1)+' '+B+'Z';
-  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+
-    '<path d="'+area+'" class="crv-a"/><path d="'+line+'" class="crv-l"/><line x1="'+X(km).toFixed(1)+'" x2="'+X(km).toFixed(1)+'" y1="'+my.toFixed(1)+'" y2="'+B+'" class="crv-m"/>'+
-    '<circle cx="'+X(km).toFixed(1)+'" cy="'+my.toFixed(1)+'" r="5" class="crv-d"/><text x="'+X(km).toFixed(1)+'" y="'+(my-10).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span>0 km</span><span>50</span><span>100</span></div></div></section>'}
-function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
-  if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
+  const W=330,H=104,B=H-4,bw=(W-12)/12,mx=Math.max(...b)||1,x0=6+bw/2;
+  const bars=b.map((c,i)=>{const h=Math.max(c?3:1.5,c/mx*(H-30));return '<rect x="'+(6+i*bw+2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" class="'+(i===mb?'crv-me':i===11?'crv-p':'crv-b')+'"/>'}).join('');
+  const sx=6+11*bw+bw/2,sy=B-Math.max(b[11]?3:1.5,b[11]/mx*(H-30))-9,sp=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=i%2?3.6:8;sp.push((sx+R*Math.cos(a)).toFixed(1)+','+(sy+R*Math.sin(a)).toFixed(1))}
+  const mh=Math.max(b[mb]?3:1.5,b[mb]/mx*(H-30));
+  return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
+    '<polygon points="'+sp.join(' ')+'" class="crv-s"/><text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6-(mb===11?18:0)).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
+    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div>'+(inner?'<div class="lb cv-lb">'+inner+'</div>':'')+'</div></section>'}
+function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],cv0=curveHTML(g),n=cv0?5:10,title=o.title||"Best "+n+" today";
+  const wrap=inner=>cv0?curveHTML(g,inner):'<section class="panel lb">'+inner+'</section>';
+  if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
   const row=(r,k)=>{const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
-  const list=rows.slice(0,10).map(row).join('')+(i>=10?'<li class="gap">…</li>'+row(rows[i],i):'');
-  const cv=curveHTML(g),podium=u===null&&cv;   // a guest with the curve sees no names: the names are for signed-in players
-  const foot=!u?'<button class="primary" data-gm-signin>'+(podium?'Sign in to see the ranking':'See my place')+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
+  const list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
+  const foot=!u?'<button class="primary" data-gm-signin>'+(cv0?'Sign in to see the ranking':'See my place')+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
     :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':'';
-  return cv+'<section class="panel lb"><span class="label">'+esc(title)+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+
-    (podium?'':rows.length?(u===null?lockList(rows.slice(0,10).map(row)):'<ol class="lbl">'+list+'</ol>')+(o.how?'<p class="hint">'+esc(o.how)+'</p>':''):'<p class="hint">Nobody in today\'s ranking yet.</p>')+foot+'</section>'}
+  // a guest with the curve sees the curve and a blurred list: the names are for signed-in players
+  return wrap('<span class="label">'+esc(title)+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+
+    (rows.length?(u===null?(cv0?'<div class="lbblur"><ol class="lbl">'+rows.slice(0,3).map(row).join('')+'</ol></div>':lockList(rows.slice(0,10).map(row))):'<ol class="lbl">'+list+'</ol>')+(o.how?'<p class="hint">'+esc(o.how)+'</p>':''):'<p class="hint">Nobody in today\'s ranking yet.</p>')+foot)}
 
 /* ---- the ranking visas of the GeoPass (Gold medal, First to arrive, Fastest of the day…) ----
    For every daily you played, once its day is over, that day's whole ranking is read once and what you did in it is kept
