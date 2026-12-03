@@ -403,10 +403,11 @@ function curveHTML(id){id=DISTID[id]||id;if(TEST||!ok||!G.playedToday(id))return
   const km=Math.min(120,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
   const W=330,H=104,B=H-4,bw=(W-12)/12,mx=Math.max(...b)||1,x0=6+bw/2;
-  const bars=b.map((c,i)=>{const h=Math.max(c?3:1.5,c/mx*(H-30));return '<rect x="'+(6+i*bw+2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" class="'+(i===mb?'crv-me':'crv-b')+'"/>'}).join('');
+  const bars=b.map((c,i)=>{const h=Math.max(c?3:1.5,c/mx*(H-30));return '<rect x="'+(6+i*bw+2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" class="'+(i===mb?'crv-me':i===11?'crv-p':'crv-b')+'"/>'}).join('');
+  const sx=6+11*bw+bw/2,sy=B-Math.max(b[11]?3:1.5,b[11]/mx*(H-30))-9,sp=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R=i%2?3.6:8;sp.push((sx+R*Math.cos(a)).toFixed(1)+','+(sy+R*Math.sin(a)).toFixed(1))}
   const mh=Math.max(b[mb]?3:1.5,b[mb]/mx*(H-30));
   return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
-    '<text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
+    '<polygon points="'+sp.join(' ')+'" class="crv-s"/><text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6-(mb===11?18:0)).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
     '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div></div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],title=o.title||"Best 10 today";
   if(!L||!L.rows)return '<section class="panel lb"><span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p></section>';
