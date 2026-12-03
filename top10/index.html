@@ -626,7 +626,7 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 // "Where the numbers come from": after the wrong answers, before the quick rules
 const srcHTML='';
 function askHTML(tkt){const l=listById(S.list);
-  return `<p class="t10q">${esc(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
+  return `<p class="t10q">${(t=>{const i=t.lastIndexOf(" ");return esc(t.slice(0,i+1))+'<span style="white-space:nowrap">'+esc(t.slice(i+1))})(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></span></p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
 // the answer box (and Pass / Give up): right under the ten rows, before the wrong answers
 function controlsHTML(){if(S.over)return '';const on=S.mode==='online',mine=!on||S.turn===S.me;
   if(KB)return `<div class="kbgu">${mine?askBtnHTML():''}${on&&mine?'<button class="ghost" id="opass">Pass</button>':''}</div>`;
