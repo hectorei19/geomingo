@@ -386,19 +386,15 @@ function stamp(id,k,on){k=k||G.dayKey();let h=0;for(const ch of id+k)h=Math.imul
   const tilt=[-16,-12,-8,-5,6,9,13][(h>>>4)%7],d=(on||k).split('-');
   return '<span class="stamp rect" style="--r:'+tilt+'deg" aria-hidden="true">'+G.mingo('head',30)+'<span><b>VISITED</b><i>'+(+d[2])+' '+MON[+d[1]-1]+'</i></span></span>'}
 function passHTML(P){const lv=level(P.miles),live=G.live(),played=live.filter(g=>G.result(g.id).done).length,acc=A(),u=acc&&acc.user;
-  const left=live.length-played,note=!left?'All '+G.ALLW+' played: <b>+'+ALL5+' bonus km</b>. New trips at midnight CET.'
-    :(played?'Play the other '+left:'Play all '+G.ALLW)+' today for <b>+'+ALL5+' bonus km</b>.';
   // the guest's sign-in box is its own card now, under Travel with friends (guestHTML)
-  const foot='';
   const st=(n,t)=>'<div class="stat"><b>'+n+'</b><span>'+t+'</span></div>';
   return '<div class="row"><span class="lab">My GeoPass</span><span class="lvl">'+lv.name+'</span></div>'+
     '<button class="who" id="openpass" aria-label="Open your GeoPass: '+fmt(P.miles)+' km, level '+lv.name+'">'+G.mingo(played?'happy':'pass',56)+
-      '<span><span class="km"><span class="mi">'+fmt(P.miles)+'</span><em>km travelled</em></span><span class="sub">Every daily game moves you up to 100&nbsp;km.</span></span></button>'+
+      '<span><span class="km"><span class="mi">'+fmt(P.miles)+'</span><em>km travelled</em></span></span></button>'+
     '<div class="bar" role="img" aria-label="'+(lv.next?lv.pct+'% of the way to '+lv.next[0]:'Top level')+'"><i style="width:'+lv.pct+'%"></i></div>'+
     '<div class="ladder" aria-hidden="true"><b>'+lv.name.toUpperCase()+'</b><span>'+(lv.next?'NEXT · '+lv.next[0].toUpperCase()+' '+fmt(lv.next[1]):'TOP LEVEL')+'</span></div>'+
     '<div class="stats">'+st(P.streak,(P.streak===1?'day':'days')+' in<br>a row')+st(G.countriesSeen(),'countries<br>visited')+st(G.visas().got,'visas')+'</div>'+
-    '<span class="lab">Today · '+played+' of '+live.length+' games'+(P.todayMiles?' · +'+fmt(P.todayMiles)+' km':'')+'</span>'+
-    '<p class="note">'+note+'</p>'+foot}
+    ''}
 function myPassHTML(P){const lv=level(P.miles);
   return '<svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="3" fill="#0A1328" stroke="#D4AD4B" stroke-width="1.5"/><circle cx="11" cy="12" r="5" fill="none" stroke="#D4AD4B" stroke-width="1.2"/><path d="M6 12h10M11 7c-2 3-2 7 0 10M11 7c2 3 2 7 0 10" fill="none" stroke="#D4AD4B" stroke-width=".9"/><path d="M6 22h10" stroke="#D4AD4B" stroke-width="1.2"/></svg>'+
     '<span><small>My pass</small><b>'+fmt(P.miles)+' km</b><em>'+lv.name+'</em></span>'}
