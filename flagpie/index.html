@@ -35,6 +35,8 @@
 .piecard{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--sheet);border:2px solid var(--gold);border-radius:16px;padding:14px 12px}
 .piecard svg{display:block;width:min(64vw,230px);height:auto}
 .piecard.small svg{width:min(40vw,150px)}
+/* phones: a smaller pie with its colours beside it, so the answer box fits on the screen (Héctor 2026-12-04) */
+@media (max-width:600px){.piecard:not(.small){flex-direction:row;align-items:center;gap:16px;padding:12px 14px}.piecard:not(.small) svg{width:150px;flex:none}.piecard:not(.small) .leg{grid-template-columns:1fr;gap:8px}}
 .leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px 18px;width:100%}
 .leg li{display:flex;align-items:center;gap:8px;font-size:.95rem;min-width:0}
 .leg i{flex:none;width:16px;height:16px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
@@ -192,6 +194,8 @@ function answer(q,code,date){Geomingo.stat('start');if(code===q.c){q.st='right';
   q.tries.push(code);if(q.k>=CLUES){q.st='wrong';return 'out'}q.k++;return 'wrong'}
 // the next clue without answering; with all five open, "I don't know" lets the flag go
 function nextClue(q){if(q.st!=='play')return;if(q.k<CLUES)q.k++;else q.st='wrong'}
+// after a wrong answer or a new clue: bring the answer box back into sight if it went below the screen (Héctor 2026-12-04)
+function showAsk(){const b=$('askbtn')||$('q');if(!b)return;const r=b.getBoundingClientRect(),gap=window.innerHeight-r.bottom-16;if(gap<0)window.scrollBy({top:-gap,behavior:'smooth'})}
 function feedback(q,res){if(res==='right')Geomingo.stamp('flagpie',cByCode[q.c].n,'+'+worth(q),q.c)}
 const tk=Geomingo.tk;
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.cl3(rightOf(G),rawOf(G),G.date,isNew(G),PER);
@@ -258,8 +262,8 @@ function logHist(G){if(G.mode!=='daily')return false;const h=load('fp-hist',{});
   if(h[G.date]&&!(G.date===FIRST&&!h[G.date].n))return false;
   h[G.date]=Object.assign({p:rawOf(G),r:rightOf(G),a:pieOnlyOf(G),m:wrongOf(G),n:PER},isNew(G)?{x3:1}:{});store('fp-hist',h);return true}
 function dailyPick(code){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;
-  const res=answer(q,code,D.date);query='';typing=res==='wrong'||res==='twin';feedback(q,res);advance(D);dailySave();render();if(res==='right'||res==='out')showLeft()}
-function dailyNextClue(){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;nextClue(q);advance(D);dailySave();render();if(q.st!=='play')showLeft()}
+  const res=answer(q,code,D.date);query='';typing=res==='wrong'||res==='twin';feedback(q,res);advance(D);dailySave();render();if(res==='right'||res==='out')showLeft();else showAsk()}
+function dailyNextClue(){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;nextClue(q);advance(D);dailySave();render();if(q.st!=='play')showLeft();else showAsk()}
 function dailyShareText(G){return `${Geomingo.share('Flag Pie')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}`}
 const dailyShare=G=>dailyShareText(G)+"\n\nPlay today's Flag Pie: "+pageLink();
 // a finished Solo game (Héctor 2026-11-14: Share in every Solo result)
@@ -309,8 +313,8 @@ function openSolo(){openTrain()}
 function openTrain(){T=newGame(shuffle(DECK.filter(c=>cByCode[c]),Math.random).slice(0,PER),{mode:'solo'});mood=null;view='train';query='';typing=false;render();window.scrollTo(0,0)}
 function trainEnd(){if(view==='room'||T.logged)return;T.logged=1;logSolo('fp-solo5',{p:pointsOf(T),best:pointsOf(T),r:rightOf(T)})}
 function trainPick(code){const q=T&&T.qs[T.sel];if(!q||q.st!=='play'||T.over)return;
-  const res=answer(q,code);query='';typing=res==='wrong'||res==='twin';feedback(q,res);advance(T);if(T.over)trainEnd();render();if(res==='right'||res==='out')showLeft()}
-function trainNextClue(){const q=T&&T.qs[T.sel];if(!q||q.st!=='play'||T.over)return;nextClue(q);advance(T);if(T.over)trainEnd();render();if(q.st!=='play')showLeft()}
+  const res=answer(q,code);query='';typing=res==='wrong'||res==='twin';feedback(q,res);advance(T);if(T.over)trainEnd();render();if(res==='right'||res==='out')showLeft();else showAsk()}
+function trainNextClue(){const q=T&&T.qs[T.sel];if(!q||q.st!=='play'||T.over)return;nextClue(q);advance(T);if(T.over)trainEnd();render();if(q.st!=='play')showLeft();else showAsk()}
 function trainHTML(){let h=header('Flag Pie','',0,true);  // Practice is said once, on the coral ticket (Héctor 2026-11-15)
   // a finished Solo game: the pink ticket with the answers inside, then New game (Héctor 2026-11-14)
   if(T.over&&T.left==null){const p=pointsOf(T),s=load('fp-solo5',null)||{};

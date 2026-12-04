@@ -56,6 +56,8 @@
 .locked{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px;color:var(--ink-2);font-size:.92rem}
 .locked .linkbtn{margin-left:auto}
 .go{width:100%}
+/* the confirm button stays in sight at the bottom of the screen while a sentence is picked (Héctor 2026-12-04) */
+#confirm{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;min-height:52px;box-shadow:0 0 0 6px var(--bg),0 -10px 24px 6px rgba(0,0,0,.5)}
 .verdict{display:flex;flex-direction:column;gap:4px;border:2px solid var(--good);background:var(--p4-soft);border-radius:12px;padding:10px 12px}
 .verdict.wrong{border-color:var(--bad);background:var(--bad-soft)}
 .verdict b{font-family:var(--display);font-size:1.25rem;line-height:1.15}
