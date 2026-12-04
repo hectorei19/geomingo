@@ -224,7 +224,7 @@ function answerBoxHTML(q){
   return `<div class="ans"><input id="q" placeholder="Type a capital city…" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(query)}" aria-label="Type a capital city"><ul class="sugg" id="sugg"></ul></div>`}
 function bindAnswer(G,onPick){const q=G.qs[G.sel];
   if(SHEETS){bindAsk($('askbtn')?{key:q.c+':'+q.k+':'+q.tries.length+':'+view+':'+G.sel,back:'Back to the compass',
-    head:`<span>Which capital is in the middle? <i>${show(worth(q),q)} points</i></span>`,
+    head:`<span>Which capital is in the middle? <i>${show(worth(q),q)} ${view==='daily'&&D?'km':'points'}</i></span>`,
     sugg:t=>{query=t;return suggHTML(q)},first:t=>{const m=matches(t).filter(x=>!onCompass(q,x.c));return m[0]&&m[0].c},pick:onPick}:null);return}
   const box=$('q');if(!box)return;
   const draw=()=>{const u=$('sugg');if(u){u.innerHTML=suggHTML(q);u.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>onPick(b.dataset.g))}};
@@ -238,6 +238,8 @@ function answer(q,code){Geomingo.stat('start');if(code===q.c){q.p=worth(q);q.st=
 function nextClue(q){if(q.st!=='play')return;if(q.k<CLUES&&left(q)>1){const n=nextOf(q);if(!n){q.st='wrong';return}q.cl=shown(q).concat(n);q.k++;q.last=null}else q.st='wrong'}
 function feedback(q,res){if(res==='right')Geomingo.stamp('compass',cityBy[q.c].n,'+'+show(q.p,q),cityBy[q.c].k3)}
 const tk=Geomingo.tk;
+// the daily and the archive say km, Practice and With friends say points (Héctor 2026-12-04)
+const unit=(G,n)=>G&&(G.mode==='daily'||G.mode==='archive')?'km':'point'+(n===1?'':'s');
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.cl3(rightOf(G),rawOf(G),G.date,isNew(G),PER);
 const rightOf=G=>G.qs.filter(q=>q.st==='right').length;
 const wrongOf=G=>G.qs.reduce((n,q)=>n+q.tries.length,0);
@@ -249,7 +251,7 @@ const cluesText=q=>q.k+' clue'+(q.k===1?'':'s')+(q.tries.length?', '+q.tries.len
 // a capital that has just finished: the compass with its name in the middle, then Next city
 function leftHTML(G,i){const q=G.qs[i],t=cityBy[q.c],ok=q.st==='right';
   return `<div class="reveal${ok?'':' wrong'}"><span class="label">City ${i+1} of ${G.qs.length}</span>${compassHTML(q,{done:1})}<b class="ln">${esc(t.n)}</b><span class="ls">Capital of ${esc(coName(t))}</span><span class="lst">${ok?'STAMPED':'MISSED'}</span>
-    <span class="ls">${ok?'+'+show(q.p,q)+' points · '+cluesText(q):'0 points'+(q.tries.length?(G.mode==='online'?' · tried ':' · you said ')+q.tries.map(x=>esc(cityBy[x].n)).join(', '):'')}</span>
+    <span class="ls">${ok?'+'+show(q.p,q)+' '+unit(G,2)+' · '+cluesText(q):'0 '+unit(G,0)+(q.tries.length?(G.mode==='online'?' · tried ':' · you said ')+q.tries.map(x=>esc(cityBy[x].n)).join(', '):'')}</span>
     <button class="primary" id="nexttv">${G.over?'See your result':'Next city →'}</button></div>`}
 // the play area: the five capitals, the compass, the latest news, the next-clue line, the answer box
 function playHTML(G){let h=deskHTML(G);
@@ -323,20 +325,20 @@ function logHist(G){if(G.mode!=='daily')return false;const h=load('cm-hist',{});
 function dailyPick(code){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;
   const res=answer(q,code);if(res==='same')return;query='';typing=res==='wrong';feedback(q,res);advance(D);dailySave();render();if(res!=='wrong')showLeft();else showAsk()}
 function dailyNextClue(){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;nextClue(q);advance(D);dailySave();render();if(q.st!=='play')showLeft();else showAsk()}
-function dailyShareText(G){return `${Geomingo.share('Compass')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}`}
+function dailyShareText(G){return `${Geomingo.share('Compass')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} ${unit(G,2)}\n${G.qs.map(sq).join('')}`}
 const dailyShare=G=>dailyShareText(G)+"\n\nPlay today's Compass: "+pageLink();
 // a finished Solo game (Héctor 2026-11-14: Share in every Solo result)
 const soloShare=G=>`${Geomingo.share('Compass')} (practice) — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}\n\nPlay Compass: `+pageLink();
-function verdict(G){const p=pointsOf(G),r=rightOf(G);
-  return r===PER&&p>=95?{pose:'happy',t:'A born navigator. '+p+' points.',s:'All five found.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' points.'}
-    :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' points. Tap a capital to see which it was.'}:r>=1?{pose:'think',t:'Lost in the fog today.',s:r+' of 5, '+p+' points.'}
+function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
+  return r===PER&&p>=95?{pose:'happy',t:'A born navigator. '+p+' '+u+'.',s:'All five found.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' '+u+'.'}
+    :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' '+u+'. Tap a capital to see which it was.'}:r>=1?{pose:'think',t:'Lost in the fog today.',s:r+' of 5, '+p+' '+u+'.'}
     :{pose:'sad',t:'No capital today.',s:'Practice helps: unlimited capitals.'}};
 const cmAverage=()=>{const v=Object.entries(load('cm-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
-  if(G.mode==='archive')return `${Geomingo.archTicket({id:'compass',num:G.num,day:G.date,state:G,score:p+' points',detail:rightOf(G)+' of 5 found',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  if(G.mode==='archive')return `${Geomingo.archTicket({id:'compass',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 found',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
-  return `${Geomingo.doneTicket('compass',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  return `${Geomingo.doneTicket('compass',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('compass')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong guesses, then who finished first
 const rankingHTML=()=>Geomingo.account.rankingHTML('compass',{what:'game',score:r=>[EU(Geomingo.rowKm('compass',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
@@ -345,11 +347,11 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Stamped.','Tap Next city when you are ready.']:['sad','Not this one.','Tap Next city when you are ready.'])
-    :q.last&&q.last.bad?['think','Not that one.','It is on the compass now, in red. Every miss lowers the points.']
-    :q.k>1?['think','A new capital on the compass.','Every clue lowers the points. Which capital sits in the middle?']
+    :q.last&&q.last.bad?['think','Not that one.','It is on the compass now, in red. Every miss lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'.']
+    :q.k>1?['think','A new capital on the compass.','Every clue lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'. Which capital sits in the middle?']
     :['pass','Where am I?','The mystery capital is in the middle. The city on the rim shows how far it is, and which way.'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
-    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('City',(i+1)+'/'+G.qs.length)+tk(mode==='daily'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+show(q.p,q):'0'):'+'+show(worth(q),q),'tk-pts'),{mode,num:G.num})}
+    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('City',(i+1)+'/'+G.qs.length)+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+show(q.p,q):'0'):'+'+show(worth(q),q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Compass',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());
@@ -387,7 +389,7 @@ function myStatsHTML(){const h=load('cm-hist',{}),so=load('cm-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'found']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cm-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the mystery capital in the middle of the compass. The capitals around it show their real direction and distance. Fewer clues, more points: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the mystery capital in the middle of the compass. The capitals around it show their real direction and distance. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five mystery capitals, one at a time. Each one hides in the middle of a compass: the <b>?</b>.</li>
   <li>Other capitals appear round it in their real direction, with the distance in km. <b>Rome · 765 km</b> at the bottom left means Rome is 765 km south-west.</li>
@@ -401,7 +403,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Right with the first clue: <b>20</b>. Every extra clue or wrong guess lowers it: 15, 10, 5, 3, then 0.</li>
   <li>All five: up to 100. <b>Perfect game</b> (all with the first clue, no wrong guess): +20.</li></ul>
   <h3>Modes</h3><ul>
-  <li><b>Daily</b>: five capitals, the same for everyone, new every day at midnight CET. One try. Your points are your km for the GeoPass.</li>
+  <li><b>Daily</b>: five capitals, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
   <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten (well-known) capitals for the whole room. You take turns, 30 s each, and a random player starts. No asking for clues: a wrong guess stays on the compass for everyone, in that player's colour; running out of time opens a closer clue for the next player. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}

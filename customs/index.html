@@ -248,7 +248,7 @@ function answerBoxHTML(q){
   return `<div class="ans"><input id="q" placeholder="Type a country…" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(query)}" aria-label="Type a country"><ul class="sugg" id="sugg">${suggHTML(q)}</ul></div>`}
 function bindAnswer(q,onPick){
   if(SHEETS){bindAsk($('askbtn')?{key:q.c+':'+q.k+':'+view,back:'Back to the clues',
-    head:`<span>Where is this traveller from? <i>${worth(q)} point${worth(q)===1?'':'s'}</i></span>`,
+    head:`<span>Where is this traveller from? <i>${worth(q)} ${view==='daily'&&D?'km':'point'+(worth(q)===1?'':'s')}</i></span>`,
     sugg:t=>{query=t;return suggHTML(q)},first:t=>{const m=matches(t).filter(c=>!q.tries.includes(c.c));return m[0]&&m[0].c},pick:onPick}:null);return}
   const box=$('q');if(!box)return;
   const draw=()=>{const u=$('sugg');if(u){u.innerHTML=suggHTML(q);u.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>onPick(b.dataset.g))}};
@@ -268,6 +268,8 @@ function revealHTML(q){const c=cByCode[q.c],ok=q.st==='right';
 // the five at the desk: the ones gone show their flag and points, the one at the desk now is filled in
 const deskHTML=G=>`<div class="desk" role="group" aria-label="The five travellers">${G.qs.map((q,i)=>{const now=i===G.sel&&!G.over&&G.left==null,cls=[now?'sel':'',q.st==='right'?'right':q.st==='wrong'?'wrong':''].join(' ');
   return `<button data-tv="${i}" class="${cls}" aria-label="Traveller ${i+1}${q.st==='play'?'':': '+esc(cByCode[q.c].n)}"${now?' aria-current="step"':''}${G.mode==='online'&&RACE.turns()?RACE.winStyle(i):''}>${q.st!=='play'?`<img src="${flagSrc(q.c)}" alt=""><b>${q.st==='right'?'+'+worth(q):'0'}</b>`:now?`NOW<b>${i+1}</b>`:`#${i+1}<b>–</b>`}</button>`}).join('')}</div>`;
+// the daily and the archive say km, Practice and With friends say points (Héctor 2026-12-04)
+const unit=(G,n)=>G&&(G.mode==='daily'||G.mode==='archive')?'km':'point'+(n===1?'':'s');
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.cl3(rightOf(G),rawOf(G),G.date,isNew(G),PER);
 const rightOf=G=>G.qs.filter(q=>q.st==='right').length;
 const wrongOf=G=>G.qs.reduce((n,q)=>n+q.tries.length,0);
@@ -275,7 +277,7 @@ const wrongOf=G=>G.qs.reduce((n,q)=>n+q.tries.length,0);
 // the traveller who just left the desk, in big, until you tap Next traveller (or See your result after the last one)
 function leftHTML(G,i){const q=G.qs[i],c=cByCode[q.c],ok=q.st==='right';
   return `<div class="left${ok?'':' wrong'}"><span class="label">Traveller ${i+1} of ${G.qs.length}</span><img src="${flagSrc(q.c)}" alt=""><b class="ln">${esc(c.n)}</b><span class="lst">${ok?'ADMITTED':'DENIED'}</span>
-    <span class="ls">${ok?'+'+worth(q)+' point'+(worth(q)===1?'':'s')+' · right with '+q.k+' clue'+(q.k===1?'':'s'):'0 points'+(q.tries.length?(G.mode==='online'?' · tried ':' · you said ')+q.tries.map(x=>esc(cByCode[x].n)).join(', '):'')}</span>
+    <span class="ls">${ok?'+'+worth(q)+' '+unit(G,worth(q))+' · right with '+q.k+' clue'+(q.k===1?'':'s'):'0 '+unit(G,0)+(q.tries.length?(G.mode==='online'?' · tried ':' · you said ')+q.tries.map(x=>esc(cByCode[x].n)).join(', '):'')}</span>
     <span class="ls">Capital ${esc(c.cap)}</span>
     <button class="primary" id="nexttv">${G.over?'See your result':'Next traveller →'}</button></div>`}
 // the game's play area: the five at the desk, then one card: the open clues, what's still locked, a wrong answer, the answer box
@@ -325,20 +327,20 @@ function dailyPick(code){const q=D.qs[D.sel];if(!q||q.st!=='play'||D.over)return
   feedback(q,res);advance(D);dailySave();render();if(res!=='wrong')showLeft()}
 function dailyNextClue(){const q=D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;nextClue(q);
   advance(D);dailySave();render();if(q.st!=='play')showLeft()}
-function dailyShareText(G){return `${Geomingo.share('Customs')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}`}
+function dailyShareText(G){return `${Geomingo.share('Customs')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} ${unit(G,2)}\n${G.qs.map(sq).join('')}`}
 const dailyShare=G=>dailyShareText(G)+"\n\nPlay today's Customs: "+pageLink();
 // a finished Solo game (Héctor 2026-11-14: Share in every Solo result)
 const soloShare=G=>`${Geomingo.share('Customs')} (practice) — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}\n\nPlay Customs: `+pageLink();
-function verdict(G){const p=pointsOf(G),r=rightOf(G);
-  return r===PER&&p>=95?{pose:'happy',t:'Waved through. '+p+' points.',s:'All five named.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' points.'}
-    :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' points. Tap a traveller to see who it was.'}:r>=1?{pose:'think',t:'A long queue today.',s:r+' of 5, '+p+' points.'}
+function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
+  return r===PER&&p>=95?{pose:'happy',t:'Waved through. '+p+' '+u+'.',s:'All five named.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' '+u+'.'}
+    :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' '+u+'. Tap a traveller to see who it was.'}:r>=1?{pose:'think',t:'A long queue today.',s:r+' of 5, '+p+' '+u+'.'}
     :{pose:'sad',t:'Nobody got through today.',s:'Practice helps.'}}
 // the result, on top of the page, as in every game
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
-  if(G.mode==='archive')return `${Geomingo.archTicket({id:'customs',num:G.num,day:G.date,state:G,score:p+' points',detail:rightOf(G)+' of 5 named',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  if(G.mode==='archive')return `${Geomingo.archTicket({id:'customs',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 named',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
-  return `${Geomingo.doneTicket('customs',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  return `${Geomingo.doneTicket('customs',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('customs')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // the summary under a finished game: who each traveller was
 const summaryHTML=G=>`<section class="panel"><span class="label">The travellers</span>${G.qs.map(revealHTML).join('')}</section>`;
@@ -349,9 +351,9 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Stamped.','Tap Next traveller when you are ready.']:['sad','Not this time.','Tap Next traveller when you are ready.'])
-    :[G.qs.some(x=>x.st!=='play')||q.k>1?'think':'pass','A traveller at the desk.','Read the clues and name the country. Every new clue lowers the points.'];
+    :[G.qs.some(x=>x.st!=='play')||q.k>1?'think':'pass','A traveller at the desk.','Read the clues and name the country. Every new clue lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'.'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
-    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Desk',(i+1)+'/'+G.qs.length)+tk(mode==='daily'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
+    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Desk',(i+1)+'/'+G.qs.length)+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Customs',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());
@@ -393,7 +395,7 @@ function myStatsHTML(){const h=load('cu-hist',{}),so=load('cu-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cu-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name each traveller's country. Five clues each, from hard to easy; a wrong answer opens the next one. Fewer clues, more points: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name each traveller's country. Five clues each, from hard to easy; a wrong answer opens the next one. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five travellers come to the customs desk, one at a time. Name the country each one comes from.</li>
   <li>Each has five clues, from not obvious to obvious: <b>1</b> a passport stamp (calling code, highest point or Olympic medals), <b>2</b> size, <b>3</b> daily life (money, web, language, road), <b>4</b> on the map, <b>5</b> the obvious (neighbours, flag…).</li>
@@ -406,7 +408,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Right with 1 clue: <b>20</b>. With 2: 15. With 3: 10. With 4: 5. With 5: 3. Missed: 0.</li>
   <li>All five: up to 100. <b>Perfect game</b> (all with 1 clue, no wrong answer): +20.</li></ul>
   <h3>Modes</h3><ul>
-  <li><b>Daily</b>: five travellers, the same for everyone, new every day at midnight CET. One try. Your points are your km for the GeoPass.</li>
+  <li><b>Daily</b>: five travellers, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
   <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten travellers (well-known countries) for the whole room. You take turns, 30 s each, and a random player starts. No asking for clues: a wrong answer or running out of time opens the next clue for the next player. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}
@@ -422,9 +424,9 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 function homeHTML(){const key=todayKey();
   if(!D||D.mode!=='daily'||D.date!==key)D=dailyGame();
   const h=load('cu-hist',{});let daily;
-  if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Customs #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} points</span><span class="hs">${rightOf(D)} of 5 named</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,cuAverage())}</span><span class="hs">Tap to see the travellers and share your result.</span><span class="hm">Next travellers in ${nextIn()}</span></button>`;
+  if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Customs #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} km</span><span class="hs">${rightOf(D)} of 5 named</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,cuAverage())}</span><span class="hs">Tap to see the travellers and share your result.</span><span class="hm">Next travellers in ${nextIn()}</span></button>`;
   else{const started=D.qs.some(q=>q.st!=='play'||q.k>1||q.tries.length);
-    daily=`<button class="hcard ac" id="daily"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's travellers</span><span class="hs">${started?'You started: '+pointsOf(D)+' points so far. Tap to carry on.':'Five countries, the same for everyone, one try. Tap to open the desk.'}</span>
+    daily=`<button class="hcard ac" id="daily"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's travellers</span><span class="hs">${started?'You started: '+pointsOf(D)+' km so far. Tap to carry on.':'Five countries, the same for everyone, one try. Tap to open the desk.'}</span>
       <span class="cpre" aria-hidden="true">${D.qs.map((q,i)=>`<i>${q.st==='right'?'+'+worth(q):q.st==='wrong'?'0':'#'+(i+1)}</i>`).join('')}</span></button>`}
   const st=Geomingo.streak(),p=D.over?pointsOf(D):0;
   const hello=D.over?Geomingo.hello(p?'happy':'sad',p?'Stamped for today.'+(st>1?' '+st+'-day streak.':''):'Rough crossing today.',"Today's travellers are done. Next ones in "+nextIn()+'.')

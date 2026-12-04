@@ -150,6 +150,8 @@ const setOf=(G,q)=>q.set||G.set;
 let chosen=null;   // the country tapped, waiting for "That's the impostor"
 
 const tk=Geomingo.tk;
+// the daily and the archive say km, Practice and With friends say points (Héctor 2026-12-04)
+const unit=(G,n)=>G&&(G.mode==='daily'||G.mode==='archive')?'km':'point'+(n===1?'':'s');
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.imp(rightOf(G),rawOf(G),G.date,G.qs.some(q=>q.x3),G.qs.some(q=>q.x5));
 const rightOf=G=>G.qs.filter(q=>q.st==='right').length;
 const wrongOf=G=>G.qs.filter(q=>q.st==='wrong'&&q.pick).length;
@@ -182,7 +184,7 @@ function playHTML(G){let h=deskHTML(G);
   const q=G.qs[G.sel],more=SENT-q.k;
   if(isLie(q))return `<div class="play">${h}
     ${claimsHTML(q,false)}
-    ${chosen?`<button class="primary go" id="confirm">${esc(nameOf(chosen))} is lying</button>`:''}${chosen||q.k>1?`<div class="locked">${chosen?'Not sure? Tap it again to unselect':'Not that one. Now worth '+worth(q)+' point'+(worth(q)===1?'':'s')+'.'}</div>`:''}
+    ${chosen?`<button class="primary go" id="confirm">${esc(nameOf(chosen))} is lying</button>`:''}${chosen||q.k>1?`<div class="locked">${chosen?'Not sure? Tap it again to unselect':'Not that one. Now worth '+worth(q)+' '+unit(G,worth(q))+'.'}</div>`:''}
     ${giveUpHTML()}</div>`;
   return `<div class="play">${h}${sixHTML(G,q,false)}
     <span class="label">One of them doesn't fit the sentences. Which one?</span>${factsHTML(q,false)}
@@ -239,21 +241,21 @@ function logHist(G){if(G.mode!=='daily')return false;const h=load('im-hist',{});
 function dailyPick(){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over||!chosen)return;
   const res=answer(q,chosen);chosen=null;feedback(q,res);advance(D);dailySave();render();showLeft()}
 function dailyMore(){const q=D&&D.qs[D.sel];if(!q||q.st!=='play'||D.over)return;chosen=null;moreFacts(q);advance(D);dailySave();render();if(q.st!=='play')showLeft()}
-function dailyShareText(G){return `${Geomingo.share('Impostor')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}`}
+function dailyShareText(G){return `${Geomingo.share('Impostor')} ${Geomingo.archNo(G.num)}${G.mode==='archive'?' (archive)':''} — ${pointsOf(G)} ${unit(G,2)}\n${G.qs.map(sq).join('')}`}
 const dailyShare=G=>dailyShareText(G)+"\n\nPlay today's Impostor: "+pageLink();
 // a finished Solo game (Héctor 2026-11-14: Share in every Solo result)
 const soloShare=G=>`${Geomingo.share('Impostor')} (practice) — ${pointsOf(G)} points\n${G.qs.map(sq).join('')}\n\nPlay Impostor: `+pageLink();
-function verdict(G){const p=pointsOf(G),r=rightOf(G);
+function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
   const n=nOf(G),all=n===5?'five':'six';
-  return r===n&&p>=(n===5?100:95)?{pose:'happy',t:'Nobody fools you. '+p+' points.',s:'All '+all+' impostors caught.'}:r===n?{pose:'happy',t:'All '+all+' caught.',s:p+' points.'}
-    :r>=n-2?{pose:'happy',t:r+' of '+n+' caught.',s:p+' points. Tap a round to see who it was.'}:r>=1?{pose:'think',t:'Sneaky impostors today.',s:r+' of '+n+', '+p+' points.'}
+  return r===n&&p>=(n===5?100:95)?{pose:'happy',t:'Nobody fools you. '+p+' '+u+'.',s:'All '+all+' impostors caught.'}:r===n?{pose:'happy',t:'All '+all+' caught.',s:p+' '+u+'.'}
+    :r>=n-2?{pose:'happy',t:r+' of '+n+' caught.',s:p+' '+u+'. Tap a round to see who it was.'}:r>=1?{pose:'think',t:'Sneaky impostors today.',s:r+' of '+n+', '+p+' '+u+'.'}
     :{pose:'sad',t:'They all got away.',s:'Practice helps: unlimited games.'}}
 const imAverage=()=>{const v=Object.entries(load('im-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.imp(e.r,e.p,d,e.x3),0)/v.length,1):'–'};
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
-  if(G.mode==='archive')return `${Geomingo.archTicket({id:'impostor',num:G.num,day:G.date,state:G,score:p+' points',detail:rightOf(G)+' of '+nOf(G)+' caught',body:summaryHTML(G).replace("Today's impostors",'The impostors')})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  if(G.mode==='archive')return `${Geomingo.archTicket({id:'impostor',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of '+nOf(G)+' caught',body:summaryHTML(G).replace("Today's impostors",'The impostors')})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
-  return `${Geomingo.doneTicket('impostor',G.num,p+' points','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  return `${Geomingo.doneTicket('impostor',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('impostor')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong picks, then who finished first
 const rankingHTML=()=>Geomingo.account.rankingHTML('impostor',{what:'game',score:r=>[EU(Geomingo.rowKm('impostor',r,todayKey()))+' km',(r.r||0)+'/5'+((+r.s||0)>=100?' +20':'')]});
@@ -262,11 +264,11 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();chosen=null;view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Caught.','Tap Next round when you are ready.']:['sad','It got away.','Tap Next round when you are ready.'])
-    :isLie(q)?(q.k>1?['think','Not that one.','That sentence was true. Keep going: '+worth(q)+' point'+(worth(q)===1?'':'s')+' now.']:['pass','One of them is lying.','Five sentences are true. One sounds true but isn\'t: find the impostor.'])
-    :q.k>1?['think','Read them again.','Only the impostor fails every clue. Each new one lowers the points.']
+    :isLie(q)?(q.k>1?['think','Not that one.','That sentence was true. Keep going: '+worth(q)+' '+unit(G,worth(q))+' now.']:['pass','One of them is lying.','Five sentences are true. One sounds true but isn\'t: find the impostor.'])
+    :q.k>1?['think','Read them again.','Only the impostor fails every clue. Each new one lowers the '+unit(G,2)+'.']
     :['pass','One of them is lying.','Every sentence fits all of these countries but one. Find the one it doesn\'t fit.'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
-    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Round',(i+1)+'/'+nOf(G))+tk(mode==='daily'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
+    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Round',(i+1)+'/'+nOf(G))+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Impostor',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());
@@ -304,7 +306,7 @@ function myStatsHTML(){const h=load('im-hist',{}),so=load('im-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'caught']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('im-friends'))})}
 const quickRules=()=>{const G=view==='daily'?D:view==='train'||view==='room'?T:null,old=G&&G.qs&&G.qs[0]&&!isLie(G.qs[0]);
-  if(!old)return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">${G&&!G.qs[0].x5?'Six':'Five'} rounds, six new countries in each. Each country says one thing about itself: one of them is lying. Find the liar. ${G&&!G.qs[0].x5?'Fewer tries, more points: '+(!G.qs[0].x3?'15, 14, 13, 12, 11':'15, 10, 5, 3, 1')+'. All six caught: +10.':'Fewer tries, more points: 20, 15, 10, 5, 3.'} Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+  if(!old)return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">${G&&!G.qs[0].x5?'Six':'Five'} rounds, six new countries in each. Each country says one thing about itself: one of them is lying. Find the liar. ${G&&!G.qs[0].x5?'Fewer tries, more '+(view==='train'?'points':'km')+': '+(!G.qs[0].x3?'15, 14, 13, 12, 11':'15, 10, 5, 3, 1')+'. All six caught: +10.':'Fewer tries, more '+(view==='train'?'points':'km')+': 20, 15, 10, 5, 3.'} Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
   return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Six rounds, six new countries in each. Sentences come out one by one, from hard to easy. Each one is true for all of them but one: the impostor. Find it with one sentence for 15 points; every new sentence costs 1 point, and a wrong pick scores 0. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`};
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five rounds of six countries. Each country says one sentence about itself.</li>
@@ -318,7 +320,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Right first time: <b>20</b>. Then 15, 10, 5, 3, then 0.</li>
   <li>All five: up to 100. <b>Perfect game</b> (all first time): +20.</li></ul>
   <h3>Modes</h3><ul>
-  <li><b>Daily</b>: five rounds, the same for everyone, new every day at midnight CET. One try. Your points are your km for the GeoPass.</li>
+  <li><b>Daily</b>: five rounds, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
   <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten rounds for the whole room. You take turns, 30 s each, and a random player starts. A wrong pick shows that sentence is true, and the next player tries. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}
@@ -335,7 +337,7 @@ function homeHTML(){const key=todayKey();
   if(!D||D.mode!=='daily'||D.date!==key)D=dailyGame();
   const h=load('im-hist',{});let daily;
   const flags=`<span class="hflags" aria-hidden="true">${setOf(D,D.qs[0]).map(c=>`<img src="${flagOf(c)}" alt="">`).join('')}</span>`;
-  if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Impostor #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} points</span><span class="hs">${rightOf(D)} of ${nOf(D)} caught</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,imAverage())}</span><span class="hs">Tap to see who the impostors were and share your result.</span><span class="hm">New countries in ${nextIn()}</span></button>`;
+  if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Impostor #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} km</span><span class="hs">${rightOf(D)} of ${nOf(D)} caught</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,imAverage())}</span><span class="hs">Tap to see who the impostors were and share your result.</span><span class="hm">New countries in ${nextIn()}</span></button>`;
   else{const started=D.qs.some(q=>q.st!=='play'||q.k>1);
     daily=`<button class="hcard ac" id="daily"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's impostors</span><span class="hs">${started?'You started: '+pointsOf(D)+' points so far. Tap to carry on.':'Five rounds of six countries, the same for everyone, one try. Tap to start.'}</span>${flags}</button>`}
   const st=Geomingo.streak(),p=D.over?pointsOf(D):0;

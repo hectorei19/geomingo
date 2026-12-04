@@ -299,7 +299,7 @@ function myStatsHTML(){const h=load('sil-hist',{}),days=Object.keys(h),tr=load('
     lbs:()=>['easy','normal','hard'].map(v=>({path:'lb/sil-'+v,dates:days.filter(k=>h[k]&&h[k][v]!=null)})),
     solo:{n,unit:'shape',medal:run,stats:[[run,'best game'],[n?Math.round(ok/n*100)+'%':'–','right'],[ok,'named']]},
     friends:Object.assign(fr,{third:[fr.best,'best']})})}
-const quickRules=extra=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the country from its shape. Size is no clue: every shape fills the same frame. ${LIVES} lives for the whole board. 10 points a shape.${extra||''}</p></section>`;
+const quickRules=extra=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the country from its shape. Size is no clue: every shape fills the same frame. ${LIVES} lives for the whole board. 10 ${view==='train'?'points':'km'} a shape.${extra||''}</p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Each shape is the outline of a country, north up. Name it.</li>
   <li>Every shape fills the same frame, so big and small countries look the same size. Far-off islands are left out.</li>
@@ -312,7 +312,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>10 for every shape you name. All nine: +10, so 100.</li>
   <li><b>Perfect game</b> (all nine, no wrong answer): +20.</li></ul>
   <h3>Modes</h3><ul>
-  <li><b>Daily</b>: nine shapes, the same for everyone, new every day at midnight CET. One try. Your points are your km for the GeoPass.</li>
+  <li><b>Daily</b>: nine shapes, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. 5 lives or <b>Unlimited</b>: pick it next to Practice on the home page. Points only, no km.</li>
   <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten shapes, getting harder (the first well known); 3 of them, at random places, are turned at a random angle (it says Turned shape). One shape at a time for the whole room. You take turns, 30 s each, and a random player starts. Right: 10 points and the next shape. Wrong or out of time: the next player tries the same shape, and everyone sees what was said. Everyone gets two tries per shape; if nobody names it, it is shown and the next one comes. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}
