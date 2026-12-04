@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040800"></script>
-<script src="../brand/account.js?v=202612040930"></script>
+<script src="../brand/mingo.js?v=202612041030"></script>
+<script src="../brand/account.js?v=202612041030"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,6 +186,13 @@ function compassHTML(q,o){o=o||{};const cl=shown(q).map(x=>Object.assign({},x,{b
       if(gap<n-.05){const d=(n-gap)/2+.05;A.a-=d;B.a+=d;moved=true}}
     if(!moved)break}
   L.forEach(place);
+  // last pass: labels that still overlap (many guesses in almost the same direction) are stacked up/down, in the order of their
+  // dots, so every name stays fully readable; the thin line keeps joining each one to its own dot (Héctor 2026-12-04)
+  const GAP=1.2,ov=(A,B)=>Math.abs(A.px-B.px)<(A.w+B.w)/2;
+  const top=l=>l.h/2,bot=l=>100-l.h/2;
+  for(let r=0;r<4;r++){const S=L.slice().sort((A,B)=>A.py-B.py||A.dy-B.dy);
+    S.forEach((l,i)=>{for(let j=0;j<i;j++)if(ov(l,S[j]))l.py=Math.max(l.py,S[j].py+(l.h+S[j].h)/2+GAP)});
+    for(let i=S.length-1;i>=0;i--){const l=S[i];l.py=Math.min(l.py,bot(l));for(let j=i+1;j<S.length;j++)if(ov(l,S[j]))l.py=Math.min(l.py,S[j].py-(l.h+S[j].h)/2-GAP);l.py=Math.max(l.py,top(l))}}
   L.forEach(l=>{const col=l.bad?badCol(l.x):'var(--gold)';if(Math.hypot(l.px-l.dx,l.py-l.dy)>l.h/2+1.5)s+=`<line x1="${l.dx}" y1="${l.dy}" x2="${l.px}" y2="${l.py}" stroke="${col}" stroke-width=".55"/>`});
   s+='</svg>';
   let h='';

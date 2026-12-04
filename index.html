@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612040900">
-<script src="brand/mingo.js?v=202612040800"></script>
-<script src="brand/account.js?v=202612040930"></script>
+<script src="brand/mingo.js?v=202612041030"></script>
+<script src="brand/account.js?v=202612041030"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -467,7 +467,7 @@ function loadRank(){const acc=A();if(rankBusy||!acc||!acc.ready||typeof firebase
   let C={};try{C=JSON.parse(localStorage.getItem('gm-rankdays')||'{}')||{}}catch(e){C={}}
   const fresh=d=>d<today&&C[d]&&C[d].p&&now-C[d].at<RANK_PAST,D={};
   for(const d of days)if(fresh(d))D[d]=C[d].p;
-  Promise.all(days.filter(d=>!D[d]).flatMap(d=>{const day=D[d]={};return LB.map(([path,id,f])=>db.ref(path+'/'+d).once('value').then(s=>{const v=s.val()||{};
+  Promise.all(days.filter(d=>!D[d]).flatMap(d=>{const day=D[d]={};return LB.map(([path,id,f])=>db.ref(path+'/'+d).once('value').then(s=>{const v=G.fairRows(s.val()||{},d);
     for(const uid in v){const r=v[uid];if(!r||typeof r!=='object')continue;const q=day[uid]=day[uid]||['',{}];
       if(r.name)q[0]=String(r.name).slice(0,16);q[1][id]=Math.max(q[1][id]||0,kmCap(f(r,d)));
       if(d===today){const g=TD[id]=TD[id]||{},k=kmCap(f(r,d));if(!g[uid]||k>g[uid].km)g[uid]={km:k,s:+r.s||0,c:+r.c||0}}}}).catch(()=>{day.bad=1}))}))

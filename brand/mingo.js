@@ -42,6 +42,14 @@ const game=id=>GAMES.find(g=>g.id===id);
 // Spain's calendar day: every daily puzzle changes at midnight, Madrid time
 function madridParts(t){const o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(t).forEach(p=>o[p.type]=p.value);return o}
 function dayKey(t){const p=madridParts(t==null?Date.now():t);return p.year+'-'+p.month+'-'+p.day}
+/* a ranking row counts only if it was written on or after its own day (Héctor 2026-12-04). The database stamps each row's t
+   with its own clock (the rules ask t === now), so a row stamped before its day began was written in advance from the console
+   (a fake score for a future day). 10 minutes of grace for a phone whose clock runs a little fast at midnight.
+   Rows without t (the oldest days) stay. fairRows(rows of one day, that day) gives the rows that count. */
+const dayStarts={};
+function dayStart(d){if(dayStarts[d]==null){const u=Date.parse(d+'T00:00:00Z');dayStarts[d]=dayKey(u-72e5)===d?u-72e5:dayKey(u-36e5)===d?u-36e5:u}return dayStarts[d]}
+function fairRows(rows,d){if(!rows||typeof rows!=='object'||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return rows;const from=dayStart(d)-6e5,out={};
+  for(const id in rows){const r=rows[id],t=r&&typeof r==='object'?+r.t||0:0;if(t&&t<from)continue;out[id]=r}return out}
 function msToMidnight(){const p=madridParts(Date.now());return (24*3600-(+p.hour*3600+ +p.minute*60+ +p.second))*1000}
 // '24 Oct 2026', 'Sat 24 Oct', 'Sat'
 const dateText=(k,o)=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'short',year:'numeric'})).replace(',','');
@@ -772,7 +780,7 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
   new MutationObserver(()=>{if(!q){q=true;requestAnimationFrame(put)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
-window.Geomingo={HOME,GAMES,live,game,dayKey,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
+window.Geomingo={HOME,GAMES,live,game,dayKey,fairRows,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
   days,streak,streakInfo,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,archListBtn,KM,KM_FROM,KMSQ_FROM,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
   openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
 })();
