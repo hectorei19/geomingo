@@ -1,0 +1,8 @@
+{
+  "name": "flag-tools",
+  "private": true,
+  "description": "Only for rebuilding the flag files (build-flags.js); the games themselves need no install. Run npm install here once.",
+  "dependencies": {
+    "svgo": "4.1.0"
+  }
+}

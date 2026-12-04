@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612040800"></script>
-<script src="../brand/account.js?v=202612040930"></script>
+<script src="../brand/mingo.js?v=202612041030"></script>
+<script src="../brand/account.js?v=202612041030"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +53,7 @@
 
 <script src="../data/countries.js?v=202612031400"></script>
 <script src="daily.js?v=202611281000"></script>
-<script src="../data/flag-files.js?v=8383010e42"></script>
+<script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 C.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.letters=c.k;});
@@ -463,7 +463,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <p class="hint">Where the data comes from: <b>Menu</b>, Countries data sources.</p>
       </div>`}};
 </script>
-<script src="../grid/engine.js?v=202612040930"></script>
+<script src="../grid/engine.js?v=202612041030"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
 {const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});
