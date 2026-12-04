@@ -224,7 +224,7 @@ function answerBoxHTML(q){
   return `<div class="ans"><input id="q" placeholder="Type a capital city…" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(query)}" aria-label="Type a capital city"><ul class="sugg" id="sugg"></ul></div>`}
 function bindAnswer(G,onPick){const q=G.qs[G.sel];
   if(SHEETS){bindAsk($('askbtn')?{key:q.c+':'+q.k+':'+q.tries.length+':'+view+':'+G.sel,back:'Back to the compass',
-    head:`<span>Which capital is in the middle? <i>${show(worth(q),q)} ${view==='daily'&&D&&D.mode==='daily'?'km':'points'}</i></span>`,
+    head:`<span>Which capital is in the middle? <i>${show(worth(q),q)} ${view==='daily'&&D?'km':'points'}</i></span>`,
     sugg:t=>{query=t;return suggHTML(q)},first:t=>{const m=matches(t).filter(x=>!onCompass(q,x.c));return m[0]&&m[0].c},pick:onPick}:null);return}
   const box=$('q');if(!box)return;
   const draw=()=>{const u=$('sugg');if(u){u.innerHTML=suggHTML(q);u.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>onPick(b.dataset.g))}};
@@ -238,8 +238,8 @@ function answer(q,code){Geomingo.stat('start');if(code===q.c){q.p=worth(q);q.st=
 function nextClue(q){if(q.st!=='play')return;if(q.k<CLUES&&left(q)>1){const n=nextOf(q);if(!n){q.st='wrong';return}q.cl=shown(q).concat(n);q.k++;q.last=null}else q.st='wrong'}
 function feedback(q,res){if(res==='right')Geomingo.stamp('compass',cityBy[q.c].n,'+'+show(q.p,q),cityBy[q.c].k3)}
 const tk=Geomingo.tk;
-// the daily says km, Practice, archive and With friends say points (Héctor 2026-12-04)
-const unit=(G,n)=>G&&G.mode==='daily'?'km':'point'+(n===1?'':'s');
+// the daily and the archive say km, Practice and With friends say points (Héctor 2026-12-04)
+const unit=(G,n)=>G&&(G.mode==='daily'||G.mode==='archive')?'km':'point'+(n===1?'':'s');
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.cl3(rightOf(G),rawOf(G),G.date,isNew(G),PER);
 const rightOf=G=>G.qs.filter(q=>q.st==='right').length;
 const wrongOf=G=>G.qs.reduce((n,q)=>n+q.tries.length,0);
@@ -336,7 +336,7 @@ function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
 const cmAverage=()=>{const v=Object.entries(load('cm-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
-  if(G.mode==='archive')return `${Geomingo.archTicket({id:'compass',num:G.num,day:G.date,state:G,score:p+' points',detail:rightOf(G)+' of 5 found',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  if(G.mode==='archive')return `${Geomingo.archTicket({id:'compass',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 found',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
   return `${Geomingo.doneTicket('compass',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('compass')}${SHARE_BTN.replace('Share result','Share')}</div>`}
@@ -347,11 +347,11 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Stamped.','Tap Next city when you are ready.']:['sad','Not this one.','Tap Next city when you are ready.'])
-    :q.last&&q.last.bad?['think','Not that one.','It is on the compass now, in red. Every miss lowers the '+(mode==='daily'?'km':'points')+'.']
-    :q.k>1?['think','A new capital on the compass.','Every clue lowers the '+(mode==='daily'?'km':'points')+'. Which capital sits in the middle?']
+    :q.last&&q.last.bad?['think','Not that one.','It is on the compass now, in red. Every miss lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'.']
+    :q.k>1?['think','A new capital on the compass.','Every clue lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'. Which capital sits in the middle?']
     :['pass','Where am I?','The mystery capital is in the middle. The city on the rim shows how far it is, and which way.'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
-    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('City',(i+1)+'/'+G.qs.length)+tk(mode==='daily'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+show(q.p,q):'0'):'+'+show(worth(q),q),'tk-pts'),{mode,num:G.num})}
+    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('City',(i+1)+'/'+G.qs.length)+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+show(q.p,q):'0'):'+'+show(worth(q),q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Compass',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());

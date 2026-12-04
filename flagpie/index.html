@@ -178,7 +178,7 @@ function answerBoxHTML(q){
   return `<div class="ans"><input id="q" placeholder="Type a country…" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(query)}" aria-label="Type a country"><ul class="sugg" id="sugg">${suggHTML(q)}</ul></div>`}
 function bindAnswer(G,onPick){const q=G.qs[G.sel];
   if(SHEETS){bindAsk($('askbtn')?{key:q.c+':'+q.k+':'+view+':'+G.sel,back:'Back to the pie',
-    head:`<span>Whose flag is this? <i>${worth(q)} ${view==='daily'&&D&&D.mode==='daily'?'km':'point'+(worth(q)===1?'':'s')}</i></span>`,
+    head:`<span>Whose flag is this? <i>${worth(q)} ${view==='daily'&&D?'km':'point'+(worth(q)===1?'':'s')}</i></span>`,
     sugg:t=>{query=t;return suggHTML(q)},first:t=>{const m=matches(t).filter(c=>!q.tries.includes(c.c)&&!(q.twins||[]).includes(c.c));return m[0]&&m[0].c},pick:onPick}:null);return}
   const box=$('q');if(!box)return;
   const draw=()=>{const u=$('sugg');if(u){u.innerHTML=suggHTML(q);u.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>onPick(b.dataset.g))}};
@@ -198,8 +198,8 @@ function nextClue(q){if(q.st!=='play')return;if(q.k<CLUES)q.k++;else q.st='wrong
 function showAsk(){const b=$('askbtn')||$('q');if(!b)return;const r=b.getBoundingClientRect(),gap=window.innerHeight-r.bottom-16;if(gap<0)window.scrollBy({top:-gap,behavior:'smooth'})}
 function feedback(q,res){if(res==='right')Geomingo.stamp('flagpie',cByCode[q.c].n,'+'+worth(q),q.c)}
 const tk=Geomingo.tk;
-// the daily says km, Practice, archive and With friends say points (Héctor 2026-12-04)
-const unit=(G,n)=>G&&G.mode==='daily'?'km':'point'+(n===1?'':'s');
+// the daily and the archive say km, Practice and With friends say points (Héctor 2026-12-04)
+const unit=(G,n)=>G&&(G.mode==='daily'||G.mode==='archive')?'km':'point'+(n===1?'':'s');
 const rawOf=G=>G.qs.reduce((n,q)=>n+ptsOf(q),0),pointsOf=G=>Geomingo.KM.cl3(rightOf(G),rawOf(G),G.date,isNew(G),PER);
 const rightOf=G=>G.qs.filter(q=>q.st==='right').length;
 const wrongOf=G=>G.qs.reduce((n,q)=>n+q.tries.length,0);
@@ -278,7 +278,7 @@ const fpAverage=()=>{const v=Object.entries(load('fp-hist',{})).filter(([d,e])=>
 // the result, on top of the page, as in every game
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
-  if(G.mode==='archive')return `${Geomingo.archTicket({id:'flagpie',num:G.num,day:G.date,state:G,score:p+' points',detail:rightOf(G)+' of 5 named',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
+  if(G.mode==='archive')return `${Geomingo.archTicket({id:'flagpie',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 named',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
   return `${Geomingo.doneTicket('flagpie',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('flagpie')}${SHARE_BTN.replace('Share result','Share')}</div>`}
@@ -289,10 +289,10 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Stamped.','Tap Next flag when you are ready.']:['sad','Not this one.','Tap Next flag when you are ready.'])
-    :q.k>1||q.tries.length?['think','Look again.','A new clue is open. Every clue lowers the '+(mode==='daily'?'km':'points')+'.']
+    :q.k>1||q.tries.length?['think','Look again.','A new clue is open. Every clue lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'.']
     :['pass','A flag in pieces.','These are its colours and how much of it each one covers. Whose flag is it?'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
-    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Flag',(i+1)+'/'+G.qs.length)+tk(mode==='daily'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
+    tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Flag',(i+1)+'/'+G.qs.length)+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Flag Pie',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());
