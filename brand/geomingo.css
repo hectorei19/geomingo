@@ -704,3 +704,8 @@ body:has(.ticket.gm-done) .foot{display:none}
 .gm-done-p p{margin:6px 0 0;font-family:var(--type);font-size:11px;letter-spacing:.12em;color:var(--muted)}
 .gm-done-p small{display:block;margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .gm-done-p small a{color:var(--gold);text-decoration:underline;cursor:pointer}
+
+/* pioneer card: shown instead of the ranking until 5 players have finished today */
+.pn-t{margin:0 0 6px;font:900 20px var(--display);line-height:1.2}.pn-t b{color:var(--gold)}.pn-s{margin:0;font:600 14px var(--type);color:var(--muted)}
+.pn-km{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.pn-km big{font:900 34px var(--display);color:var(--gold)}.pn-km span{font:400 12px var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cvcard .primary{margin-top:14px;width:100%}

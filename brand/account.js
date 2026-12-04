@@ -413,7 +413,10 @@ function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[i
 function distCached(id){if(DIST[id]&&DIST[id].date===T())return;const c=json('gm-distc');if(c&&c.d===T()&&c.c&&Array.isArray(c.c[id])&&c.c[id].length===12)DIST[id]={date:c.d,b:c.c[id]}}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
 function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id)}
-  const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);if(tot<5)return '';
+  const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);
+  // under 5 players: the pioneer card, never the old list. #N = the order in which players finished today (guests included)
+  if(tot<5){const pk=Math.min(120,+((G.geo().today||{})[id])||0),u0=who();
+    return '<section class="cvcard"><h3>Ranking · today</h3><p class="pn-t">You\'re traveller <b>#'+Math.max(1,tot)+'</b> today 🎉</p><p class="pn-s">Ranking opens at 5 players</p><div class="pn-km"><big>'+EU(pk)+'</big><span>km today</span></div>'+(u0===null?'<button class="primary" data-gm-signin>Sign in to join the ranking</button>':'')+'</section>'}
   const km=Math.min(120,+((G.geo().today||{})[id])||0),mb=bucketOf(km);let below=0;for(let i=0;i<mb;i++)below+=b[i];
   const pct=Math.max(1,Math.min(99,Math.round(100*(below+b[mb]/2)/tot)));
   const W=330,H=104,B=H-4,bw=(W-12)/12,mx=Math.max(...b)||1,x0=6+bw/2;
@@ -424,6 +427,7 @@ function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(i
     '<polygon points="'+sp.join(' ')+'" class="crv-s"/><text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6-(mb===11?18:0)).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
     '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div>'+(inner?'<div class="lb cv-lb">'+inner+'</div>':'')+'</div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],cv0=curveHTML(g),n=cv0?5:10,title=o.title||"Best "+n+" today";
+  if(cv0&&cv0.includes('pn-t'))return cv0;
   const wrap=inner=>cv0?curveHTML(g,inner):'<section class="panel lb">'+inner+'</section>';
   if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
   const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
