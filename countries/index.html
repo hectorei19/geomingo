@@ -51,8 +51,8 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612031400"></script>
-<script src="daily.js?v=202611281000"></script>
+<script src="../data/countries.js?v=202612050010"></script>
+<script src="daily.js?v=202612050010"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
@@ -178,12 +178,13 @@ CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=
   dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
   dataAsBefore(()=>{k.setV2=C.map(c=>!c.t&&!!k.test(c))},2);OLD_VAT=false;
   dataAsBefore(()=>{k.setV3=C.map(c=>!c.t&&!!k.test(c))},2);
+  dataAsBefore(()=>{k.setF3=C.map(c=>!c.t&&!!k.test(c))},3);
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
   // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
   OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
   try{dataAsBefore(()=>{Object.keys(FIX2_OLD_CAP).forEach(x=>{DATA.cappop[x]=FIX2_OLD_CAP[x]});k.setCap=C.map(c=>!c.t&&!!k.test(c))},2)}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay3(key)?'set':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
+const setMode=key=>oldDay(key)?'setAll':fixedDay4(key)?'set':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
