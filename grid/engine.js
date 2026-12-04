@@ -113,10 +113,10 @@ function submitLB(date,e){if(!USER||!db||TESTDAY||date!==todayKey()||e.f!==1||e.
   const sec=Geomingo.clock.secs(GRID.id,date);
   db.ref(GRID.lb+'/'+date+'/'+USER.uid).set(Object.assign({name:(PROFILE||setup.user||'Player').slice(0,16),s:e.s,c:e.c,t:TS()},e.w!=null?{w:e.w}:{},sec?{sec}:{})).catch(()=>{})}
 // the last rows seen of today's ranking show at once, until the live ones come
-function lbCached(k){try{const c=JSON.parse(localStorage.getItem(GRID.key+'lbc')||'null');return c&&c.date===k&&c.rows||null}catch(e){return null}}
+function lbCached(k){try{const c=JSON.parse(localStorage.getItem(GRID.key+'lbc')||'null');return c&&c.date===k&&c.rows?Geomingo.fairRows(c.rows,k):null}catch(e){return null}}
 function watchLB(){if(!FB_OK||TESTDAY||!initFB())return;const k=todayKey();if(lbDate===k)return;
   if(lbRef)lbRef.off();lbDate=k;LB=lbCached(k);lbRef=db.ref(GRID.lb+'/'+k);
-  lbRef.on('value',s=>{LB=s.val()||{};try{localStorage.setItem(GRID.key+'lbc',JSON.stringify({date:k,rows:LB}))}catch(e){}if(!S||S.daily)render()},()=>{})}
+  lbRef.on('value',s=>{LB=Geomingo.fairRows(s.val()||{},k);try{localStorage.setItem(GRID.key+'lbc',JSON.stringify({date:k,rows:LB}))}catch(e){}if(!S||S.daily)render()},()=>{})}
 // ranking order: more km first, then more points, then the faster one, then more squares, then whoever finished first
 // a row's km that day, the same number as the home page's ranking (+20 km for a perfect grid)
 const rowKm=(r,d)=>Geomingo.rowKm(GRID.id,r,d||todayKey());
@@ -126,7 +126,7 @@ const lbSmall=(r,d)=>{d=d||todayKey();return `${r.c}/${DAILY_N*DAILY_N}${Geoming
 function lbRows(src,d){return Object.entries(src||LB||{}).map(([uid,v])=>({uid,...v,km:rowKm(v,d)})).sort((a,b)=>b.km-a.km||b.s-a.s||(a.sec||1e9)-(b.sec||1e9)||b.c-a.c||(a.t||0)-(b.t||0))}
 // a past day's ranking (archive games): read once, only to look at it
 const LBD={};
-function pastLB(date){if(LBD[date]===undefined&&initFB()){LBD[date]=null;db.ref(GRID.lb+'/'+date).once('value').then(s=>{LBD[date]=s.val()||{};if(S&&S.daily===date)render()}).catch(()=>{})}return LBD[date]}
+function pastLB(date){if(LBD[date]===undefined&&initFB()){LBD[date]=null;db.ref(GRID.lb+'/'+date).once('value').then(s=>{LBD[date]=Geomingo.fairRows(s.val()||{},date);if(S&&S.daily===date)render()}).catch(()=>{})}return LBD[date]}
 // ranking table: the top 10, plus your own row if you are further down (today's, or a past day's for archive games)
 function lbView(date){if(!FB_OK||TESTDAY)return '';
   if(date){const src=pastLB(date);if(!src)return `<section class="panel lb"><span class="label">Best 10 of grid #${dayNumber(date)}</span><p class="hint">Loading…</p></section>`;
