@@ -370,7 +370,7 @@ if(waitFor.size){document.documentElement.classList.add('gm-wait');
    each account writes its own result once (the database rules refuse a second write) ---- */
 // the last rows seen of today's rankings (gm-lbc) are shown while the live ones load, instead of "Loading…"
 const LB={},lbRef={},sent={};
-(()=>{const c=json('gm-lbc')||{};for(const g in c)if(c[g]&&c[g].date===T()&&c[g].rows)LB[g]={date:c[g].date,rows:c[g].rows,old:true}})();
+(()=>{const c=json('gm-lbc')||{};for(const g in c)if(c[g]&&c[g].date===T()&&c[g].rows)LB[g]={date:c[g].date,rows:G.fairRows(c[g].rows,c[g].date),old:true}})();
 function keepLB(g){const c=json('gm-lbc')||{};for(const k in c)if(!c[k]||c[k].date!==T())delete c[k];
   c[g]={date:LB[g].date,rows:LB[g].rows};put('gm-lbc',c)}
 function submit(g,k,r){const id=uid();if(!id||!name||TEST||k!==T())return;const key=id+g+k;
@@ -379,7 +379,7 @@ function submit(g,k,r){const id=uid();if(!id||!name||TEST||k!==T())return;const 
   db.ref('lb/'+g+'/'+k+'/'+id).set(Object.assign({name:name.slice(0,16),s:r.s,m:r.m||0,t:TS()},r.r!=null?{r:r.r}:{},r.x3?{x3:1}:{},sec?{sec}:{})).catch(()=>{})}
 function watch(g){if(!ok||TEST)return;const k=T();if(lbRef[g]&&lbRef[g].day===k)return;
   if(lbRef[g])lbRef[g].off();if(!(LB[g]&&LB[g].date===k))LB[g]={date:k,rows:null};lbRef[g]=db.ref('lb/'+g+'/'+k);lbRef[g].day=k;
-  lbRef[g].on('value',s=>{LB[g]={date:k,rows:s.val()||{}};keepLB(g);backfill(Object.entries(LB[g].rows).map(([id,r])=>[id,r&&r.name]));changed()},()=>{LB[g]={date:k,rows:null,off:true};changed()})}
+  lbRef[g].on('value',s=>{LB[g]={date:k,rows:G.fairRows(s.val()||{},k)};keepLB(g);backfill(Object.entries(LB[g].rows).map(([id,r])=>[id,r&&r.name]));changed()},()=>{LB[g]={date:k,rows:null,off:true};changed()})}
 // from G.KM_FROM the ranking is by the game's points (the same table as the km), then fewer mistakes, then who finished first
 const PTS={connections:r=>G.cxPts(r.s,r.m,r.h,T()),top10:r=>G.KM.top10(r.s,r.m),'sil-normal':r=>G.KM.sil(r.s,r.m),
   customs:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),flagpie:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),compass:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),impostor:r=>G.KM.imp(r.r,r.s,T(),r.x3)};
@@ -460,7 +460,7 @@ function scanFeats(){const me=uid();if(!me||!db||TEST||featBusy)return;const c=f
     Object.keys(h).forEach(d=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<k&&!have[d]&&played(h[d]))todo.push([g,path,d,half])})});
   put('gm-feats',c);if(!todo.length)return;featBusy=true;
   const step=()=>{const x=todo.shift();if(!x||uid()!==me){featBusy=false;return}const [g,path,d,half]=x;
-    db.ref(path+'/'+d).once('value').then(s=>{const c2=featStore(me);(c2.r[g]=c2.r[g]||{})[d]=featsOf(s.val(),me,r=>half(r,d));put('gm-feats',c2);step()})
+    db.ref(path+'/'+d).once('value').then(s=>{const c2=featStore(me);(c2.r[g]=c2.r[g]||{})[d]=featsOf(G.fairRows(s.val(),d),me,r=>half(r,d));put('gm-feats',c2);step()})
       .catch(()=>{featBusy=false})};
   step()}
 
@@ -480,12 +480,12 @@ function places(lbs){const me=meId();if(!me||!ok)return null;const c=ranksStore(
       if(d===k){const L=liveDay(path);if(L)out.push({d,p:placeIn(L,me)});continue}
       if(P[d]){out.push({d,p:P[d]});continue}
       const key=me+path+d;if(RK[key])continue;RK[key]=1;ask=true;
-      db.ref(path+'/'+d).once('value').then(s=>{const c2=ranksStore();(c2.r[path]=c2.r[path]||{})[d]=placeIn(s.val(),me);put('gm-ranks',c2);drawTrophies()}).catch(()=>{})}}
+      db.ref(path+'/'+d).once('value').then(s=>{const c2=ranksStore();(c2.r[path]=c2.r[path]||{})[d]=placeIn(G.fairRows(s.val(),d),me);put('gm-ranks',c2);drawTrophies()}).catch(()=>{})}}
   if(ask)put('gm-ranks',c);return out}
 // today's ranking, live (it can still change until midnight)
 const TD={};
 function liveDay(path){const k=T();if(!TD[path]||TD[path].day!==k){if(TD[path])TD[path].ref.off();
-  const ref=db.ref(path+'/'+k);TD[path]={day:k,ref,rows:null};ref.on('value',s=>{TD[path].rows=s.val()||{};drawTrophies()},()=>{})}
+  const ref=db.ref(path+'/'+k);TD[path]={day:k,ref,rows:null};ref.on('value',s=>{TD[path].rows=G.fairRows(s.val()||{},k);drawTrophies()},()=>{})}
   return TD[path].rows}
 // the cup: gold for a 1st place, silver for 2nd, bronze for 3rd, a plain outline before your first ranking
 function cupSVG(tone,label,size){const f={1:'#D4AD4B',2:'#C3CBD6',3:'#C98A5A'}[tone]||'none',s=f==='none'?'var(--line)':f,lf=f==='none'?'var(--muted)':'#16202F';
