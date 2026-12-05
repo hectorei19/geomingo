@@ -765,11 +765,11 @@ function fitHeaders(){
   const fits=t=>{const box=t.parentElement,cs=getComputedStyle(box),ref=box.querySelector('.ref');
     const free=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(ref?ref.offsetHeight+1:0);
     return t.scrollHeight<=free+0.5&&t.scrollWidth<=t.clientWidth+0.5};
-  const board=document.querySelector('.board'),floor=board&&board.classList.contains('b5')?11:board&&board.classList.contains('b4')?12:13;
+  // every title the same size (Héctor 2026-12-05): all shrink together until they all fit, never under 10 px; a long one wraps
+  const floor=10;
   let f=parseFloat(getComputedStyle(ts[0]).fontSize),n=0;
   const setAll=v=>ts.forEach(t=>t.style.fontSize=v+'px');
   while(ts.some(t=>!fits(t))&&f>floor&&n++<40){f-=.5;setAll(f)}
-  ts.forEach(t=>{let g=f,m=0;while(!fits(t)&&g>7&&m++<30){g-=.5;t.style.fontSize=g+'px'}});
   // shared top offset per header line: centre the tallest block, start every other block at the same height
   ['.hd.col','.hd.rowh'].forEach(sel=>{
     const hs=[...document.querySelectorAll(sel)];if(!hs.length)return;
