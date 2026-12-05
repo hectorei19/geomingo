@@ -426,7 +426,7 @@ function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(i
   const mh=Math.max(b[mb]?3:1.5,b[mb]/mx*(H-44));
   return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
     '<polygon points="'+sp.join(' ')+'" class="crv-s"/><text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6-(mb===11?18:0)).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
-    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0 km</span><span style="left:'+(100*(6+5.5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div>'+(inner?'<div class="lb cv-lb">'+inner+'</div>':'')+'</div></section>'}
+    '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0</span><span style="left:'+(100*(6+5.5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div>'+(inner?'<div class="lb cv-lb">'+inner+'</div>':'')+'</div></section>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],cv0=curveHTML(g),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
   if(cv0.includes('pn-t'))return cv0;
   const wrap=inner=>curveHTML(g,inner);
