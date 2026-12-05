@@ -76,7 +76,7 @@ async function boot(){OWN=typeof window.initAuth==='function';trialCheck();
     if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey?FIREBASE_CONFIG:CONFIG);
     db=firebase.database();ok=true;statsOn();watchNames()}
   catch(e){ok=false;failed=true;holdOff();changed();return}
-  firebase.auth().onAuthStateChanged(onUser);
+  firebase.auth().onAuthStateChanged(onUser);emailLinkIn();
   if(!OWN)firebase.auth().getRedirectResult().catch(authError)}
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 
@@ -125,24 +125,92 @@ function onUser(u){const was=user;user=u||null;if(!user)holdOff();if(!seen){seen
 function authError(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   say(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed'?'Sign-in is not set up yet for this site.':'Could not sign in. Try again.')}
 function say(msg){if(typeof window.toast==='function')window.toast(msg,'bad');else alert(msg)}
-function signIn(){if(!ok){say('Sign-in is not available right now. Check the connection and reload the page.');return}
+function signIn(){openSignIn()}
+function google(){if(!ok){say('Sign-in is not available right now. Check the connection and reload the page.');return}
   const p=new firebase.auth.GoogleAuthProvider();
   firebase.auth().signInWithPopup(p).catch(e=>{if(e&&e.code==='auth/popup-blocked')firebase.auth().signInWithRedirect(p);else authError(e)})}
 function signOut(){if(ok)firebase.auth().signOut().catch(()=>{})}
 
-/* ---- guests: every game is free without an account, forever (Héctor 2026-11-17: the old sign-in wall after
-   3 guest days is gone). gm-trial still counts the first 3 days a guest opened a game page (trialState), but nothing
-   is blocked: guests only see a friendly line asking them to sign in to keep their GeoPass and join the ranking. */
-const TRIAL=3;
+/* ---- guests: 7 played days, then sign in (Héctor 2026-12-05, from launch day, 1 January 2027 00:00 CET) ----
+   Until launch nothing changes: every game is free without an account (the 3-day wall of November was taken away
+   on 17 Nov) and guests only see a friendly line. From launch, gm-trial keeps the days (dayKey) a guest opened a
+   game page; only days from launch on count, so beta guests start at 0. Days 1-7: a line counts down the days left.
+   Day 8 (an 8th different day): the sign-in screen covers every page (home and games) and can't be closed; signing
+   in (Google or a link by email) takes it away. The home page alone doesn't use up a day. An invite link (?room=,
+   ?party=), test mode (?test), a Firebase failure and an email sign-in link being opened never show it.
+   Signing out keeps gm-trial (it is not in DEVICE_KEYS), so the days are not given again.
+   ?launchtest (remembered on this device; ?launchtest=0 takes it away) shows everything as from launch, to try it now. */
+const TRIAL=7,LAUNCH_DAY='2027-01-01';
+try{const q=new URLSearchParams(location.search);if(q.has('launchtest'))ls.set('gm-launchtest',q.get('launchtest')==='0'?null:'1')}catch(e){}
+const LAUNCHED=()=>T()>=LAUNCH_DAY||ls.get('gm-launchtest')==='1';
 const GAME_PAGE=/\/(countries|capitals|connections|top10|silhouette|customs|flagpie|impostor|compass)\//.test(location.pathname);
 // (an invite to the With friends room, ?party=ABCD, and the games it opens count too: a friend never needs an account)
 const ROOM_LINK=(()=>{try{const u=new URLSearchParams(location.search);return u.has('room')||u.has('party')}catch(e){return false}})();
-const trialDays=()=>{const d=json('gm-trial');return Array.isArray(d)?d.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):[]};
-// day: which free day today is (1-3, or the one it would be), left: free days still to come after today, over: no free day left
+// an email sign-in link being opened (it carries oobCode): never cover it, it is signing in
+const EMAIL_LINK=/[?&]oobCode=/.test(location.search)&&/[?&]mode=signIn/.test(location.search);
+const allDays=()=>{const d=json('gm-trial');return Array.isArray(d)?d.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):[]};
+// the guest days that count: from launch on (with ?launchtest before launch: the days since it was turned on)
+const trialDays=()=>{const from=T()>=LAUNCH_DAY?LAUNCH_DAY:(ls.get('gm-launchtest')==='1'?'0000':'9999');return allDays().filter(x=>x>=from)};
+// on: the 7 guest days apply (from launch). day: which guest day today is (1-7, or the one it would be),
+// left: guest days still to come after today, over: no guest day left (the sign-in screen)
 function trialState(){const d=trialDays(),k=T(),i=d.indexOf(k);
-  return {day:i>=0?i+1:Math.min(d.length+1,TRIAL+1),left:Math.max(0,TRIAL-(i>=0?i+1:d.length+1)),over:i<0&&d.length>=TRIAL,max:TRIAL}}
-function trialCheck(){const u=who(),free=u!==null||ROOM_LINK||TEST||failed;if(free)return;
-  const d=trialDays(),k=T();if(GAME_PAGE&&!d.includes(k)&&d.length<TRIAL){d.push(k);put('gm-trial',d)}}
+  return {on:LAUNCHED(),day:i>=0?i+1:Math.min(d.length+1,TRIAL+1),left:Math.max(0,TRIAL-(i>=0?i+1:d.length+1)),over:LAUNCHED()&&i<0&&d.length>=TRIAL,max:TRIAL}}
+function trialCheck(){const u=who(),free=u!==null||ROOM_LINK||TEST||failed||EMAIL_LINK;
+  if(free||!LAUNCHED()){wall(false);return}
+  const all=allDays(),k=T();if(GAME_PAGE&&!all.includes(k)&&trialDays().length<TRIAL){all.push(k);put('gm-trial',all)}
+  wall(trialState().over)}
+function wall(on){let w=document.getElementById('gm-wall');
+  if(!on){if(w){w.remove();document.documentElement.classList.remove('gm-walled')}return}
+  if(w||!document.body)return;
+  let km=0;try{km=G.geo().km}catch(e){}
+  const have=km>0?'<p>You\'ve travelled <b>'+EU(Math.round(km))+' km</b>. Sign in to keep them and keep playing. Geomingo is free, always.</p>'
+    :'<p>Sign in to keep playing every day. Geomingo is free, always.</p>';
+  w=document.createElement('div');w.id='gm-wall';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','gm-wall-t');
+  w.innerHTML='<div class="gm-wallcard">'+G.mingo('head',44)+'<h2 id="gm-wall-t">You\'ve played '+TRIAL+' days as a guest</h2>'+
+    '<div class="gm-walldots" aria-hidden="true">'+'<i></i>'.repeat(TRIAL)+'</div>'+have+
+    '<ul><li>Your GeoPass, km and streak, on any phone</li><li>Your name in the daily rankings</li><li>Every game, every day</li></ul>'+
+    '<div class="gm-auth">'+authButtons()+'</div>'+
+    '<p class="gm-wallnote">Got an invite link from a friend? Open it to join their room.</p></div>';
+  document.body.appendChild(w);document.documentElement.classList.add('gm-walled')}
+
+/* ---- signing in: Google, or (from launch) a link by email, no password (Firebase "Email link") ----
+   The address waits in gm-email on this device until the link is opened. Opened on another phone or browser,
+   the link asks for the address again. */
+const EMAIL_OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function authButtons(){return '<button class="gm-wallg" data-gm-google><i aria-hidden="true">G</i>Continue with Google</button>'+
+  '<button class="gm-walle" data-gm-email>'+'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Continue with email</button>'}
+function emailForm(box,again){box.innerHTML='<label class="gm-lab" for="gm-mail">'+(again?'Type your email again to finish signing in':'Your email')+'</label>'+
+  '<input id="gm-mail" class="gm-input" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="'+esc(ls.get('gm-email')||'')+'">'+
+  '<p class="gm-nmst" aria-live="polite"></p>'+
+  '<button class="gm-big coral" data-gm-mailsend>'+(again?'Sign in':'Send me a sign-in link')+'</button>'+
+  (again?'':'<p class="gm-mailnote">No password. We email you a link, tap it and you\'re in.</p>');
+  box.dataset.again=again?'1':'';const i=box.querySelector('input');setTimeout(()=>i.focus(),50)}
+function emailSent(box,mail){box.innerHTML='<div class="gm-sent"><b>Check your email</b><p>We sent a sign-in link to <b>'+esc(mail)+'</b>. Open it on this phone to sign in. Not there? Look in spam.</p>'+
+  '<button class="gm-text" data-gm-email>Use another email</button></div>'}
+function emailSend(box){const inp=box.querySelector('input'),st=box.querySelector('.gm-nmst'),mail=(inp.value||'').trim();
+  if(!EMAIL_OK.test(mail)){st.className='gm-nmst bad';st.textContent='That doesn\'t look like an email.';return}
+  if(!ok){st.className='gm-nmst bad';st.textContent='Sign-in is not available right now. Try again later.';return}
+  const btn=box.querySelector('[data-gm-mailsend]');btn.disabled=true;
+  if(box.dataset.again){finishEmail(mail);return}
+  const url=location.origin+location.pathname+location.search.replace(/([?&])launchtest(=[^&]*)?&?/,'$1').replace(/[?&]$/,'');
+  firebase.auth().sendSignInLinkToEmail(mail,{url,handleCodeInApp:true}).then(()=>{ls.set('gm-email',mail);emailSent(box,mail)})
+    .catch(e=>{btn.disabled=false;st.className='gm-nmst bad';
+      st.textContent=(e&&e.code)==='auth/operation-not-allowed'?'Email sign-in is not set up yet.':(e&&e.code)==='auth/invalid-email'?'That doesn\'t look like an email.':'Could not send the email. Try again.'})}
+// the page was opened from the email link: sign in, then take the link's code out of the address
+function finishEmail(mail){const a=firebase.auth(),href=location.href;
+  a.signInWithEmailLink(mail,href).then(()=>{ls.set('gm-email',null);G.closeWindow();cleanLink()})
+   .catch(e=>{cleanLink();G.closeWindow();const c=(e&&e.code)||'';
+     say(c==='auth/invalid-action-code'||c==='auth/expired-action-code'?'This sign-in link has expired or was already used. Ask for a new one.':c==='auth/invalid-email'?'That email doesn\'t match the link. Ask for a new one.':'Could not sign in. Try again.')})}
+function cleanLink(){try{const u=new URL(location.href);['apiKey','oobCode','mode','lang','continueUrl','tenantId'].forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}}
+function emailLinkIn(){if(!ok||!firebase.auth().isSignInWithEmailLink(location.href))return;
+  const mail=ls.get('gm-email');if(mail){finishEmail(mail);return}
+  // opened on another phone or browser: ask for the address
+  const box=G.openWindow('<div class="gm-res hw"><div class="gm-band">'+bico('mail')+'<b>Sign in</b></div><div class="gm-rbody"><div class="gm-auth"></div></div></div>','Sign in');
+  emailForm(box.querySelector('.gm-auth'),true)}
+// the sign-in window: before launch Google only (as always), from launch Google or email
+function openSignIn(){if(!LAUNCHED()){google();return}
+  const box=mwin('Sign in','<p class="gm-signp">Free, always. Keep your GeoPass on any phone and join the ranking.</p><div class="gm-auth">'+authButtons()+'</div>')}
+
 /* ---- the name: kept in the account, shown in every ranking ----
    One name per player, nobody else can have it, and it can be changed from the Menu once every 30 days (Héctor 2026-11-16).
    names/<key> = uid: who holds a name. key = the name in small letters without accents or spaces ("Héctor M" = "hectorm").
@@ -551,7 +619,9 @@ function bestRun(dates){const n=k=>Math.round(Date.parse(k+'T12:00Z')/864e5),ds=
 const noBanner=()=>ls.get('gm-nobanner')==='1';
 // under Mingo on a game's home screen: who's playing, and the sign-in banner for guests (as in Countries).
 // A guest plays with the name typed in any game (bl-user, the same everywhere) and can change it here.
-function trialLine(){return 'Free, no account needed. Sign in to keep your GeoPass on any phone and join the ranking.'}
+function trialLine(){const t=trialState();if(!t.on)return 'Free, no account needed. Sign in to keep your GeoPass on any phone and join the ranking.';
+  return t.over?'Sign in to keep playing. Geomingo is free.':t.left===0?'Last day as a guest. From tomorrow, sign in to keep playing. Geomingo is free.'
+    :'Guest day '+t.day+' of '+t.max+'. After that, sign in to keep playing. Geomingo is free.'}
 function userHTML(){const u=who();
   if(u)return '<div class="userline"><span class="pin" style="background:var(--sea)"></span>Playing as '+esc(name||'…')+'</div>';
   const signin=u===null;
@@ -594,7 +664,7 @@ const BICO={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',faq:'<circle cx="12" cy="
   book:'<path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 const bico=k=>'<svg class="gm-bico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+BICO[k]+'</svg>';
-const WICO={'Menu':'menu','FAQ':'faq','Contact':'mail','Send feedback':'mail','Privacy':'shield','Sources':'book','Buy me a coffee':'cup'};
+const WICO={'Sign in':'user','Menu':'menu','FAQ':'faq','Contact':'mail','Send feedback':'mail','Privacy':'shield','Sources':'book','Buy me a coffee':'cup'};
 function mwin(title,body,acts){const box=G.openWindow('<div class="gm-res hw"><div class="gm-band">'+(WICO[title]?bico(WICO[title]):'')+'<b>'+esc(title)+'</b></div><div class="gm-rbody">'+body+
   '<button class="gm-text" data-gm-act="close">Close</button></div></div>',title);
   box._acts=acts||{};box.addEventListener('click',e=>{if(e.target.closest('[data-gm-signin],[data-gm-signout]'))G.closeWindow()});
@@ -602,7 +672,7 @@ function mwin(title,body,acts){const box=G.openWindow('<div class="gm-res hw"><d
 function openMenu(){const u=who();let km=0;try{km=G.geo().km}catch(e){}
   const nm=u?(name||u.displayName||'').trim():'';
   const box=u===undefined?'':u?'<div class="acctbox"><span class="av" aria-hidden="true">'+esc((nm[0]||'·').toUpperCase())+'</span><span class="nm"><b>'+esc(nm||'Traveller')+'</b><button class="chn" data-gm-act="chname">Change name</button></span><button class="out" data-gm-signout>Sign out</button></div>'
-    :'<div class="acctbox guest"><span class="nm"><b>Guest traveller</b><span>Saved on this phone only.</span></span><button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>Continue with Google</button></div>';
+    :'<div class="acctbox guest"><span class="nm"><b>Guest traveller</b><span>Saved on this phone only.</span></span>'+(LAUNCHED()?'<button class="gbtn" data-gm-signin>Sign in</button>':'<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>Continue with Google</button>')+'</div>';
   const it=(act,c,ic,t,sub,end)=>'<li><button class="it" data-gm-act="'+act+'" style="--c:'+c+'"><span class="ic">'+mico(ic)+'</span><span class="tx">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(end||'<span class="ch">'+mico('ch',18)+'</span>')+'</button></li>';
   // in a game (Héctor 2026-11-15, option B: the games' own ☰ is gone): that game's lines on top, then Geomingo's, no subtitles
   const g=GM,sub=t=>g?'':t,acts={};
@@ -640,7 +710,8 @@ const FAQ=[
   ['What is in my GeoPass?','Four things. Km take you up 7 levels, from Tourist to Legend (250.000 km). Your streak: one daily a day, with one rest day a week. Countries, from the daily only: visited when you get one right in 1 game, known in 3 different games, expert in 5. Visas: one per game (Bronze, Silver, Gold, Platinum by days played), special ones and hard challenges.'],
   ['Is there an unlimited mode?','Yes, Practice. Random puzzles with the daily rules, as many as you like, with 5 lives or unlimited. Practice gives points but no km.'],
   ['Can I play with friends?','Yes. Tap With friends, create a room (you need to sign in) and share the code. Up to 6 players, each on their own phone. The host picks the game and everyone follows; all nine are played in turns, 30 s each, with no lives. Points add up game after game (a game the host ends early counts once 5 rounds are played), and when you are done the host taps End room to show the final ranking. Friends points never count for km or the daily ranking.'],
-  ['Do I need an account?','No. Every game is free without an account. Sign in with Google to keep your GeoPass on any phone and to join the ranking.'],
+  (LAUNCHED()?['Do I need an account?','You can play 7 days as a guest. Then sign in with Google or with your email (no password) to keep playing. Geomingo is free, and your GeoPass follows you to any phone.']
+    :['Do I need an account?','No. Every game is free without an account. Sign in with Google to keep your GeoPass on any phone and to join the ranking.']),
   ['Is there an app?','Not yet. Add geomingo.com to your home screen and it opens like an app.']];
 function openFaq(){mwin('FAQ','<div class="faq"><div class="fqa"><h3>What is Geomingo?</h3><p>Geomingo is a free daily geography game: nine short games every day, from naming countries and capitals to guessing a country by its shape or spotting the lie about it. Every daily game moves you up to 100 km in your GeoPass. Play today\'s trip alone, practise as much as you like, or open a room and play with friends.</p></div>'+
   '<div class="fql">'+FAQ.map((q,i)=>'<details><summary><i>'+String(i+1).padStart(2,'0')+'</i><span>'+esc(q[0])+'</span></summary><p>'+esc(q[1])+'</p></details>').join('')+'</div></div>')}
@@ -654,7 +725,10 @@ function openCredits(){mwin('Sources','<div class="credits"><ul>'+
   '<li>Fonts: Archivo, Public Sans and Courier Prime (Google Fonts, SIL Open Font License).</li>'+
   '<li>Accounts, online play and rankings: <a href="https://firebase.google.com" target="_blank" rel="noopener">Firebase</a>.</li></ul>'+
   '<p>Each game\'s Menu lists its own extra sources.</p></div>')}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-gm-signin],[data-gm-chname],[data-gm-nobanner],[data-gm-acctmenu],[data-gm-signout]');if(!t)return;
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[data-gm-google],[data-gm-email],[data-gm-mailsend]');
+  if(m){e.preventDefault();const box=m.closest('.gm-auth');
+    if(m.hasAttribute('data-gm-google')){if(!m.closest('#gm-wall'))G.closeWindow();google()}else if(m.hasAttribute('data-gm-email'))emailForm(box);else emailSend(box);return}
+  const t=e.target.closest&&e.target.closest('[data-gm-signin],[data-gm-chname],[data-gm-nobanner],[data-gm-acctmenu],[data-gm-signout]');if(!t)return;
   e.preventDefault();
   if(t.hasAttribute('data-gm-signin'))signIn();
   else if(t.hasAttribute('data-gm-chname'))changeName();
@@ -670,7 +744,7 @@ function changed(why){trialCheck();document.querySelectorAll('[data-gm-acctslot]
 G.acctHTML=acctHTML;G.openMenu=openMenu;G.openFaq=openFaq;G.openCredits=openCredits;G.openFeedback=openFeedback;G.openPrivacy=openPrivacy;G.openTip=openTip;G.setGameMenu=setGameMenu;
 // ready/user: known for sure, or the last account seen on this device until Firebase answers (wasSignedIn: that last one)
 G.account={get ready(){return who()!==undefined},get user(){return who()||null},get name(){return name},
-  wasSignedIn:!!(LAST&&LAST.u),get trial(){return trialState()},trialLine,
+  wasSignedIn:!!(LAST&&LAST.u),get trial(){return trialState()},trialLine,google,
   signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,curveHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
