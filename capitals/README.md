@@ -13,7 +13,7 @@ Live at https://geomingo.com/capitals/ · all the games: https://geomingo.com/
 
 Files:
 - `index.html` – the game's own part (categories, grid rules, how a right answer looks, its texts in `GRID`); the rest of the game is shared with Countries in `../grid/engine.js` and `../grid/grid.css`.
-- `data.js` – the data: capitals (`CITIES`), country lists (`CO_LISTS`) and the fixed daily grids (`DAILY_FIXED`). Country names (`CO`) come from the Geomingo country database, `../data/countries.js`.
+- `data.js` – the data: capitals (`CITIES`), the old populations (`POP_BEFORE`) and the fixed daily grids (`DAILY_FIXED`). Country names (`CO`) come from the Geomingo country database, `../data/countries.js`.
 - Flags: the Geomingo flags, `../data/flag-files.js` (one file per flag in `../data/flags/`).
 
 ## How it was made

@@ -14,7 +14,7 @@ Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is on
   One name per country (`n`); `al` stays empty everywhere. Change country data here, never in a game folder.
 - `countries/` – Countries (old Country Grid / Borderline); its daily grids in `daily.js` (DAILY_FIXED);
   `database.rules.json` = Firebase rules
-- `capitals/` – Capitals (old City Grid); cities in `data.js` (CITIES, CO_LISTS, DAILY_FIXED;
+- `capitals/` – Capitals (old City Grid); cities in `data.js` (CITIES, POP_BEFORE, DAILY_FIXED;
   country names CO are built from `data/countries.js`),
   flags from `data/flag-files.js`
 - `grid/` – what Countries and Capitals share: `grid.css` (layout) and `engine.js` (saves, daily grid, archive, ranking,

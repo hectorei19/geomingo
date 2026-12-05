@@ -61,8 +61,8 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612051930"></script>
-<script src="data.js?v=202612051930"></script>
+<script src="../data/countries.js?v=202612052030"></script>
+<script src="data.js?v=202612052030"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 // country names come from the Geomingo country database (../data/countries.js, C): one name per country
@@ -73,11 +73,14 @@ CITIES.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.co=CO[c.k3];c.t=0;c.p
 // "List of national capitals by population", the whole urban area for the 29 big capitals): one figure in every game.
 // Daily grids before that day keep the figures this game had then (POP_BEFORE in data.js), so those days stay as they were.
 const CAPPOP_FROM='2026-12-07';
-const withPopBefore=f=>{const keep=CITIES.map(c=>c.pop);CITIES.forEach(c=>{c.pop=POP_BEFORE[c.c]});try{return f()}finally{CITIES.forEach((c,i)=>{c.pop=keep[i]})}};
+// CITY_OLD: true while the grids of the days before CAPPOP_FROM are worked out: the city lists below (big rivers, made capital
+// after 1950, on an island) then leave out what the content audit added on 5 Dec 2026, so those days stay as they were
+let CITY_OLD=false;
+const withPopBefore=f=>{const keep=CITIES.map(c=>c.pop),o=CITY_OLD;CITY_OLD=true;CITIES.forEach(c=>{c.pop=POP_BEFORE[c.c]});try{return f()}finally{CITY_OLD=o;CITIES.forEach((c,i)=>{c.pop=keep[i]})}};
 const byCode = Object.fromEntries(CITIES.map(c=>[c.c,c]));
 byCode['lapaz-bol']=byCode['sucre-bol']; // Bolivia used La Paz before: old saved games still open
-// countries whose capital is not their biggest city (Wikipedia list, as in Country Grid, plus China)
-const NOTBIG = new Set([...CO_LISTS.cap_notlargest,'CHN']);
+// countries whose capital is not their biggest city: the database list (data/countries.js, with China and Palestine from FIX5_FROM; Capitals always had them)
+const NOTBIG = new Set([...DATA.cap_notlargest,...FIX5_DATA.cap_notlargest]);
 
 /* ---- categories: all about the city itself ---- */
 const CATS = [];
@@ -115,15 +118,19 @@ add('size','100,000 to 1 million people',c=>c.pop>=1e5&&c.pop<1e6);
 const SETOF=s=>new Set(s.split(' '));
 const RIVERS={EGY:'Nile',SDN:'Nile',SSD:'Nile',AUT:'Danube',SVK:'Danube',HUN:'Danube',SRB:'Danube',COD:'Congo',COG:'Congo',MLI:'Niger',NER:'Niger',
   LAO:'Mekong',KHM:'Mekong',IRQ:'Tigris',GBR:'Thames',FRA:'Seine',POL:'Vistula'};
+// from CAPPOP_FROM (content audit, Héctor 5 Dec 2026): every capital on a river over 1.000 km long (Wikipedia and Britannica)
+const RIVERS2={UKR:'Dnieper',PRY:'Paraguay',VNM:'Red River',CAN:'Ottawa',LVA:'Daugava',TCD:'Chari',CAF:'Ubangi',GEO:'Kura',IND:'Yamuna',PRT:'Tagus',LIE:'Rhine',KAZ:'Ishim'};
 const OCEAN={atl:SETOF('PRT IRL ISL MAR GHA SEN GAB AGO GMB GIN SLE LBR TGO MRT CPV GNB GNQ STP CUB JAM HTI DOM BHS TTO BRB LCA KNA ATG DMA VCT GRD ARG URY GUY'),
   pac:SETOF('JPN PHL BRN PAN PER NZL FJI PNG WSM TON SLB VUT KIR MHL NRU PLW TUV'),ind:SETOF('LKA MDV OMN SOM DJI MOZ MUS SYC COM')};
 const NEWCAP=SETOF('BRA NGA PAK KAZ MMR TZA CIV BLZ BDI MWI PLW MRT BWA');
+// from CAPPOP_FROM (content audit): Kigali 1962, Kampala 1962, Juba 2011, Thimphu 1961, Palikir 1989, Honiara 1952
+const NEWCAP2=SETOF('RWA UGA SSD BTN FSM SLB');
 const METRO=SETOF('DZA ARG ARM AUT AZE BGD BLR BEL BRA BGR CHL CHN CZE DNK DOM ECU EGY FIN FRA GEO DEU GRC HUN IND IRN ITA JPN KAZ PRK KOR MYS MEX NLD NOR PAN PER PHL POL PRT QAT ROU RUS SAU SGP ESP SWE TWN THA TUR UKR GBR USA UZB VEN VNM IDN');
-add('river','On a big river',c=>!!c.cap&&!!RIVERS[c.k3]);
+add('river','On a big river',c=>!!c.cap&&(!!RIVERS[c.k3]||!CITY_OLD&&!!RIVERS2[c.k3]));
 add('ocean','On the Atlantic Ocean',c=>!!c.cap&&OCEAN.atl.has(c.k3));
 add('ocean','On the Pacific Ocean',c=>!!c.cap&&OCEAN.pac.has(c.k3));
 add('ocean','On the Indian Ocean',c=>!!c.cap&&OCEAN.ind.has(c.k3));
-add('hist','Made capital after 1950',c=>!!c.cap&&NEWCAP.has(c.k3));
+add('hist','Made capital after 1950',c=>!!c.cap&&(NEWCAP.has(c.k3)||!CITY_OLD&&NEWCAP2.has(c.k3)));
 add('metro','Has a metro',c=>!!c.cap&&METRO.has(c.k3));
 // worked out from the data: another country's capital less than 100 km away (great-circle distance between the GeoNames points)
 const KM=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lon-a.lon)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -142,11 +149,12 @@ add('sport','Won the men\'s World Cup',inCoList('sp_wcwin'));
 // saved games and old daily grids still work, but they are in NOT_IN_GRIDS: no grid after that uses them any more.
 // ISLAND = capitals whose city lies on an island (list below; checked in Wikipedia and Britannica)
 const ISLAND=SETOF('ISL IRL GBR DNK MLT CYP TWN JPN LKA MDV BHR SGP IDN PHL BRN TLS MUS MDG SYC COM STP CPV GNQ CUB JAM HTI DOM BHS TTO BRB LCA KNA ATG DMA VCT GRD NZL FJI PNG WSM TON SLB VUT KIR MHL FSM NRU PLW TUV');
+const ISLAND2=SETOF('GMB'); // from CAPPOP_FROM (content audit): Banjul, on St Mary's Island
 add('size','Over 5 million people',c=>c.pop>=5e6);
 add('size','Under 500,000 people',c=>c.pop<5e5);
 add('lat','Northern hemisphere',c=>c.lat>0);
 add('lon','Eastern hemisphere',c=>c.lon>0);
-add('island','On an island',c=>!!c.cap&&ISLAND.has(c.k3));
+add('island','On an island',c=>!!c.cap&&(ISLAND.has(c.k3)||!CITY_OLD&&ISLAND2.has(c.k3)));
 // Since ONLY_COUNTRIES_FROM Capitals has all 197 countries of the other Geomingo games: Jerusalem (Israel, Tel Aviv also accepted)
 // and Ramallah (Palestine) were added (nw). Daily grids before that day leave them out (setOld), so those days stay as they were.
 const POPWORD=', counting the whole urban area (suburbs included) for the 29 capitals listed in Wikipedia\'s "List of largest cities" and the city itself for the other capitals (Wikipedia\'s "List of national capitals by population")';
@@ -189,7 +197,7 @@ function describe(k){
     'West of Greenwich':'The city is west of the Greenwich meridian (0° longitude). Coordinates from GeoNames.',
     'East of 100°E':'The city is east of longitude 100°E. Coordinates from GeoNames.',
     'South of 20°S':'The city is south of latitude 20°S. Coordinates from GeoNames.',
-    'On a big river':'The city is on the banks of one of the world\'s big rivers. Checked in Wikipedia and Britannica.',
+    'On a big river':'The city is on the banks of a river over 1.000 km long, or on the Thames or the Seine. Checked in Wikipedia and Britannica.',
     'On the Atlantic Ocean':'The city is on the coast of the Atlantic Ocean or a bay, estuary or sea that is part of it. Inland seas do not count.',
     'On the Pacific Ocean':'The city is on the coast of the Pacific Ocean or a bay or sea that is part of it, Cities where the Pacific and Indian Oceans meet do not count.',
     'On the Indian Ocean':'The city is on the coast of the Indian Ocean or a sea or gulf that is part of it, The Persian Gulf and the Red Sea do not count.',

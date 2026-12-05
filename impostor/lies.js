@@ -372,7 +372,7 @@ const LIES_BANK=[
 ['AUT',0,'zoo','The oldest zoo still open in the world is in me.','Schönbrunn Zoo, in Vienna, since 1752.','2026-11-19'],
 ['MDA',0,'cellar','The biggest wine collection in the world is in one of my cellars.','Mileștii Mici: about 2 million bottles.','2026-11-19'],
 ['BLR',0,'bison','An ancient forest with wild European bison is on my border.','Białowieża Forest, shared with Poland.','2026-11-19'],
-['DEU',0,'nb9','I share land borders with nine countries.','More than any other country in Europe but Russia.','2026-11-19'],
+['DEU',0,'nb9','I share land borders with nine countries.','In Europe only Russia has more, and France if you count its lands overseas.','2026-11-19'],
 ['BEL',0,'eu-hq','The main seat of the European Union is in my capital.','Brussels.','2026-11-19'],
 ['IRL',0,'nb1','I share a land border with only one country.','The United Kingdom, in Northern Ireland.','2026-11-19'],
 ['CAN',0,'nb1','I share a land border with only one country.','The United States.','2026-11-19'],

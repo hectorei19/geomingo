@@ -58,17 +58,27 @@ const FIX3_ADD={flag_cross:['AIA','AUS','BMU','IOT','VGB','CYM','COK','FLK','FJI
 // so it counts in "Uses the euro" and Customs says "euro". Days before FIX4_FROM keep the lev (dataAsBefore).
 const FIX4_FROM='2026-12-06';
 const FIX4_CU={BGR:['EUR']},FIX4_OLD_CU={};C.forEach(c=>{if(FIX4_CU[c.c])FIX4_OLD_CU[c.c]=c.cu});
+// FIFTH FIX from FIX5_FROM (Héctor, 5 Dec 2026, content audit): Moldova's language is Romanian (law of 2023), English is official in
+// Burundi (since 2014), Armenia's flag is orange (not yellow), Mexico and Andorra have more than 3 colours (the coat of arms counts),
+// Bangladesh has a nuclear power plant (Rooppur, on the grid Nov 2026), Beijing and Ramallah are not the largest city (as in Capitals).
+// Days before FIX5_FROM keep the data as it was then (dataAsBefore).
+const FIX5_FROM='2026-12-07';
+const FIX5_LG={MDA:['Romanian'],BDI:['English','French','Kirundi']},FIX5_OLD_LG={};C.forEach(c=>{if(FIX5_LG[c.c])FIX5_OLD_LG[c.c]=c.lg});
+const FIX5_ADD={flag_orange:['ARM']};
+const FIX5_DEL={flag_yellow:['ARM'],flag_three:['MEX','AND']};
+const FIX5_DATA={nuclear:['BGD'],cap_notlargest:['CHN','PSE']};
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM (true = 4, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM (true = 5, false = 0)
 function fixData(level){
-  if(level===true)level=4;if(level===false)level=0;
-  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c]});
+  if(level===true)level=5;if(level===false)level=0;
+  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c]});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
-  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3)}
+  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);
+  Object.keys(FIX5_DATA).forEach(k=>{const L=DATA[k];FIX5_DATA[k].forEach(x=>{const i=L.indexOf(x);if(level>=5&&i<0)L.push(x);if(level<5&&i>=0)L.splice(i,1)})})}
 // the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
-// before FIX4_FROM Bulgaria keeps the lev, so nothing changes mid-day
-let FIX_NOW=4;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:4}catch(e){}
+// before FIX4_FROM Bulgaria keeps the lev, before FIX5_FROM the fifth fix waits, so nothing changes mid-day
+let FIX_NOW=5;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:5}catch(e){}
 fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
 function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
@@ -76,3 +86,4 @@ const fixedDay=key=>!key||key>=FIX_FROM;
 const fixedDay2=key=>!key||key>=FIX2_FROM;
 const fixedDay3=key=>!key||key>=FIX3_FROM;
 const fixedDay4=key=>!key||key>=FIX4_FROM;
+const fixedDay5=key=>!key||key>=FIX5_FROM;
