@@ -20,7 +20,7 @@ const LIES_BANK=[
 ['ITA',3,'wc-host','I have hosted the men\'s football World Cup three times.','Twice: 1934 and 1990.'],
 ['DNK',0,'flagage','My flag is the oldest national flag still in use.','The Dannebrog, used since the Middle Ages.'],
 ['DNK',0,'greenland','The biggest island in the world is part of my kingdom.','Greenland, with its own government.'],
-['DNK',0,'hans','I share a land border with Canada.','Since 2022, on tiny Hans Island, split between Greenland and Canada.'],
+['DNK',0,'hans','I share a land border with Canada.','Since 2022, on tiny Hans Island, split between Greenland and Canada.','2026-11-15','2026-12-07'], // out from 7 Dec (Héctor: Greenland does not count as Denmark)
 ['DNK',2,'euro','I pay in euros.','It kept its own money, the Danish krone.'],
 ['ESP',0,'ceuta','I share a land border with Morocco.','In Ceuta and Melilla, two Spanish cities in North Africa.'],
 ['ESP',0,'wc2030','I will host the men\'s football World Cup in 2030.','With Portugal and Morocco.'],
