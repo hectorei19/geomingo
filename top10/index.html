@@ -111,7 +111,7 @@ body.kbon .kbgu #src{align-self:center!important}
 <script src="../data/countries.js?v=202612050010"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script src="../shared/data.js?v=202612031400"></script>
-<script src="extra-data.js?v=202611261100"></script>
+<script src="extra-data.js?v=202612051900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <script>
@@ -221,9 +221,17 @@ const WORLD_LISTS=[
   L('volc-hi','The 10 countries with the most volcanoes',Z(X('volc')),-1,v=>n0(v)+' volcano'+(+v===1?'':'es'),'Volcanoes active in the last 12.000 years (the Holocene), as counted by the Smithsonian Institution\'s Global Volcanism Program, "Countries with Holocene volcanoes"; articles citing the same program give the same leaders (an older count put the Philippines 8th, before some were moved). Countries with none count as 0.'),
   L('imm-hi','The 10 countries with the most immigrants (share of population)',X('imm'),-1,v=>d1(v)+'%','People born in another country, as a share of the population, in 2024. Source: UN international migrant stock, as published by the World Bank; Vatican City and Taiwan, missing there, from the UN figures in Wikipedia, "List of sovereign states by immigrant and emigrant population", which gives the same top 10.'),
   L('sheeppc-hi','The 10 countries with the most sheep per person',c=>X('sheep')(c)!==undefined&&D('pop')(c)?X('sheep')(c)/D('pop')(c):undefined,-1,v=>EU(+v,2)+' sheep per person','Live sheep in 2024 (FAO, FAOSTAT, as listed by World Population Review) divided by population. '+POPNOTE),
+  // new lists (5 Dec 2026): only for Solo and With friends until the next daily round (SOLO_ONLY)
+  L('caplat-hi','The 10 countries with the northernmost capital city',X('caplat'),-1,v=>EU(+Math.abs(v).toFixed(1))+'°'+(v<0?'S':'N'),'Latitude of the capital city. Bolivia counts with Sucre and South Africa with Pretoria. Coordinates from GeoNames (the Capitals game) and Wikipedia, "List of national capitals by latitude", which give the same top 10.'),
+  L('caplat-lo','The 10 countries with the southernmost capital city',X('caplat'),1,v=>EU(+Math.abs(v).toFixed(1))+'°'+(v<0?'S':'N'),'Latitude of the capital city. Bolivia counts with Sucre and South Africa with Pretoria (Cape Town, its legislative capital, is further south). Coordinates from GeoNames (the Capitals game) and Wikipedia, "List of national capitals by latitude", which give the same top 10.'),
+  L('areaS-hi','The 10 largest countries whose name starts with S',c=>c.letters[0]==='s'?AREA(c):undefined,-1,v=>n0(v)+' km²','Only countries whose name starts with S (the name as Geomingo writes it, so Saint Lucia and South Africa count). '+AREANOTE),
+  L('areaM-hi','The 10 largest countries whose name starts with M',c=>c.letters[0]==='m'?AREA(c):undefined,-1,v=>n0(v)+' km²','Only countries whose name starts with M (the name as Geomingo writes it). '+AREANOTE),
+  L('areaC-hi','The 10 largest countries whose name starts with C',c=>c.letters[0]==='c'?AREA(c):undefined,-1,v=>n0(v)+' km²','Only countries whose name starts with C (the name as Geomingo writes it). '+AREANOTE),
+  L('popS-hi','The 10 most populous countries whose name starts with S',c=>c.letters[0]==='s'?D('pop')(c):undefined,-1,ppl,'Only countries whose name starts with S (the name as Geomingo writes it, so Saint Lucia and South Africa count). '+POPNOTE),
+  L('stars-hi','The 10 countries with the most stars on their flag',Z(X('stars')),-1,v=>n0(v)+' star'+(+v===1?'':'s'),'Stars on the main flag in the country\'s Wikipedia page, a coat of arms included (Bosnia and Herzegovina counts its two half stars). The Star of David and the star of Malaysia\'s flag count as one star each. Cross-checked with Statista, "National flags with most stars", and GeographyWorlds, "Flags with the most stars".'),
 ];
 // lists where a country missing from the source has none of it, so it counts as 0
-const ZERO_NOTE={'olymp-hi':'Countries that never won a medal count as 0.','olympc-hi':'Countries that never won a medal count as 0.','wc-hi':'Countries that never played a World Cup count as 0.','nobel-hi':'Countries with no winner in that list count as 0.','nuke-hi':'Countries with no reactor count as 0.','ogold-hi':'Countries that never won a gold count as 0.','coffee-hi':'Countries that grow no coffee count as 0.'};
+const ZERO_NOTE={'stars-hi':'Countries whose flag has no star count as 0.','olymp-hi':'Countries that never won a medal count as 0.','olympc-hi':'Countries that never won a medal count as 0.','wc-hi':'Countries that never played a World Cup count as 0.','nobel-hi':'Countries with no winner in that list count as 0.','nuke-hi':'Countries with no reactor count as 0.','ogold-hi':'Countries that never won a gold count as 0.','coffee-hi':'Countries that grow no coffee count as 0.'};
 WORLD_LISTS.forEach(l=>{if(ZERO_NOTE[l.id])l.src+=' '+ZERO_NOTE[l.id]});
 // lists taken out (November 2026): their sources give figures for only some countries, or two sources disagree on the top 10.
 // They stay defined so old games and rooms still open, but they no longer come up.
@@ -245,10 +253,10 @@ const REGIONS=[
 // the lists with Top 10's own figures come in a world version only: their second sources were checked for the world top 10
 // lists that come up in Solo and With friends but never as the daily list. Empty for now: every list is also a daily one.
 // Lists added once a daily round has begun can go here, so they don't change the order of that round's daily lists.
-const SOLO_ONLY=[];
+const SOLO_ONLY=['caplat-hi','caplat-lo','areaS-hi','areaM-hi','areaC-hi','popS-hi','stars-hi'];
 const WORLD_ONLY=['ll-area-hi','temp-hi','capel-hi','volc-hi','imm-hi','sheeppc-hi','beer-hi','tour-hi','wc-hi','mcd-hi','mcdpc-hi','temp-lo','nobel-hi','spanish-hi','gold-hi','wine-hi','coffee-hi','rice-hi','oil-hi','gas-hi','steel-hi','cars-hi','nuke-hi','mil-hi','ogold-hi','tower-hi'];
 // the twist lists come in a world version only
-WORLD_ONLY.push('popvow-hi','popnoa-hi','areashort-hi');
+WORLD_ONLY.push('popvow-hi','popnoa-hi','areashort-hi','caplat-hi','caplat-lo','areaS-hi','areaM-hi','areaC-hi','popS-hi','stars-hi');
 const ALL_LISTS=[...WORLD_LISTS,...REGIONS.flatMap(g=>WORLD_LISTS.filter(l=>!WORLD_ONLY.includes(l.id)).map(l=>({...l,id:l.id+'-'+g.k,reg:g,
   title:l.title.replace(' countries',' countries in '+g.name),
   src:'Only countries in '+g.name+', as the country data used in Countries groups them. '+l.src})))];
@@ -264,7 +272,7 @@ function tail(l,top){const p=placeOf(l,top[top.length-1]),g=top.filter(c=>placeO
 // a country of that group once its boxes are full: right, but there is no box left for it (no life lost)
 function tailFull(l,top,found,code){const t=tail(l,top);return t.g.includes(code)&&found.filter(c=>t.g.includes(c)).length>=t.n}
 // lists used: at least 20 countries with a figure, and at most 12 countries level with the top 10
-const LISTS=ALL_LISTS.filter(l=>{if(OFF.includes(l.id))return false;const r=ranking(l);return r.length>=20&&topCodes(l).length<=12});
+const LISTS=ALL_LISTS.filter(l=>{if(OFF.includes(l.id))return false;const r=ranking(l);return r.length>=(['areaM-hi','areaC-hi'].includes(l.id)?15:20)&&topCodes(l).length<=12});
 const listById=id=>ALL_LISTS.find(l=>l.id===id);
 // what each list measures, in plain words, for the "i" button next to the question (no hints: no country names)
 const EXPLAIN={
@@ -338,7 +346,14 @@ const EXPLAIN={
 'capel-hi':'Height of the capital city above sea level. Highest first.',
 'volc-hi':'Volcanoes that have erupted in the last 12.000 years. Most first.',
 'imm-hi':'The percentage of the people living in a country who were born in another country. Highest share first.',
-'sheeppc-hi':'Number of sheep divided by the number of people. Most sheep per person first.'
+'sheeppc-hi':'Number of sheep divided by the number of people. Most sheep per person first.',
+'caplat-hi':'How far north the capital city lies (its latitude). Northernmost first.',
+'caplat-lo':'How far south the capital city lies (its latitude). Southernmost first.',
+'areaS-hi':'Only countries whose name starts with S count. Ranked by area, biggest first.',
+'areaM-hi':'Only countries whose name starts with M count. Ranked by area, biggest first.',
+'areaC-hi':'Only countries whose name starts with C count. Ranked by area, biggest first.',
+'popS-hi':'Only countries whose name starts with S count. Ranked by population, biggest first.',
+'stars-hi':'The number of stars drawn on the flag, a coat of arms included. Most stars first.'
 };
 function explainHTML(l){const b=l.reg&&l.id.endsWith('-'+l.reg.k)?l.id.slice(0,-l.reg.k.length-1):l.id;
   return `<p>${esc(EXPLAIN[b]||'')}</p>${l.reg?`<p>Only countries in ${esc(l.reg.name)} count.${l.reg.note?' '+esc(l.reg.note):''}</p>`:''}<p class="hint">Independent countries only.</p>`}
