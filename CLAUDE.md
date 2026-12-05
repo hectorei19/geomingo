@@ -1,7 +1,9 @@
 # Geomingo — notes for Claude
 
 Daily geography games, live at https://geomingo.com (GitHub Pages from `main`, root; domain in `CNAME`).
-Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is one `index.html`.
+Plain static HTML/CSS/JS: no build step, no framework. Each game is one `index.html`.
+Every pull request runs `.github/workflows/check.yml`: `node tools/check.js` (JS/JSON errors, missing files, same `?v=` in
+every page) and `tools/smoke.js` (opens every page today and on days to come, Firebase blocked). Run `node tools/check.js` before pushing.
 
 ## Layout
 - `index.html` – home page (game tiles, GeoPass card, ranking)
@@ -28,6 +30,7 @@ Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is on
 - Connections, Top 10, Customs, Flag Pie, Impostor load `data/countries.js` before `shared/data.js`; Silhouette's
   `countries.js` is built from `data/` by `silhouette/tools/build-countries.js` (run it after changing `data/`).
 - `silhouette/tools/`, `flagpie/tools/` – Node scripts that regenerate data files
+- `tools/` – the checks above
 - `README.md` – longer description (brand, account, Firebase paths)
 
 ## Big data files: do not read them whole
