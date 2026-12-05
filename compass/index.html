@@ -92,10 +92,10 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612050010"></script>
+<script src="../data/countries.js?v=202612052030"></script>
 <script src="../shared/data.js?v=202612031400"></script>
-<script src="../capitals/data.js?v=202611302300"></script>
-<script src="clues.js?v=202611220900"></script>
+<script src="../capitals/data.js?v=202612052030"></script>
+<script src="clues.js?v=202612051930"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -120,13 +120,16 @@ const realFlag=k3=>'../flagpie/flags/'+k3+'.svg';
 // q.fm: clue cities picked by directions on a flat map (dailies from FLAT_FROM, Practice, With friends; Héctor 2026-11-22);
 // earlier days keep the clue cities they had. The compass always DRAWS the flat-map direction (dir).
 const FLAT_FROM='2026-11-23';
-const CK={};const cluesOf=(c,v,fm)=>{const k=c+'|'+(v||0)+'|'+(fm?1:0);return CK[k]||(CK[k]=COMPASS.cluesFor(cityBy[c],{v,flat:fm,avoid:v?cluesOf(c,0,fm).map(x=>x.c):[]}))};
+// q.op: dailies before POP_FROM pick clue cities with the populations Capitals had then (clues.js popOf); from POP_FROM
+// (Héctor, 5 Dec 2026: one population list for every game) with the Geomingo country database's
+const POP_FROM='2026-12-07';
+const CK={};const cluesOf=(c,v,fm,op)=>{const k=c+'|'+(v||0)+'|'+(fm?1:0)+'|'+(op?1:0);return CK[k]||(CK[k]=COMPASS.cluesFor(cityBy[c],{v,flat:fm,oldpop:op,avoid:v?cluesOf(c,0,fm,op).map(x=>x.c):[]}))};
 const dir=(q,c)=>Math.round(COMPASS.flat(cityBy[q.c],cityBy[c]));
 // the clues on the compass now: q.cl once a clue was added (games saved before q.cl: the first k of the city's clues)
-const shown=q=>q.cl||cluesOf(q.c,q.v,q.fm).slice(0,q.k);
+const shown=q=>q.cl||cluesOf(q.c,q.v,q.fm,q.op).slice(0,q.k);
 // the next clue: never a city already guessed (Héctor, 2026-11-10); the clues already shown stay as they are
 function nextOf(q){const t=cityBy[q.c],have=shown(q),pre=have.map(x=>x.c),last=have[have.length-1];
-  const l=COMPASS.cluesFor(t,{pre,skip:q.tries,v:q.v,flat:q.fm,avoid:q.v?cluesOf(q.c,0,q.fm).map(x=>x.c):[]});if(l[have.length])return l[have.length];
+  const l=COMPASS.cluesFor(t,{pre,skip:q.tries,v:q.v,flat:q.fm,oldpop:q.op,avoid:q.v?cluesOf(q.c,0,q.fm,q.op).map(x=>x.c):[]});if(l[have.length])return l[have.length];
   // nothing fits the usual rules: the closest-to-target city nearer than the last clue, not used yet
   const R=CITIES.filter(x=>x.c!==t.c&&!pre.includes(x.c)&&!q.tries.includes(x.c)).map(x=>({c:x.c,d:Math.round(COMPASS.dist(t,x)),b:dir(q,x.c)}))
     .filter(x=>x.d>=40&&(!last||x.d<last.d)).sort((a,b)=>b.d-a.d);return R[0]||null}
@@ -141,8 +144,8 @@ const ptsOf=q=>q.st==='right'?(q.p||0):0;
 // points shown (Héctor 2026-11-14, the same table in every game): 15 + the 5-to-1 points, so 20 with the first clue down to 16,
 // +20 for a perfect game (all five with the first clue, no wrong guess). q.p and the history keep the old 5-to-1 points
 const show=(x,q)=>q&&q.x3?x:15+x;
-const newQ=(c,x,fm)=>Object.assign({c,k:1,tries:[],st:'play',p:0},x?{x3:1}:{},fm?{fm:1}:{});
-const newGame=(codes,o)=>{const d=(o||{}).date,x=Geomingo.cl3(d),fm=!d||d>=FLAT_FROM;return Object.assign({qs:codes.map(c=>newQ(c,x,fm)),sel:0,over:false,left:null},o||{})};
+const newQ=(c,x,fm,op)=>Object.assign({c,k:1,tries:[],st:'play',p:0},x?{x3:1}:{},fm?{fm:1}:{},op?{op:1}:{});
+const newGame=(codes,o)=>{const d=(o||{}).date,x=Geomingo.cl3(d),fm=!d||d>=FLAT_FROM,op=!!d&&d<POP_FROM;return Object.assign({qs:codes.map(c=>newQ(c,x,fm,op)),sel:0,over:false,left:null},o||{})};
 const km=d=>EU(Math.round(d))+' km';
 const where=b=>COMPASS.dirWord(b);
 // a wrong guess, seen from the mystery capital: its distance and direction

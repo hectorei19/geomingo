@@ -14,7 +14,7 @@ Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is on
   One name per country (`n`); `al` stays empty everywhere. Change country data here, never in a game folder.
 - `countries/` – Countries (old Country Grid / Borderline); its daily grids in `daily.js` (DAILY_FIXED);
   `database.rules.json` = Firebase rules
-- `capitals/` – Capitals (old City Grid); cities in `data.js` (CITIES, CO_LISTS, DAILY_FIXED;
+- `capitals/` – Capitals (old City Grid); cities in `data.js` (CITIES, POP_BEFORE, DAILY_FIXED;
   country names CO are built from `data/countries.js`),
   flags from `data/flag-files.js`
 - `grid/` – what Countries and Capitals share: `grid.css` (layout) and `engine.js` (saves, daily grid, archive, ranking,
@@ -53,6 +53,9 @@ Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is on
 - After changing a shared file (`brand/`, `shared/`, a game's `.js`), bump its `?v=` number in
   every page that loads it, so phones pick up the new file.
 - If Firebase rules change, say so: they must be pasted by hand in the Firebase console.
+- After changing country data (`data/`), `capitals/data.js` or the categories of Countries / Capitals, run
+  `node grid/tools/check-daily.js` (Playwright): it lists the fixed daily grids that no longer pass the check (the game would
+  silently swap them for a random grid), squares with one answer and repeated grids. Remake the failing days before the PR.
 
 ## Workflow
 - Work on a branch and open a pull request. Never merge until Héctor explicitly says
