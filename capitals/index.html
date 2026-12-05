@@ -61,8 +61,8 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612052030"></script>
-<script src="data.js?v=202612052030"></script>
+<script src="../data/countries.js?v=202612052100"></script>
+<script src="data.js?v=202612052100"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 // country names come from the Geomingo country database (../data/countries.js, C): one name per country
@@ -76,11 +76,15 @@ const CAPPOP_FROM='2026-12-07';
 // CITY_OLD: true while the grids of the days before CAPPOP_FROM are worked out: the city lists below (big rivers, made capital
 // after 1950, on an island) then leave out what the content audit added on 5 Dec 2026, so those days stay as they were
 let CITY_OLD=false;
-const withPopBefore=f=>{const keep=CITIES.map(c=>c.pop),o=CITY_OLD;CITY_OLD=true;CITIES.forEach(c=>{c.pop=POP_BEFORE[c.c]});try{return f()}finally{CITY_OLD=o;CITIES.forEach((c,i)=>{c.pop=keep[i]})}};
+// the names these capitals had in this game before CAPPOP_FROM: since then every game uses the name in the country database
+const NAME_BEFORE={'delhi-ind':'Delhi','sanaa-yem':'Sanaa','washington-usa':'Washington','sanmarino-smr':'San Marino','nukualofa-ton':'Nukuʻalofa'};
+const withPopBefore=f=>{const keep=CITIES.map(c=>[c.pop,c.n,c.k]),o=CITY_OLD;CITY_OLD=true;
+  CITIES.forEach(c=>{c.pop=POP_BEFORE[c.c];if(NAME_BEFORE[c.c]){c.n=NAME_BEFORE[c.c];c.k=N(c.n)}});
+  try{return f()}finally{CITY_OLD=o;CITIES.forEach((c,i)=>{[c.pop,c.n,c.k]=keep[i]})}};
 const byCode = Object.fromEntries(CITIES.map(c=>[c.c,c]));
 byCode['lapaz-bol']=byCode['sucre-bol']; // Bolivia used La Paz before: old saved games still open
 // countries whose capital is not their biggest city: the database list (data/countries.js, with China and Palestine from FIX5_FROM; Capitals always had them)
-const NOTBIG = new Set([...DATA.cap_notlargest,...FIX5_DATA.cap_notlargest]);
+const NOTBIG = new Set([...DATA.cap_notlargest,...FIX5_DATA.cap_notlargest].filter(k=>!FIX5_DATA2.cap_notlargest.includes(k))); // FIX5_DATA2 (Malabo) only from CAPPOP_FROM, see the category
 
 /* ---- categories: all about the city itself ---- */
 const CATS = [];
@@ -97,13 +101,13 @@ add('lat','In the tropics',c=>Math.abs(c.lat)<23.44);
 add('size','Over 1 million people',c=>c.pop>=1e6);
 add('size','Under 100,000 people',c=>c.pop<1e5);
 add('size','Megacity (10 million+)',c=>!!c.mega);
-add('big','Not its country\'s biggest city',c=>NOTBIG.has(c.k3));
+add('big','Not its country\'s biggest city',c=>NOTBIG.has(c.k3)||!CITY_OLD&&FIX5_DATA2.cap_notlargest.includes(c.k3));
 add('sport','Hosted the Summer Olympics',c=>!!c.os);
 add('sport','Hosted a men\'s World Cup final',c=>!!c.wcf);
 add('water','On the Mediterranean',c=>c.sea==='med');
 add('water','On the Danube',c=>c.river==='danube');
 ['A','B','C','D','K','L','M','N','P','S','T','V'].forEach(L=>add('name','Name starts with '+L,c=>c.k[0]===L.toLowerCase()));
-add('name','Name of 2+ words',c=>/[\s-]/.test(c.n.trim()));
+add('name','Name of 2+ words',c=>(CITY_OLD?/[\s-]/:/\s/).test(c.n.trim()));
 add('name','Name has 5 letters or fewer',c=>c.k.length<=5);
 add('name','Name has 10+ letters',c=>c.k.length>=10);
 add('name','Name contains Z',c=>c.k.includes('z'));
@@ -131,7 +135,8 @@ add('ocean','On the Atlantic Ocean',c=>!!c.cap&&OCEAN.atl.has(c.k3));
 add('ocean','On the Pacific Ocean',c=>!!c.cap&&OCEAN.pac.has(c.k3));
 add('ocean','On the Indian Ocean',c=>!!c.cap&&OCEAN.ind.has(c.k3));
 add('hist','Made capital after 1950',c=>!!c.cap&&(NEWCAP.has(c.k3)||!CITY_OLD&&NEWCAP2.has(c.k3)));
-add('metro','Has a metro',c=>!!c.cap&&METRO.has(c.k3));
+// from CAPPOP_FROM Astana is out (content audit): its light rail is not a metro (Kazakhstan's metro is in Almaty)
+add('metro','Has a metro',c=>!!c.cap&&METRO.has(c.k3)&&!(!CITY_OLD&&c.k3==='KAZ'));
 // worked out from the data: another country's capital less than 100 km away (great-circle distance between the GeoNames points)
 const KM=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b.lat-a.lat)/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(r(b.lon-a.lon)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 add('near','Another capital less than 100 km away',c=>!!c.cap&&CITIES.some(d=>d.cap&&d.k3!==c.k3&&KM(c,d)<100));
@@ -173,7 +178,7 @@ CATS.forEach(k=>{k.set=CITIES.map(c=>!!k.test(c));k.setP=withPopBefore(()=>CITIE
   k.setOld=k.setPre.map((v,i)=>v&&!CITIES[i].nw);k.count=k.set.filter(Boolean).length;k.countMid=k.setMid.filter(Boolean).length;});
 let POPSWAP=false; // true while set and setP are swapped (see the end of the page)
 const setMode=key=>oldDay(key)?'setOld':!key||key>=CAPPOP_FROM||POPSWAP?'set':fixedDay2(key)?'setP':fixedDay(key)?'setMid':'setPre';
-const NAMEWORD='Uses the English name shown in this game (for example "Kyiv", "Delhi", "Washington"). Spaces, hyphens and accents are ignored.';
+const NAMEWORD='Uses the English name shown in this game (for example "Kyiv", "New Delhi", "Washington D.C."). Spaces, hyphens and accents are ignored.';
 function describe(k){
   const L=k.label;let m;
   if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the capital.','Asia':' Countries between two continents follow the usual continent of the capital.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':''};
@@ -198,15 +203,15 @@ function describe(k){
     'East of 100°E':'The city is east of longitude 100°E. Coordinates from GeoNames.',
     'South of 20°S':'The city is south of latitude 20°S. Coordinates from GeoNames.',
     'On a big river':'The city is on the banks of a river over 1.000 km long, or on the Thames or the Seine. Checked in Wikipedia and Britannica.',
-    'On the Atlantic Ocean':'The city is on the coast of the Atlantic Ocean or a bay, estuary or sea that is part of it. Inland seas do not count.',
-    'On the Pacific Ocean':'The city is on the coast of the Pacific Ocean or a bay or sea that is part of it, Cities where the Pacific and Indian Oceans meet do not count.',
-    'On the Indian Ocean':'The city is on the coast of the Indian Ocean or a sea or gulf that is part of it, The Persian Gulf and the Red Sea do not count.',
+    'On the Atlantic Ocean':'The city is on the coast of the Atlantic Ocean or of a bay, estuary or sea open to it, such as the Caribbean Sea, the Gulf of Guinea or the Irish Sea. Inland seas (the Mediterranean, the Baltic, the Black Sea) do not count.',
+    'On the Pacific Ocean':'The city is on the coast of the Pacific Ocean or of a bay or sea open to it, such as the South China Sea or the Coral Sea. Cities where the Pacific and Indian Oceans meet (Jakarta, Dili, Singapore) do not count.',
+    'On the Indian Ocean':'The city is on the coast of the Indian Ocean or of a sea or gulf open to it, such as the Arabian Sea or the Gulf of Aden. The Persian Gulf and the Red Sea do not count.',
     'Made capital after 1950':'The capital was moved to this city in 1950 or later, often a new city built for it. Checked in Wikipedia and Britannica.',
     'Has a metro':'The city has a metro (underground or rapid transit) in service, as listed in both Wikipedia, "List of metro systems", and UrbanRail.net. Trams and city trains do not count.',
     'Another capital less than 100 km away':'The capital of another country is less than 100 km away in a straight line.',
     'A quarter of the country lives there':'At least a quarter of the country\'s people live in the capital. Capital'+POPWORD+'; country from the United Nations (2023).',
     '100,000 to 1 million people':'Between 100,000 and 1 million people live in the city (at least 100,000, fewer than 1 million)'+POPWORD+'.',
-    'Name of 2+ words':'The city name is made of two or more words, counting words joined by a hyphen. '+NAMEWORD,
+    'Name of 2+ words':'The city name is made of two or more words, as in Countries: words joined by a hyphen (Port-au-Prince) count as one. '+NAMEWORD,
     'Name has 5 letters or fewer':'The city name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The city name has 10 letters or more, not counting spaces. '+NAMEWORD,
     'Name contains Z':'The city name contains the letter Z anywhere. '+NAMEWORD,

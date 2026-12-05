@@ -740,7 +740,7 @@ const LIES_BANK=[
 ['SLV',0,'dollar','I use the US dollar as money.','Since 2001.','2026-11-20'],
 ['CHE',0,'bunker','A law says everyone in me must have a place in a nuclear shelter.','There are hundreds of thousands of shelters.','2026-11-20'],
 ['FRA',0,'visit','I am the most visited country in the world.','About 100 million visitors a year.','2026-11-20'],
-['MEX',0,'sink','My capital is sinking, a few centimetres every year.','It was built on an old lake bed.','2026-11-20'],
+['MEX',0,'sink','My capital is sinking, in places by tens of centimetres a year.','It was built on an old lake bed.','2026-11-20'],
 ['BFA',0,'oldname','I used to be called Upper Volta.','Until 1984.','2026-11-20'],
 ['LKA',0,'oldname','I used to be called Ceylon.','Until 1972.','2026-11-20'],
 ['THA',0,'oldname','I used to be called Siam.','Until 1939.','2026-11-20'],
