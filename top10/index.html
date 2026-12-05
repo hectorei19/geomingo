@@ -108,9 +108,9 @@ body.kbon .kbgu #src{align-self:center!important}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="../brand/firebase-config.js?v=202611151700"></script>
-<script src="../data/countries.js?v=202612052030"></script>
+<script src="../data/countries.js?v=202612052150"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
-<script src="../shared/data.js?v=202612031400"></script>
+<script src="../shared/data.js?v=202612052150"></script>
 <script src="extra-data.js?v=202612051900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -152,7 +152,7 @@ const WORLD_LISTS=[
   L('area-lo','The 10 smallest countries by area',AREA,1,v=>v<1?EU(v)+' km²':n0(v)+' km²',AREANOTE),
   L('dens-hi','The 10 most densely populated countries',c=>D('pop')(c)&&AREA(c)?D('pop')(c)/AREA(c):undefined,-1,v=>n0(v)+' inhabitants per km²','Population divided by total area. '+POPNOTE+' '+AREANOTE),
   L('dens-lo','The 10 most sparsely populated countries',c=>D('pop')(c)&&AREA(c)?D('pop')(c)/AREA(c):undefined,1,v=>d1(v)+' inhabitants per km²','Population divided by total area. '+POPNOTE+' '+AREANOTE),
-  L('gdptot-hi','The 10 countries with the biggest economy (total GDP)',c=>D('pop')(c)&&D('gdp')(c)?D('pop')(c)*D('gdp')(c):undefined,-1,v=>'$'+big(v),'GDP per person times population. '+GDPNOTE+' '+POPNOTE),
+  L('gdptot-hi','The 10 countries with the biggest economy (total GDP)',c=>D('pop')(c)&&D('gdp')(c)?D('pop')(c)*D('gdp')(c):undefined,-1,v=>'$'+big(v),'GDP per person times population, worked out for this game (World Bank 2025 per person, UN 2023 people), so the last places can differ from published tables of total GDP. '+GDPNOTE+' '+POPNOTE),
   L('gdp-hi','The 10 countries with the highest GDP per person',D('gdp'),-1,v=>'$'+n0(v),GDPNOTE),
   L('gdp-lo','The 10 countries with the lowest GDP per person',D('gdp'),1,v=>'$'+n0(v),GDPNOTE),
   L('hdi-hi','The 10 countries with the highest Human Development Index',D('hdi'),-1,v=>EU(+v,3),NOTE('UNDP figures for 2023','List of countries by Human Development Index')),
@@ -163,7 +163,7 @@ const WORLD_LISTS=[
   L('age-lo','The 10 countries with the youngest population (median age)',D('age'),1,v=>d1(v)+' years',NOTE('CIA World Factbook, 2024 estimates','List of countries by median age')),
   L('cpi-hi','The 10 least corrupt countries (Corruption Perceptions Index)',D('cpi'),-1,v=>n0(v)+' / 100',NOTE('Transparency International, 2025 index','Corruption Perceptions Index')),
   L('cpi-lo','The 10 most corrupt countries (Corruption Perceptions Index)',D('cpi'),1,v=>n0(v)+' / 100',NOTE('Transparency International, 2025 index','Corruption Perceptions Index')),
-  L('co2-hi','The 10 countries with the most CO₂ emissions per person',D('co2'),-1,v=>d1(v)+' tonnes',CO2NOTE),
+  L('co2-hi','The 10 countries with the most CO₂ emissions per person',D('co2'),-1,v=>d1(v)+' tonnes',CO2NOTE+' Figures for very small countries such as Palau vary a lot between sources.'),
   L('co2tot-hi','The 10 countries with the most CO₂ emissions in total',c=>D('pop')(c)&&D('co2')(c)?D('pop')(c)*D('co2')(c):undefined,-1,v=>(v>=1e9?EU(v/1e9,2)+' billion':EU(v/1e6,1)+' million')+' tonnes','Emissions per person times population. '+CO2NOTE+' '+POPNOTE),
   L('urban-lo','The 10 countries with the smallest share of urban population',D('urban'),1,v=>d1(v)+'%',NOTE('UN figures for 2023','Urbanization by sovereign state')),
   L('capshare-hi','The 10 countries where the most people live in the capital (share of population)',c=>{if(DATA.cap_skip.includes(c.c)||!D('pop')(c)||!num(DATA.cappop[c.c]))return;const v=DATA.cappop[c.c]/D('pop')(c)*100;return v<95?v:undefined},-1,v=>d1(v)+'%','Population of the capital within its city limits, divided by the population of the country. City-states (Vatican City, Singapore, Monaco), where the capital is the whole country, are left out. '+CAPNOTE+' '+POPNOTE),

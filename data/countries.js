@@ -65,17 +65,35 @@ const FIX4_CU={BGR:['EUR']},FIX4_OLD_CU={};C.forEach(c=>{if(FIX4_CU[c.c])FIX4_OL
 const FIX5_FROM='2026-12-07';
 const FIX5_LG={MDA:['Romanian'],BDI:['English','French','Kirundi']},FIX5_OLD_LG={};C.forEach(c=>{if(FIX5_LG[c.c])FIX5_OLD_LG[c.c]=c.lg});
 const FIX5_ADD={flag_orange:['ARM']};
+// also from FIX5_FROM (Héctor, 5 Dec 2026, flag by flag): everything in a coat of arms counts, its colours and also its suns, stars,
+// moons and animals (until then suns and stars inside arms did not count)
+Object.assign(FIX5_ADD,{flag_white:['ESP'],flag_blue:['ESP','MNE'],flag_green:['ESP','MNE','NIC'],flag_yellow:['NIC'],flag_orange:['ARM','NIC'],
+  flag_red:['GTM','NIC','VAT','SLV'],flag_animal:['AND'],flag_sun:['ECU','AFG'],flag_star:['MDA','PRY'],flag_moon:['MDA']});
 const FIX5_DEL={flag_yellow:['ARM'],flag_three:['MEX','AND']};
 const FIX5_DATA={nuclear:['BGD'],cap_notlargest:['CHN','PSE']};
+// also from FIX5_FROM (Héctor, 5 Dec 2026, the audit's low items): only official languages, by their usual name (Austria, Switzerland,
+// Czechia, Turkmenistan, Uzbekistan, India, Afghanistan; Albanian co-official in North Macedonia since 2019); Cuba's peso (CUC gone in
+// 2021) and Sierra Leone's new leone (SLE); DR Congo's centre at 2,9° S; areas of China and the USA as in Wikipedia (total, with inland
+// water); capital names as in every game (Reykjavík, St. John's); India's coast as in the CIA World Factbook, Palestine 40 km (Gaza);
+// Bata is bigger than Malabo.
+Object.assign(FIX5_LG,{AUT:['German'],CHE:['French','German','Italian','Romansh'],CZE:['Czech'],TKM:['Turkmen'],UZB:['Uzbek'],
+  IND:['English','Hindi'],AFG:['Dari','Pashto'],MKD:['Macedonian','Albanian']});C.forEach(c=>{if(FIX5_LG[c.c])FIX5_OLD_LG[c.c]=c.lg});
+const FIX5_SET={CUB:{cu:['CUP']},SLE:{cu:['SLE']},COD:{lat:-2.9},CHN:{a:9596961},USA:{a:9833520},ISL:{cap:'Reykjavík'},ATG:{cap:"St. John's"}},FIX5_OLD_SET={};
+C.forEach(c=>{if(FIX5_SET[c.c]){FIX5_OLD_SET[c.c]={};Object.keys(FIX5_SET[c.c]).forEach(f=>{FIX5_OLD_SET[c.c][f]=c[f]})}});
+const FIX5_COAST={IND:7000,PSE:40},FIX5_OLD_COAST={};Object.keys(FIX5_COAST).forEach(k=>{FIX5_OLD_COAST[k]=DATA.coast[k]});
+const FIX5_DATA2={cap_notlargest:['GNQ']};
+DATA.curname.SLE=DATA.curname.SLE||'leone';
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
 // level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM (true = 5, false = 0)
 function fixData(level){
   if(level===true)level=5;if(level===false)level=0;
-  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c]});
+  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c];if(FIX5_SET[c.c])Object.assign(c,level>=5?FIX5_SET[c.c]:FIX5_OLD_SET[c.c])});
+  Object.keys(FIX5_COAST).forEach(k=>{const v=level>=5?FIX5_COAST[k]:FIX5_OLD_COAST[k];if(v===undefined)delete DATA.coast[k];else DATA.coast[k]=v});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
   put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);
-  Object.keys(FIX5_DATA).forEach(k=>{const L=DATA[k];FIX5_DATA[k].forEach(x=>{const i=L.indexOf(x);if(level>=5&&i<0)L.push(x);if(level<5&&i>=0)L.splice(i,1)})})}
+  const putD=(m,add)=>Object.keys(m).forEach(k=>{const L=DATA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
+  putD(FIX5_DATA,level>=5);putD(FIX5_DATA2,level>=5)}
 // the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
 // before FIX4_FROM Bulgaria keeps the lev, before FIX5_FROM the fifth fix waits, so nothing changes mid-day
 let FIX_NOW=5;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:5}catch(e){}
