@@ -428,8 +428,14 @@ function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{}
   if(cv0.includes('pn-t'))return cv0;
   const wrap=inner=>curveHTML(g,inner);
   if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
-  const rows=sorted(g),me=meId(),i=rows.findIndex(r=>r.id===me),sc=o.score||(r=>[String(r.s),'']);
-  const row=(r,k)=>{const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
+  const me=meId(),sc=o.score||(r=>[String(r.s),'']);
+  // players without an account have no name or row, but the bars count them: they join the list as "Guest traveller".
+  // Only the bars know them, so the km is exact for 100 and 120 and a 10-km range below (90–99 km)
+  const rows=(()=>{const real=sorted(g),D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.b:null;if(!b)return real;
+    const n=Array(12).fill(0);real.forEach(r=>{n[bucketOf(rankPts(g,r))]++});const out=real.map(r=>({k:rankPts(g,r),r}));
+    b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
+    return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)})(),i=rows.findIndex(r=>r.id===me);
+  const row=(r,k)=>{if(r.guest)return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq"></span><span class="pt">'+(r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>';const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
   const list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
   const foot=!u?'<button class="primary" data-gm-signin>'+'Sign in to see the ranking'+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
     :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':'';
