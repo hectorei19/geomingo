@@ -489,7 +489,11 @@ function initAuth(){if(!AUTH_OK||!initFB()){AUTH_KNOWN=true;return}
   firebase.auth().getRedirectResult().catch(e=>authError(e))}
 function authError(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   toast(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed'?'Sign-in is not set up yet for this site.':'Could not sign in. Try again.','bad')}
+// the guest banner: from launch it counts down the 7 guest days (account.js trialLine)
+const guestLine=()=>{const A=window.Geomingo&&Geomingo.account;return A&&A.trial&&A.trial.on?esc(A.trialLine()):'Sign in to join the daily ranking'};
+// the sign-in window is Geomingo's (account.js): Google, and from launch also a link by email
 function signIn(){if(!AUTH_OK||!initFB()){toast('Sign-in is not available here.','bad');return}
+  const A=window.Geomingo&&Geomingo.account;if(A&&A.signIn){A.signIn();return}
   const p=new firebase.auth.GoogleAuthProvider();
   firebase.auth().signInWithPopup(p).catch(e=>{if(e&&e.code==='auth/popup-blocked')firebase.auth().signInWithRedirect(p);else authError(e)})}
 // signing out leaves the device clean: the account's name, today's grid, stats, games and archive go
@@ -861,7 +865,7 @@ function homeView(){
     ${hi}
     <div class="userline"><span class="pin" style="background:var(--sea)"></span>Playing as ${esc(setup.user)}${USER?'':'<button class="ghost" id="chname">Change</button>'}
       ${AUTH_OK&&!USER&&!MAYBE_IN()&&noBanner()?`<span class="uright"><button class="ghost" id="signin">Sign in</button></span>`:''}</div>
-    ${AUTH_OK&&!USER&&!MAYBE_IN()&&!noBanner()?`<div class="gbanner"><span>Sign in to join the daily ranking</span><button class="primary" id="bsignin">Sign in</button><button class="linkbtn" id="bclose" aria-label="Close">✕</button></div>`:''}
+    ${AUTH_OK&&!USER&&!MAYBE_IN()&&!noBanner()?`<div class="gbanner"><span>${guestLine()}</span><button class="primary" id="bsignin">Sign in</button><button class="linkbtn" id="bclose" aria-label="Close">✕</button></div>`:''}
     ${daily}
     ${TEST?`<div class="testbar"><span>Test mode${TESTDAY?' · day '+TESTDAY:''}</span><button class="ghost" id="dreset">Test: reset today's grid</button>
       <small class="tdiag">${(()=>{const a=ACCT_TODAY,hh=loadHist()[key],l=loadDaily();return `version ${APP_VERSION} · this device ${ME}<br>account today: ${USER?(a?`device ${a.d||'none'}, ${a.s} pts, ${a.f===1?'finished':a.f===0?'started':'old format'}, full game ${a.j?'yes':'no'}`:'nothing'):'not signed in'}<br>this device today: ${l?(l.S.over?l.S.players[0].score+' pts, finished':'in progress'):'nothing'} · stats today: ${hh?hh.s+' pts':'none'}`})()}</small></div>`:''}
