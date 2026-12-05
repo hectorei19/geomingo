@@ -29,7 +29,7 @@
 <meta property="og:title" content="Top 10 · Geomingo">
 <meta property="og:description" content="Name the 10 countries of a ranking. 5 lives. A new list every day.">
 <meta property="og:url" content="https://geomingo.com/top10/">
-<meta property="og:image" content="https://geomingo.com/brand/og.png?v=2">
+<meta property="og:image" content="https://geomingo.com/brand/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,7 +37,7 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612052100"></script>
+<script src="../brand/mingo.js?v=202612052110"></script>
 <script src="../brand/account.js?v=202612052030"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -676,7 +676,7 @@ function listHTML(){const l=listById(S.list),r=ranking(l),val=Object.fromEntries
 // the figure of a wrong answer, short enough to fit its box on one line: big numbers in M / bn, short units
 function shortFig(t){return t.replace(/\d{1,3}(?:\.\d{3}){2,}(?:,\d+)?/g,m=>{const v=+m.replace(/\./g,'').replace(',','.');return v>=1e9?EU(v/1e9,2)+' bn':EU(v/1e6,v>=1e8?0:1)+' M'})
   .replace(/^(\d{3})\.\d{3} inhabitants$/,'$1k inhabitants')
-  .replace(/ per million people/g,' per M').replace(/ trillion/g,' tn').replace(/ billion/g,' bn').replace(/ million/g,' M')
+  .replace(/ per million people/g,' per M').replace(/ billion/g,' bn').replace(/ million/g,' M')
   .replace(/ inhabitants per km²/g,'/km²').replace(/ inhabitants/g,' inhab.').replace(/ tonnes/g,' t').replace(/ neighbours/g,' nbrs').replace(/ vehicles/g,' cars')}
 // why a country has no figure in a list, shown instead of a number
 function noFigure(l,code){const id=l.id.replace(/-(eu|as|af|am)$/,''),c=byCode[code];
