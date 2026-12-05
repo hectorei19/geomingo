@@ -1,0 +1,25 @@
+# Checks every pull request before it can go live (Héctor 2026-12-05): a green tick means the pages have no typing
+# mistakes, no missing files, the same ?v= numbers everywhere, and all of them open without errors today and on days to come.
+# A red cross says what is wrong (open "Details"). See tools/check.js and tools/smoke.js.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Quick checks (typing mistakes, missing files, ?v= numbers)
+        run: node tools/check.js
+      - name: Install a browser
+        run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Open every page today and on days to come
+        run: node tools/smoke.js
