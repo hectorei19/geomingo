@@ -74,7 +74,7 @@ async function boot(){OWN=typeof window.initAuth==='function';trialCheck();
     if(typeof firebase.auth!=='function')await script(SDK+'firebase-auth-compat.js');
     if(typeof firebase.database!=='function')await script(SDK+'firebase-database-compat.js');
     if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey?FIREBASE_CONFIG:CONFIG);
-    db=firebase.database();ok=true;statsOn();watchNames()}
+    db=firebase.database();ok=true;statsOn()}
   catch(e){ok=false;failed=true;holdOff();changed();return}
   firebase.auth().onAuthStateChanged(onUser);emailLinkIn();
   if(!OWN)firebase.auth().getRedirectResult().catch(authError)}
@@ -235,12 +235,20 @@ function nameProblem(v){const n=cleanName(v),k=nameKey(n);
   if(k.length<3)return 'At least 3 letters or numbers.';
   if(BAD.some(b=>k.includes(b)))return 'Please choose another name.';
   return ''}
-// everyone's current name (pnames), kept up to date while the page is open; also kept on this device for the first paint
+/* each player's current name (pnames/<uid>/n), asked only for the players a page shows, at most once a day per player
+   (Héctor 2026-12-05: every page used to download everyone's name, most of Firebase's downloads). Kept on this device
+   (gm-pnames, and gm-pnames-t: when each was asked) for the first paint. nameOf() asks for a name it doesn't know yet. */
 let NAMES=json('gm-pnames')||{},MYP=null;
-function watchNames(){db.ref('pnames').on('value',s=>{const v=s.val()||{},m={};
-  for(const [id,p] of Object.entries(v))if(p&&typeof p.n==='string')m[id]=p.n;
-  namesIn=true;const same=JSON.stringify(m)===JSON.stringify(NAMES);NAMES=m;flushFill();if(!same){put('gm-pnames',m);changed('names')}},()=>{})}
-const nameOf=(id,fallback)=>fmtName((id&&NAMES[id])||fallback)||'Player';
+const NAMES_T=json('gm-pnames-t')||{},asked=new Set(),missingIds=new Set();let nameQ=[],nameT=0;
+function wantName(id){if(!id||typeof id!=='string'||asked.has(id)||!db||TEST)return;asked.add(id);
+  if(Date.now()-(+NAMES_T[id]||0)<864e5){if(!NAMES[id])missingIds.add(id);return}
+  nameQ.push(id);if(!nameT)nameT=setTimeout(askNames,60)}
+function askNames(){nameT=0;const ids=nameQ;nameQ=[];let moved=false;
+  Promise.all(ids.map(id=>db.ref('pnames/'+id+'/n').once('value').then(s=>{const n=s.val();NAMES_T[id]=Date.now();
+    if(typeof n==='string'){if(NAMES[id]!==n){NAMES[id]=n;moved=true}}
+    else{if(NAMES[id]){delete NAMES[id];moved=true}missingIds.add(id);fillOne(id)}}).catch(()=>{})))
+   .then(()=>{put('gm-pnames-t',NAMES_T);if(moved){put('gm-pnames',NAMES);changed('names')}})}
+const nameOf=(id,fallback)=>{wantName(id);return fmtName((id&&NAMES[id])||fallback)||'Player'};
 // the names this page already knows (everyone's current name, the rankings seen here): a name one of them uses
 // counts as taken even before it is in names/ (players from before 2026-11-16 who haven't come back yet)
 function knownNames(){const m={};const add=(id,n)=>{if(id&&n&&!m[id])m[id]=String(n)};
@@ -250,12 +258,13 @@ function knownNames(){const m={};const add=(id,n)=>{if(id&&n&&!m[id])m[id]=Strin
   return m}
 /* players from before names were unique are put in names/ by whoever sees them in a ranking (the rules check the name
    is the one in their account), so their names are taken at once, not only when they come back. Once per player per visit. */
-const filled=new Set();let toFill=[],namesIn=false;
-const flushFill=()=>{if(toFill.length&&uid()&&namesIn){const l=toFill;toFill=[];backfill(l)}};
-function backfill(list){if(TEST||!db)return;if(!uid()||!namesIn){toFill=toFill.concat(list);return}let n=0;
-  for(const [id,nm] of list){if(!id||filled.has(id)||NAMES[id]||id===uid()||n>=40)continue;filled.add(id);
-    const c=cleanName(nm),k=nameKey(c);if(c!==nm||!NAME_OK.test(c)||!k||k.length>16)continue;n++;
-    db.ref().update({['names/'+k]:id,['pnames/'+id]:{n:c,k,t:0}}).catch(()=>{})}}
+const filled=new Set(),FALLBACK={};let fillN=0;
+function fillOne(id){const nm=FALLBACK[id];if(TEST||!db||!uid()||!nm||filled.has(id)||NAMES[id]||id===uid()||fillN>=40||!missingIds.has(id))return;
+  filled.add(id);const c=cleanName(nm),k=nameKey(c);if(c!==nm||!NAME_OK.test(c)||!k||k.length>16)return;fillN++;
+  db.ref().update({['names/'+k]:id,['pnames/'+id]:{n:c,k,t:0}}).then(()=>{NAMES[id]=c;put('gm-pnames',NAMES)}).catch(()=>{})}
+// the ranking rows seen here: [uid, the name in the row]; a player without a name in pnames gets that one
+function backfill(list){for(const [id,nm] of list||[]){if(!id)continue;if(nm&&!FALLBACK[id])FALLBACK[id]=String(nm);if(missingIds.has(id))fillOne(id)}}
+const flushFill=()=>missingIds.forEach(fillOne);
 // once, from the owner's account: every player in every ranking since the first daily game (15 Oct 2026)
 const OWNER='WjzTvjoYtjcshmTn4P7Lg5yKsdE3',LB_PATHS=['leaderboard','lb/capitals','lb/connections','lb/top10','lb/sil-easy','lb/sil-normal','lb/sil-hard','lb/customs','lb/flagpie','lb/impostor','lb/compass'];
 function sweepNames(){if(uid()!==OWNER||ls.get('gm-namesweep')||TEST)return;const days=[];
@@ -263,7 +272,7 @@ function sweepNames(){if(uid()!==OWNER||ls.get('gm-namesweep')||TEST)return;cons
   const seen={};Promise.all(days.flatMap(d=>LB_PATHS.map(p=>db.ref(p+'/'+d).once('value').then(s=>{const v=s.val()||{};
     for(const id in v)if(v[id]&&v[id].name&&!seen[id])seen[id]=String(v[id].name)}).catch(()=>{}))))
    .then(()=>{const L=Object.entries(seen);let i=0;const step=()=>{const part=L.slice(i,i+40);i+=40;if(!part.length){ls.set('gm-namesweep','1');return}
-     part.forEach(x=>filled.delete(x[0]));backfill(part);setTimeout(step,1500)};step()})}
+     part.forEach(x=>{filled.delete(x[0]);asked.delete(x[0]);NAMES_T[x[0]]=0});backfill(part);part.forEach(x=>wantName(x[0]));setTimeout(step,1500)};step()})}
 function setName(n){name=fmtName(n);ls.set('bl-user',n);ls.set('cc-user',n);if(user)remember();G.refreshPass()}
 function loadName(){const id=uid();
   db.ref('users/'+id+'/profile').once('value').then(s=>{if(uid()!==id)return;const v=s.val();
