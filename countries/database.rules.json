@@ -24,6 +24,17 @@
         }
       }
     },
+    "dg": {
+      "$date": {
+        ".read": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/)",
+        "$g": {
+          "$p": {
+            ".write": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && $g.matches(/^[a-z0-9]{1,20}$/) && $p.matches(/^[A-Za-z0-9_-]{20}$/) && !data.exists()",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0"
+          }
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": true,
