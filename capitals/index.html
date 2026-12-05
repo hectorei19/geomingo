@@ -226,7 +226,7 @@ function describe(k){
   if(m=/^Name starts with (.)$/.exec(L))return 'The city name starts with the letter '+m[1]+'. '+NAMEWORD;
   return L+'.';
 }
-const SHORT={'In North or Central America':'In N. & Central America','Over 1,000 m above sea level':'Over 1,000 m high','Over 2,000 m above sea level':'Over 2,000 m high',
+const SHORT={'In North or Central America':'In N. & Central America','Northern hemisphere':'Northern hemi\u00ADsphere','Eastern hemisphere':'Eastern hemi\u00ADsphere','Over 1,000 m above sea level':'Over 1,000 m high','Over 2,000 m above sea level':'Over 2,000 m high',
   'Over 1 million people':'Over 1M people','Over 5 million people':'Over 5M people','Under 500,000 people':'Under 500K people','Under 100,000 people':'Under 100K people','Megacity (10 million+)':'Mega­city (10M+)','Not its country\'s biggest city':'Not its country\'s biggest city',
   'Hosted the Summer Olympics':'Summer Olympics host','Hosted a men\'s World Cup final':'World Cup final host','On the Mediterranean':'Medi­terranean',
   'Name has 5 letters or fewer':'5 letters or fewer','Name has 10+ letters':'10+ letters','Name of 2+ words':'2+ words','Same first letter as its country':'Same letter as country','100,000 to 1 million people':'100K to 1M people','On the Atlantic Ocean':'On the Atlantic','On the Pacific Ocean':'On the Pacific','On the Indian Ocean':'On the Indian Ocean',
@@ -387,7 +387,7 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
     while((nm.scrollWidth>nm.clientWidth+0.5||tall())&&f>6&&k++<60){f-=.5;nm.style.fontSize=f+'px'}
     if(sm){sm.style.fontSize='';let g=parseFloat(getComputedStyle(sm).fontSize),j=0;while(sm.scrollWidth>st.clientWidth-4&&g>6&&j++<20){g-=.5;sm.style.fontSize=g+'px'}}});}};
 </script>
-<script src="../grid/engine.js?v=202612052110"></script>
+<script src="../grid/engine.js?v=202612052150"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations and Megacity flags (setMid), so they stay as they were; the days in DAILY_FIXED use setMode()
 // days from FIX2_FROM to before CAPPOP_FROM built at random (a fixed day that no longer passed the check) use the populations of then (setP)
