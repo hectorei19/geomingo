@@ -455,10 +455,17 @@ button.hcard:hover,button.hcard:active{border-color:var(--ink);background:var(--
 /* info icon: drawn (circle + calligraphic i) so the i sits exactly in the centre on every phone; the letter stays for screen readers */
 .ib,.hd .ht .ib{display:inline-block;vertical-align:-.2em;padding:0;border:0;border-radius:50%;color:transparent;overflow:hidden;text-indent:-9em;font-style:normal;text-transform:none;line-height:1;background-color:var(--blue);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.9' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Ccircle cx='13.35' cy='7.15' r='1.35'/%3E%3Cpath d='M10.6 11.1 Q11.6 10.2 12.5 10.4 L11.2 15.4 Q10.9 16.8 12.1 16.4 Q12.9 16.1 13.6 15.2' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.9' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Ccircle cx='13.35' cy='7.15' r='1.35'/%3E%3Cpath d='M10.6 11.1 Q11.6 10.2 12.5 10.4 L11.2 15.4 Q10.9 16.8 12.1 16.4 Q12.9 16.1 13.6 15.2' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .ib{font-size:1em;width:1.15em;height:1.15em}
+.t10q .ib{width:24px;height:24px;margin:-5px 0 -5px .2em;vertical-align:middle;position:relative;overflow:visible}.t10q .ib::after{content:'';position:absolute;inset:-10px}
 .hd .ht .ib{width:11px;height:11px;vertical-align:-1px}
 /* "How to play" in the Quick rules box: a real link that opens the full rules */
 /* "How to play" in Quick rules: white like the other links; blue is only for With friends (Héctor 2026-11-16) */
 .qhelp{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* How to play: a small gold button in the Quick rules card's top-right corner, on the same line as the label; its tap area
+   reaches 44 px (Héctor 2026-12-05, quick win 6 option B: "que quede bien integrado") */
+.qrules{position:relative}
+.qrules .qhelp{position:absolute;top:8px;right:10px;display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1.5px solid var(--gold);border-radius:15px;color:var(--gold);font-size:13px;text-decoration:none;white-space:nowrap}
+.qrules .qhelp::after{content:'';position:absolute;inset:-9px -4px}
+.qrules .qhelp:hover{background:rgba(212,173,75,.12)}
 .corner{border:0!important;border-radius:8px;background:none;font-family:var(--type);color:var(--muted)}
 .corner.dnum .dl{font-family:var(--type);font-weight:400;letter-spacing:.08em}
 .corner.dnum .dn{font-family:var(--display);font-weight:900;font-stretch:90%;color:var(--coral-text)}
@@ -713,10 +720,10 @@ html.gm-walled,html.gm-walled body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gm-dc *,.gm-dc,.gm-dc-sh,.gm-dc-ask b{animation:none!important}.gm-dc .th{opacity:1}}
 
 .gm-foot{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:0}
-.gm-ig{display:inline-flex;align-items:center;gap:8px;padding:10px 4px;color:var(--muted);font-size:14px;text-decoration:none}
+.gm-ig{display:inline-flex;align-items:center;gap:8px;padding:12px 4px;color:var(--muted);font-size:14px;text-decoration:none}
 .gm-ig:hover{color:var(--ink);text-decoration:underline}
 .gm-links{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px}
-.gm-links button{background:none;border:0;padding:10px 4px;font:inherit;color:inherit;cursor:pointer}
+.gm-links button{background:none;border:0;padding:12px 6px;font:inherit;color:inherit;cursor:pointer}
 .gm-links button:hover{color:var(--ink);text-decoration:underline}
 .gm-links i{font-style:normal}
 body:has(.ticket.gm-done) .foot{display:none}

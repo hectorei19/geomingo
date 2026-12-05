@@ -102,7 +102,7 @@
 .claim:disabled{cursor:default}
 .frow .rpts{margin-left:auto;font-family:var(--mono);color:var(--gold);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612051930">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -306,8 +306,8 @@ function myStatsHTML(){const h=load('im-hist',{}),so=load('im-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'caught']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('im-friends'))})}
 const quickRules=()=>{const G=view==='daily'?D:view==='train'||view==='room'?T:null,old=G&&G.qs&&G.qs[0]&&!isLie(G.qs[0]);
-  if(!old)return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">${G&&!G.qs[0].x5?'Six':'Five'} rounds, six new countries in each. Each country says one thing about itself: one of them is lying. Find the liar. ${G&&!G.qs[0].x5?'Fewer tries, more '+(view==='train'?'points':'km')+': '+(!G.qs[0].x3?'15, 14, 13, 12, 11':'15, 10, 5, 3, 1')+'. All six caught: +10.':'Fewer tries, more '+(view==='train'?'points':'km')+': 20, 15, 10, 5, 3.'} Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
-  return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Six rounds, six new countries in each. Sentences come out one by one, from hard to easy. Each one is true for all of them but one: the impostor. Find it with one sentence for 15 points; every new sentence costs 1 point, and a wrong pick scores 0. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`};
+  if(!old)return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">${G&&!G.qs[0].x5?'Six':'Five'} rounds, six new countries in each. Each country says one thing about itself: one of them is lying. Find the liar. ${G&&!G.qs[0].x5?'Fewer tries, more '+(view==='train'?'points':'km')+': '+(!G.qs[0].x3?'15, 14, 13, 12, 11':'15, 10, 5, 3, 1')+'. All six caught: +10.':'Fewer tries, more '+(view==='train'?'points':'km')+': 20, 15, 10, 5, 3.'}<button type="button" class="qhelp">How to play</button></p></section>`;
+  return `<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Six rounds, six new countries in each. Sentences come out one by one, from hard to easy. Each one is true for all of them but one: the impostor. Find it with one sentence for 15 points; every new sentence costs 1 point, and a wrong pick scores 0.<button type="button" class="qhelp">How to play</button></p></section>`};
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five rounds of six countries. Each country says one sentence about itself.</li>
   <li>Five are true. One is a lie that sounds true: that country is the <b>impostor</b>. Careful, some true ones sound unbelievable.</li>

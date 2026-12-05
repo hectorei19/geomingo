@@ -96,7 +96,7 @@
 .frow .rn small{color:var(--ink-2);font-size:.85rem}
 .frow .rpts{margin-left:auto;font-family:var(--mono);color:var(--gold);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612051930">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -330,7 +330,7 @@ function myStatsHTML(){const h=load('fp-hist',{}),so=load('fp-solo5',null)||{n:0
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('fp-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the country from its flag's colours, shown as a pie. A wrong answer opens one more clue. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the country from its flag's colours, shown as a pie. A wrong answer opens one more clue. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five flags, one at a time, each shown as a pie of its colours: how much of the flag each colour covers. Name the country.</li>
   <li>Only the ${SOV.length} independent countries. A flag with the same pie (France and the Netherlands…) is not a wrong answer: you just try again.</li></ul>
