@@ -426,13 +426,15 @@ function hello(pose,title,sub,o){o=o||{};const key=o.key||'main',txt=pose+title,
    the score, the km it earned and when the next one comes; Next trip and Share go under it (Héctor 2026-11-10: less is more) */
 /* body: the day's answers, shown inside the same ticket under a tear line (Héctor 2026-11-12: one card, buttons below) */
 // from KM_FROM the big number is the day's points, the same number as its km (Countries and Capitals keep their own points)
-// the streak under the km on the done ticket, from 2 days on: "🔥 5 days in a row" (Héctor 2026-11-16, option B)
-function streakSpan(){let n=0;try{n=streak()}catch(e){}return n>=2?'<span class="gm-done-st">🔥 '+n+' days in a row</span>':''}
+// under the km on the done ticket, two ticket fields in gold (Héctor 2026-12-05, option B): "STREAK 🔥 Day 5" (from 2 days on,
+// as before) and "NEW TRIP IN 13 h 53 min". next is the game's countdown text ("next in 13 h 53 min").
+function doneFields(next){let n=0;try{n=streak()}catch(e){}const t=String(next||'').replace(/^next in\s*/i,'');
+  return '<div class="gm-done-f">'+(n>=2?'<div><span>Streak</span><b>🔥 Day '+n+'</b></div>':'<div></div>')+(t?'<div class="r"><span>New trip in</span><b>'+esc(t)+'</b></div>':'')+'</div>'}
 function doneTicket(id,num,score,next,body){setTimeout(refreshPass,0);setTimeout(dayDone,600);const km=(ledger()[dayKey()]||{})[id];if(km!=null&&newKm(dayKey())&&id!=='borderline'&&id!=='citygrid')score=fmt(km)+' KM';
   // the trip and daily number sit in the gold strip (not under the game's name: geomingo.css hides it there) (Héctor 2026-11-14)
   const g=GAMES.find(x=>x.id===id);
   return '<section class="ticket gm-done"><div class="tk-mode daily"><span>★ '+(g?'Trip '+g.gate+' · ':'')+'Daily #'+esc(String(num))+'</span><span>Done</span></div>'+
-    '<div class="gm-done-c"><p class="big">'+esc(String(score))+'</p><p class="gm-done-s">'+streakSpan()+'<span>'+esc(next)+'</span></p></div>'+
+    '<div class="gm-done-c"><p class="big">'+esc(String(score))+'</p></div>'+doneFields(next)+
     (body?'<div class="tk-tear"></div><div class="gm-done-a">'+body+'</div>':'')+progressHTML()+'</section>'}
 // under the done ticket's answers: the nine trips of today as small squares in their colours (played ones filled) and "N OF 9 TODAY";
 // a guest who has just played the first one also gets one line about keeping the km (Héctor 2026-11-27)

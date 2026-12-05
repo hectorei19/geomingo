@@ -122,6 +122,10 @@ body:has(.ticket .tk-mode.daily,.ticket .tk-mode.practice) .gm-title small{displ
 .gm-done-c .big{font-size:30px;margin:0;white-space:nowrap}
 .gm-done-s{margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;color:var(--muted);font-size:13px;min-width:0}
 .gm-done-s span{white-space:nowrap}
+.gm-done-f{display:flex;justify-content:space-between;gap:12px;margin:-4px 16px 14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.gm-done-f span{display:block;font-family:var(--type);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gm-done-f b{display:block;font-family:var(--display);font-weight:800;font-size:20px;color:var(--gold);white-space:nowrap}
+.gm-done-f .r{text-align:right}
 .gm-done-s b{color:var(--gold);font-family:var(--display);font-weight:800;font-size:18px}
 /* the day's answers inside the same ticket, under the tear line: no second box, rows split by thin lines, points green or red */
 .gm-done-a{padding:12px 14px 14px}
