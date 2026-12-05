@@ -119,7 +119,7 @@ add('geo2','Has a peak over 5,000 m',inList('geo_5000'));
 CATS.forEach(k=>{NB_OLD=true;k.setOld=C.map(c=>!!k.test(c));NB_OLD=false;k.setNew=C.map(c=>!!k.test(c));k.set=k.setNew;k.count=k.set.filter(Boolean).length;});
 // old=true: the neighbour count of daily games from before NB_FROM; old=false (the default): today's rule
 function neighbourRule(old){CATS.forEach(k=>{k.set=old?k.setOld:k.setNew;k.count=k.set.filter(Boolean).length})}
-const FLAGNOTE='Judged on the flag shown in the game.';
+const FLAGNOTE='Judged on the flag shown in the game. Everything inside a coat of arms counts too: its colours, suns, stars, moons and animals.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
 const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';

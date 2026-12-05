@@ -65,6 +65,10 @@ const FIX4_CU={BGR:['EUR']},FIX4_OLD_CU={};C.forEach(c=>{if(FIX4_CU[c.c])FIX4_OL
 const FIX5_FROM='2026-12-07';
 const FIX5_LG={MDA:['Romanian'],BDI:['English','French','Kirundi']},FIX5_OLD_LG={};C.forEach(c=>{if(FIX5_LG[c.c])FIX5_OLD_LG[c.c]=c.lg});
 const FIX5_ADD={flag_orange:['ARM']};
+// also from FIX5_FROM (Héctor, 5 Dec 2026, flag by flag): everything in a coat of arms counts, its colours and also its suns, stars,
+// moons and animals (until then suns and stars inside arms did not count)
+Object.assign(FIX5_ADD,{flag_white:['ESP'],flag_blue:['ESP','MNE'],flag_green:['ESP','MNE','NIC'],flag_yellow:['NIC'],flag_orange:['ARM','NIC'],
+  flag_red:['GTM','NIC','VAT','SLV'],flag_animal:['AND'],flag_sun:['ECU','AFG'],flag_star:['MDA','PRY'],flag_moon:['MDA']});
 const FIX5_DEL={flag_yellow:['ARM'],flag_three:['MEX','AND']};
 const FIX5_DATA={nuclear:['BGD'],cap_notlargest:['CHN','PSE']};
 // also from FIX5_FROM (Héctor, 5 Dec 2026, the audit's low items): only official languages, by their usual name (Austria, Switzerland,

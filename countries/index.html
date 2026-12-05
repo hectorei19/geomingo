@@ -51,7 +51,7 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612052100"></script>
+<script src="../data/countries.js?v=202612052150"></script>
 <script src="daily.js?v=202612052030"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
@@ -186,7 +186,7 @@ CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=
   try{dataAsBefore(()=>{Object.keys(FIX2_OLD_CAP).forEach(x=>{DATA.cappop[x]=FIX2_OLD_CAP[x]});k.setCap=C.map(c=>!c.t&&!!k.test(c))},2)}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
 const setMode=key=>oldDay(key)?'setAll':fixedDay5(key)?'set':fixedDay4(key)?'setF4':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
-const FLAGNOTE='Judged on the flag shown in the game.';
+const FLAGNOTE='Judged on the flag shown in the game. Everything inside a coat of arms counts too: its colours, suns, stars, moons and animals.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
 const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
