@@ -81,6 +81,16 @@ function result(id,k){k=k||dayKey();
     return {done:true,label:d.S.qs.reduce((n,q)=>n+(q.st==='right'?+q.p||0:0),0)+(d.S.qs.some(q=>q.x3)?'/100':'/25')}}
   return {done:false}}
 const playedToday=id=>result(id).done;
+/* tried(id, day): the day's daily got at least one answer (Héctor 2026-12-05: opening a game and giving up at once doesn't
+   keep the streak or move a visa). Read from the game's own history entry; from TRIED_FROM on, and an entry that can't tell
+   (none, or from before) counts as tried. */
+const TRIED_FROM='2026-12-06';
+function tried(id,d){if(!d||d<TRIED_FROM)return true;const e=(json(HIST[id])||{})[d];if(!e||typeof e!=='object')return true;
+  if(id==='borderline'||id==='citygrid')return !!(+e.c||+e.w);
+  if(id==='connections')return !!(+e.f||+e.m||e.w);
+  if(id==='top10')return !!(+e.f||e.l!=null&&+e.l<5);
+  if(id==='silhouette'){const m=(json('sil-miss')||{})[d]||{};return Object.keys(e).some(k=>typeof e[k]==='number'&&(e[k]>0||+m[k]>0))}
+  return !!(+e.r||+e.m||+e.p)}
 // the next game of the day not played yet, in list order after this one (null when all are done)
 function nextGame(cur){const L=live(),i=L.findIndex(g=>g.id===cur);
   for(let s=1;s<=L.length;s++){const g=L[(i+s)%L.length];if(g.id!==cur&&!playedToday(g.id))return g}return null}
@@ -93,7 +103,7 @@ function days(){let d=json('gm-days');
     ['cx-hist','t10-hist','sil-hist','cu-hist','fp-hist','im-hist'].forEach(k=>Object.keys(json(k)||{}).forEach(x=>s.add(x)));
     d=[...s].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort()}
   const k=dayKey();
-  if(!d.includes(k)&&GAMES.some(g=>playedToday(g.id)))d.push(k);
+  if(!d.includes(k)&&GAMES.some(g=>playedToday(g.id)&&tried(g.id,k)))d.push(k);
   d=d.sort().slice(-400);store.set('gm-days',JSON.stringify(d));return d}
 /* the streak: days in a row with at least one daily played. A missed day is saved by a rest day, one a week (Monday to
    Sunday), used on its own (Héctor 2026-11-16, like a streak freeze). A rest day keeps the streak but doesn't add to it.
@@ -302,7 +312,7 @@ const secText=s=>s<60?s+'″':Math.floor(s/60)+'′'+String(s%60).padStart(2,'0'
    Twelve special visas: [ink, mark, name, what it takes, done?, progress 0..1 (null: no bar), progress text].
    Gold medal comes from the daily rankings (gm-feats, read by account.js once a day is over, signed in only). */
 const TIERS=[['Bronze',1,'#C98B5A'],['Silver',7,'#B9C2CF'],['Gold',30,'#D4AD4B'],['Platinum',100,'#9FE3E0']];
-function gameVisas(L){L=L||ledger();return live().map(g=>{const n=Object.values(L).filter(d=>d[g.id]!=null).length;
+function gameVisas(L){L=L||ledger();return live().map(g=>{const n=Object.keys(L).filter(d=>L[d][g.id]!=null&&tried(g.id,d)).length;
   let t=-1;TIERS.forEach((x,k)=>{if(n>=x[1])t=k});const next=TIERS[t+1];
   const pf=Object.values(L).filter(d=>d[g.id]>=120).length;   // perfect dailies (★): 100 + 20 for not one mistake
   return {g,n,t,tier:t>=0?TIERS[t]:null,next,pr:next?Math.min(1,n/next[1]):1,left:next?next[1]-n:0,pf}})}
@@ -310,13 +320,13 @@ function gameVisas(L){L=L||ledger();return live().map(g=>{const n=Object.values(
    visas that can only be won at that time: Beta traveller (every game's daily 3 times before it), Opening day (all the dailies on it), Launch week (every day of its first week) */
 // days with a daily played on its own day: the streak's list (last 400 days) plus every game's own history, so the beta
 // visa stays after a year too
-function playedDays(){const s=new Set(days());['bl-hist','cc-hist','cx-hist','t10-hist','sil-hist','cu-hist','fp-hist','im-hist','cm-hist'].forEach(k=>{const h=json(k)||{};
-  Object.keys(h).forEach(x=>{if(h[x]&&h[x].f!==0&&/^\d{4}-\d{2}-\d{2}$/.test(x))s.add(x)})});return [...s]}
+function playedDays(){const s=new Set(days());Object.keys(HIST).forEach(id=>{const h=json(HIST[id])||{};
+  Object.keys(h).forEach(x=>{if(h[x]&&h[x].f!==0&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&tried(id,x))s.add(x)})});return [...s]}
 // Beta traveller (Héctor 2026-11-17): every game's daily played on its own day at least 3 times before the launch
 const HIST={borderline:'bl-hist',citygrid:'cc-hist',connections:'cx-hist',top10:'t10-hist',silhouette:'sil-hist',customs:'cu-hist',flagpie:'fp-hist',impostor:'im-hist',compass:'cm-hist'};
 // Opening day (Héctor 2026-11-17): all the dailies on the launch day itself
-function openGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return h[LAUNCH]&&h[LAUNCH].f!==0}).length}
-function betaGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return Object.keys(h).filter(d=>d<LAUNCH&&h[d]&&h[d].f!==0).length>=3}).length}
+function openGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return h[LAUNCH]&&h[LAUNCH].f!==0&&tried(g.id,LAUNCH)}).length}
+function betaGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return Object.keys(h).filter(d=>d<LAUNCH&&h[d]&&h[d].f!==0&&tried(g.id,d)).length>=3}).length}
 const LAUNCH='2027-01-01',LAUNCH_TXT='1 January 2027',LAUNCH_WEEK=['01','02','03','04','05','06','07'].map(x=>'2027-01-'+x);
 function specialVisas(L,S){L=L||ledger();S=S||streakInfo();const dd=playedDays(),beta=betaGames(),open=openGames(),H=k=>json(k)||{},a=atlas();
   const up=(n,of)=>[n>=of,Math.min(1,n/of),fmt(Math.min(n,of))+' / '+fmt(of)];
