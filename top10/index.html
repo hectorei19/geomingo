@@ -108,7 +108,7 @@ body.kbon .kbgu #src{align-self:center!important}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="../brand/firebase-config.js?v=202611151700"></script>
-<script src="../data/countries.js?v=202612031400"></script>
+<script src="../data/countries.js?v=202612050010"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script src="../shared/data.js?v=202612031400"></script>
 <script src="extra-data.js?v=202611261100"></script>
@@ -235,9 +235,10 @@ const OFF=['beer-hi','tour-hi','gold-hi','wine-hi','rice-hi','oil-hi','gas-hi','
   // a country with no figure here (Taiwan, North Korea, Kosovo, Vatican City) could belong in the top 10
   'gdp-hi-as','gdptot-hi-as','hdi-hi-as','forest-hi-as','gdp-lo','gdp-lo-as','gdptot-lo','gdptot-lo-eu','hdi-lo-eu','forest-hi-eu'];
 // the same rankings within one continent, as the country data groups them (Russia and Cyprus count as Europe; Turkey and the Caucasus as Asia)
+// note: a short line under the list's title, so nobody looks for Russia in Asia (Héctor, 5 Dec 2026)
 const REGIONS=[
-  {k:'eu',name:'Europe',in:c=>c.r==='EU'},
-  {k:'as',name:'Asia',in:c=>c.r==='AS'},
+  {k:'eu',name:'Europe',in:c=>c.r==='EU',note:'Russia counts as Europe; Türkiye as Asia.'},
+  {k:'as',name:'Asia',in:c=>c.r==='AS',note:'Russia counts as Europe, not Asia.'},
   {k:'af',name:'Africa',in:c=>c.r==='AF'},
   {k:'am',name:'the Americas',in:c=>c.r==='NA'||c.r==='SA'},
 ];
@@ -340,7 +341,7 @@ const EXPLAIN={
 'sheeppc-hi':'Number of sheep divided by the number of people. Most sheep per person first.'
 };
 function explainHTML(l){const b=l.reg&&l.id.endsWith('-'+l.reg.k)?l.id.slice(0,-l.reg.k.length-1):l.id;
-  return `<p>${esc(EXPLAIN[b]||'')}</p>${l.reg?`<p>Only countries in ${esc(l.reg.name)} count.</p>`:''}<p class="hint">Independent countries only.</p>`}
+  return `<p>${esc(EXPLAIN[b]||'')}</p>${l.reg?`<p>Only countries in ${esc(l.reg.name)} count.${l.reg.note?' '+esc(l.reg.note):''}</p>`:''}<p class="hint">Independent countries only.</p>`}
 
 const DAILY_LISTS=LISTS.filter(l=>!SOLO_ONLY.includes(l.id));
 // the daily list: lists come in a shuffled order that is the same for everyone, so none repeats until all were used.
@@ -626,7 +627,7 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 // "Where the numbers come from": after the wrong answers, before the quick rules
 const srcHTML='';
 function askHTML(tkt){const l=listById(S.list);
-  return `<p class="t10q">${(t=>{const i=t.lastIndexOf(" ");return esc(t.slice(0,i+1))+'<span style="white-space:nowrap">'+esc(t.slice(i+1))})(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></span></p>${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
+  return `<p class="t10q">${(t=>{const i=t.lastIndexOf(" ");return esc(t.slice(0,i+1))+'<span style="white-space:nowrap">'+esc(t.slice(i+1))})(l.title)}<button class="ib t10i" id="t10info" aria-label="What does this list mean?">i</button></span></p>${l.reg&&l.reg.note?`<p class="hint" style="margin:4px 0 0">${esc(l.reg.note)}</p>`:''}${S.top.length>10?`<p class="hint" style="margin:0">${(t=>`${t.g.length} countries are level at #${t.p}: ${t.n>1?'any '+t.n+' of them count':t.g.length>2?'any one of them counts':'either of them counts'}.`)(tail(l,S.top))}</p>`:''}`}
 // the answer box (and Pass / Give up): right under the ten rows, before the wrong answers
 function controlsHTML(){if(S.over)return '';const on=S.mode==='online',mine=!on||S.turn===S.me;
   if(KB)return `<div class="kbgu">${mine?askBtnHTML():''}${on&&mine?'<button class="ghost" id="opass">Pass</button>':''}</div>`;

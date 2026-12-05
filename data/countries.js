@@ -54,19 +54,25 @@ const FIX2_OLD_CAP={"JPN":14094034,"IDN":10562088,"IND":249998,"PHL":1846513,"KO
 // Days before FIX3_FROM keep the data as it was then (dataAsBefore).
 const FIX3_FROM='2026-12-04';
 const FIX3_ADD={flag_cross:['AIA','AUS','BMU','IOT','VGB','CYM','COK','FLK','FJI','HMD','MSR','NZL','NIU','PCN','SHN','SGS','TCA','TUV','GBR']};
+// FOURTH FIX from FIX4_FROM (Héctor, 5 Dec 2026, content audit): Bulgaria pays with the euro (since 1 January 2026),
+// so it counts in "Uses the euro" and Customs says "euro". Days before FIX4_FROM keep the lev (dataAsBefore).
+const FIX4_FROM='2026-12-06';
+const FIX4_CU={BGR:['EUR']},FIX4_OLD_CU={};C.forEach(c=>{if(FIX4_CU[c.c])FIX4_OLD_CU[c.c]=c.cu});
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM (true = 3, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM (true = 4, false = 0)
 function fixData(level){
-  if(level===true)level=3;if(level===false)level=0;
-  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c]});
+  if(level===true)level=4;if(level===false)level=0;
+  C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c]});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
   put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3)}
-// the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list, so nothing changes mid-day
-let FIX_NOW=3;try{if(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date())<FIX3_FROM)FIX_NOW=2}catch(e){}
+// the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
+// before FIX4_FROM Bulgaria keeps the lev, so nothing changes mid-day
+let FIX_NOW=4;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:4}catch(e){}
 fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
 function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
 const fixedDay=key=>!key||key>=FIX_FROM;
 const fixedDay2=key=>!key||key>=FIX2_FROM;
 const fixedDay3=key=>!key||key>=FIX3_FROM;
+const fixedDay4=key=>!key||key>=FIX4_FROM;
