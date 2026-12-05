@@ -13,7 +13,7 @@
 <meta property="og:title" content="Geomingo · Daily geography games">
 <meta property="og:description" content="Nine daily geography games, better with friends: Countries, Capitals, Connections, Top 10, Silhouette, Customs, Flag Pie, Impostor and Compass.">
 <meta property="og:url" content="https://geomingo.com/">
-<meta property="og:image" content="https://geomingo.com/brand/og.png?v=2">
+<meta property="og:image" content="https://geomingo.com/brand/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612052010">
-<script src="brand/mingo.js?v=202612052100"></script>
+<script src="brand/mingo.js?v=202612052110"></script>
 <script src="brand/account.js?v=202612052030"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
@@ -309,7 +309,8 @@ function rightOf(id){const k=G.dayKey(),q=d=>{const a=(d&&d.S&&d.S.qs)||[];retur
   if(id==='silhouette'){const day=(json('sil-hist')||{})[k]||{},v=Object.values(day).filter(x=>typeof x==='number');return v.length?Math.max(...v)+'/9':''}
   if(id==='flagpie'){const d=json('fp-daily')||{};if(d.S&&!Array.isArray(d.S.qs))return (d.S.st==='right'?1:0)+'/1';return q(d)}
   const key={customs:'cu-daily',impostor:'im-daily',compass:'cm-daily'}[id];return key?q(json(key)):''}
-function doneLine(id,label){const r=rightOf(id);return r?'Right · '+r:esc(label)}
+// given up without one answer: "Gave up" instead of "Right · 0/16" (Héctor 2026-12-05, from the day tried() starts)
+function doneLine(id,label){if(G.tried&&!G.tried(id,G.dayKey()))return 'Gave up';const r=rightOf(id);return r?'Right · '+r:esc(label)}
 // short line under the name, one line in a box a third of the width
 const HINT3={borderline:'Fill a country grid',citygrid:'Fill a capital grid',connections:'Find 4 groups',top10:'Name the top 10',silhouette:'Guess the country',customs:'Guess from clues',flagpie:'Guess from colours',impostor:'Find the liar',compass:'Find the capital'};
 // Practice / With friends: a screen of the games (kept while the visit lasts, so Back from a game comes back to it);
