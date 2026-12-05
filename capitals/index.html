@@ -61,14 +61,19 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612050010"></script>
-<script src="data.js?v=202611302300"></script>
+<script src="../data/countries.js?v=202612051930"></script>
+<script src="data.js?v=202612051930"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 // country names come from the Geomingo country database (../data/countries.js, C): one name per country
 const CO=Object.fromEntries(C.filter(c=>!c.t).map(c=>[c.c,{n:c.n}]));
 // every city (CITIES): a national capital, one per country (CO, by ISO code), and the names it can be typed with
-CITIES.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.co=CO[c.k3];c.t=0;});
+CITIES.forEach((c,i)=>{c.i=i;c.k=N(c.n);c.ak=c.al.map(N);c.co=CO[c.k3];c.t=0;c.pop=DATA.cappop[c.k3]||0;});
+// From CAPPOP_FROM (Héctor, 5 Dec 2026) a capital's population is the one in the Geomingo country database (DATA.cappop, Wikipedia's
+// "List of national capitals by population", the whole urban area for the 29 big capitals): one figure in every game.
+// Daily grids before that day keep the figures this game had then (POP_BEFORE in data.js), so those days stay as they were.
+const CAPPOP_FROM='2026-12-07';
+const withPopBefore=f=>{const keep=CITIES.map(c=>c.pop);CITIES.forEach(c=>{c.pop=POP_BEFORE[c.c]});try{return f()}finally{CITIES.forEach((c,i)=>{c.pop=keep[i]})}};
 const byCode = Object.fromEntries(CITIES.map(c=>[c.c,c]));
 byCode['lapaz-bol']=byCode['sucre-bol']; // Bolivia used La Paz before: old saved games still open
 // countries whose capital is not their biggest city (Wikipedia list, as in Country Grid, plus China)
@@ -144,7 +149,7 @@ add('lon','Eastern hemisphere',c=>c.lon>0);
 add('island','On an island',c=>!!c.cap&&ISLAND.has(c.k3));
 // Since ONLY_COUNTRIES_FROM Capitals has all 197 countries of the other Geomingo games: Jerusalem (Israel, Tel Aviv also accepted)
 // and Ramallah (Palestine) were added (nw). Daily grids before that day leave them out (setOld), so those days stay as they were.
-const POPWORD=', counting the whole urban area (suburbs included) for the 29 capitals listed in Wikipedia\'s "List of largest cities" and the city itself for the other capitals (GeoNames)';
+const POPWORD=', counting the whole urban area (suburbs included) for the 29 capitals listed in Wikipedia\'s "List of largest cities" and the city itself for the other capitals (Wikipedia\'s "List of national capitals by population")';
 const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
 // From FIX_FROM (data/countries.js) Kiribati's capital is called "South Tarawa", its official name, as in the other games;
@@ -153,12 +158,13 @@ const OLD_NAMES={'tarawa-kir':'Tarawa'};
 // From FIX2_FROM (data/countries.js) the population of 29 big capitals is the whole urban area and Megacity follows it (one definition in every game);
 // daily grids before that day keep the old figures (OLD_STATS: city population and Megacity flag).
 const OLD_STATS={"tokyo-jpn":{"pop":8336599,"mega":1},"jakarta-idn":{"pop":8540121,"mega":1},"delhi-ind":{"pop":10927986,"mega":1},"manila-phl":{"pop":1600000,"mega":1},"seoul-kor":{"pop":10349312,"mega":0},"mexicocity-mex":{"pop":12294193,"mega":1},"cairo-egy":{"pop":7734614,"mega":1},"dhaka-bgd":{"pop":10356500,"mega":1},"beijing-chn":{"pop":11716620,"mega":1},"bangkok-tha":{"pop":5104476,"mega":1},"moscow-rus":{"pop":10381222,"mega":1},"buenosaire-arg":{"pop":3121707,"mega":1},"tehran-irn":{"pop":7153309,"mega":0},"kinshasa-cod":{"pop":7785965,"mega":1},"london-gbr":{"pop":7556900,"mega":0},"paris-fra":{"pop":2138551,"mega":1},"lima-per":{"pop":7737002,"mega":1},"bogota-col":{"pop":7674366,"mega":1},"taipei-twn":{"pop":2602418,"mega":0},"luanda-ago":{"pop":2776168,"mega":0},"kualalumpu-mys":{"pop":1453975,"mega":0},"addisababa-eth":{"pop":2757729,"mega":0},"khartoum-sdn":{"pop":1974647,"mega":0},"washington-usa":{"pop":601723,"mega":0},"riyadh-sau":{"pop":4205961,"mega":0},"santiago-chl":{"pop":4837295,"mega":0},"madrid-esp":{"pop":3255944,"mega":0},"baghdad-irq":{"pop":7216000,"mega":0},"singapore-sgp":{"pop":3547809,"mega":0}};
-CATS.forEach(k=>{k.set=CITIES.map(c=>!!k.test(c));
+CATS.forEach(k=>{k.set=CITIES.map(c=>!!k.test(c));k.setP=withPopBefore(()=>CITIES.map(c=>!!k.test(c)));k.countP=k.setP.filter(Boolean).length;
   const withStats=(c,f)=>{const o=OLD_STATS[c.c];if(!o)return f();const p=c.pop,m=c.mega;c.pop=o.pop;c.mega=o.mega;try{return f()}finally{c.pop=p;c.mega=m}};
-  k.setMid=CITIES.map(c=>withStats(c,()=>!!k.test(c)));
-  k.setPre=CITIES.map(c=>withStats(c,()=>{if(!OLD_NAMES[c.c])return !!k.test(c);const n=c.n,kk=c.k;c.n=OLD_NAMES[c.c];c.k=N(c.n);try{return !!k.test(c)}finally{c.n=n;c.k=kk}}));
+  withPopBefore(()=>{k.setMid=CITIES.map(c=>withStats(c,()=>!!k.test(c)));
+  k.setPre=CITIES.map(c=>withStats(c,()=>{if(!OLD_NAMES[c.c])return !!k.test(c);const n=c.n,kk=c.k;c.n=OLD_NAMES[c.c];c.k=N(c.n);try{return !!k.test(c)}finally{c.n=n;c.k=kk}}))});
   k.setOld=k.setPre.map((v,i)=>v&&!CITIES[i].nw);k.count=k.set.filter(Boolean).length;k.countMid=k.setMid.filter(Boolean).length;});
-const setMode=key=>oldDay(key)?'setOld':fixedDay2(key)?'set':fixedDay(key)?'setMid':'setPre';
+let POPSWAP=false; // true while set and setP are swapped (see the end of the page)
+const setMode=key=>oldDay(key)?'setOld':!key||key>=CAPPOP_FROM||POPSWAP?'set':fixedDay2(key)?'setP':fixedDay(key)?'setMid':'setPre';
 const NAMEWORD='Uses the English name shown in this game (for example "Kyiv", "Delhi", "Washington"). Spaces, hyphens and accents are ignored.';
 function describe(k){
   const L=k.label;let m;
@@ -318,7 +324,9 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
       <p>Capitals is part of Geomingo, free and independent daily geography games: the sister of <a href="https://geomingo.com/countries/">Countries</a>, with capitals instead of countries. It is not affiliated with any other grid or geography game.</p>
       <dl>
         <dt>City data</dt>
-        <dd><a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (via the <i>all-the-cities</i> package): names, coordinates and population of each city, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a> licence. Adapted: English names, a few outdated populations corrected (Buenos Aires, Taipei, Kuwait City, Luxembourg, Thimphu, Bridgetown, Bandar Seri Begawan, Astana).</dd>
+        <dd><a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (via the <i>all-the-cities</i> package): names and coordinates of each city, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a> licence. Adapted: English names.</dd>
+        <dt>Population</dt>
+        <dd>The same figure in every Geomingo game, from the Geomingo country database: Wikipedia, "List of national capitals by population" (the city itself), and for the 29 capitals in "List of largest cities" the whole urban area (text under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</dd>
         <dt>Capitals</dt>
         <dd>One capital per country: the 197 countries of every Geomingo game (the 193 UN members plus Vatican City, Palestine, Kosovo and Taiwan). Jerusalem is shown for Israel (Tel Aviv is also accepted) and Ramallah for Palestine, as in Countries. Where a country has more than one, the game shows the same capital as the other Geomingo games (for example Sucre for Bolivia, Pretoria for South Africa, Mbabane for Eswatini) and also accepts the others as right answers (La Paz, Cape Town, Bloemfontein, Lobamba and more). Country names come from Country Grid's data (<a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>, adapted). "Not its country's biggest city" follows Wikipedia, <a href="https://en.wikipedia.org/wiki/List_of_countries_whose_capital_is_not_their_largest_city" target="_blank" rel="noopener">List of countries whose capital is not their largest city</a>, plus China.</dd>
         <dt>Coasts, seas, rivers and height</dt>
@@ -374,8 +382,12 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
 <script src="../grid/engine.js?v=202612041030"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations and Megacity flags (setMid), so they stay as they were; the days in DAILY_FIXED use setMode()
-{const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setMid]=[k.setMid,k.set];[k.count,k.countMid]=[k.countMid,k.count]});
-dailyGrid=function(day){const key=day||todayKey();if(fixedDay2(key)||DAILY_FIXED.days[key])return build(day);swap();try{return build(day)}finally{swap()}}}
+// days from FIX2_FROM to before CAPPOP_FROM built at random (a fixed day that no longer passed the check) use the populations of then (setP)
+{const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setMid]=[k.setMid,k.set];[k.count,k.countMid]=[k.countMid,k.count]}),
+  swapP=()=>{POPSWAP=!POPSWAP;CATS.forEach(k=>{[k.set,k.setP]=[k.setP,k.set];[k.count,k.countP]=[k.countP,k.count]})};
+dailyGrid=function(day){const key=day||todayKey();
+  if(fixedDay2(key)&&key<CAPPOP_FROM){const fx=DAILY_FIXED.days[key]&&fixedDaily(key);if(fx)return build(day);swapP();try{return build(day)}finally{swapP()}}
+  if(fixedDay2(key)||DAILY_FIXED.days[key])return build(day);swap();try{return build(day)}finally{swap()}}}
 </script>
 </body>
 </html>

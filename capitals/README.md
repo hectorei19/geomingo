@@ -30,7 +30,8 @@ Categories about the city, not the country (Héctor, 2026-11-23): the six countr
 
 ## Credits
 
-- Cities: [GeoNames](https://www.geonames.org) (via the `all-the-cities` package), CC BY 4.0: names, coordinates, population. A few outdated populations corrected.
+- Cities: [GeoNames](https://www.geonames.org) (via the `all-the-cities` package), CC BY 4.0: names and coordinates.
+- Population (from 2026-12-07, `CAPPOP_FROM`): one list for every game, `DATA.cappop` in `../data/countries.js` (Wikipedia, "List of national capitals by population"; the whole urban area for the 29 capitals in "List of largest cities"). The GeoNames figures this game used before are kept only in `POP_BEFORE` (`data.js`), so the days before keep their answers (Héctor, 5 Dec 2026: one list, Capitals' list checked against Wikipedia: 161 of the 197 GeoNames figures differed from Wikipedia, 87 of them by more than a quarter, so every capital takes the Wikipedia figure; Colombo and Malabo, which that Wikipedia list does not give, keep Capitals' figure).
 - Capitals and country names: Country Grid's data, from [mledoze/countries](https://github.com/mledoze/countries) (ODbL 1.0, adapted). La Paz and Pretoria for Bolivia and South Africa. "Not its country's biggest city": Wikipedia, "List of countries whose capital is not their largest city", plus China.
 - Coasts, seas, rivers, heights, hosts: compiled by hand from Wikipedia (CC BY-SA 4.0), coasts checked against [Natural Earth](https://www.naturalearthdata.com) (public domain), October 2026.
 - Megacities: UN World Urbanization Prospects 2018 (Wikipedia, "Megacity").

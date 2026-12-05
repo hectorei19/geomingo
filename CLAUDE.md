@@ -53,6 +53,9 @@ Plain static HTML/CSS/JS: no build step, no framework, no tests. Each game is on
 - After changing a shared file (`brand/`, `shared/`, a game's `.js`), bump its `?v=` number in
   every page that loads it, so phones pick up the new file.
 - If Firebase rules change, say so: they must be pasted by hand in the Firebase console.
+- After changing country data (`data/`), `capitals/data.js` or the categories of Countries / Capitals, run
+  `node grid/tools/check-daily.js` (Playwright): it lists the fixed daily grids that no longer pass the check (the game would
+  silently swap them for a random grid), squares with one answer and repeated grids. Remake the failing days before the PR.
 
 ## Workflow
 - Work on a branch and open a pull request. Never merge until Héctor explicitly says
