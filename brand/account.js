@@ -173,7 +173,7 @@ function wall(on){let w=document.getElementById('gm-wall');
     '<p class="gm-wallnote">Got an invite link from a friend? Open it to join their room.</p></div>';
   document.body.appendChild(w);document.documentElement.classList.add('gm-walled')}
 
-/* ---- signing in: Google, or (from launch) a link by email, no password (Firebase "Email link") ----
+/* ---- signing in: Google, or a link by email, no password (Firebase "Email link") ----
    The address waits in gm-email on this device until the link is opened. Opened on another phone or browser,
    the link asks for the address again. */
 const EMAIL_OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -207,8 +207,8 @@ function emailLinkIn(){if(!ok||!firebase.auth().isSignInWithEmailLink(location.h
   // opened on another phone or browser: ask for the address
   const box=G.openWindow('<div class="gm-res hw"><div class="gm-band">'+bico('mail')+'<b>Sign in</b></div><div class="gm-rbody"><div class="gm-auth"></div></div></div>','Sign in');
   emailForm(box.querySelector('.gm-auth'),true)}
-// the sign-in window: before launch Google only (as always), from launch Google or email
-function openSignIn(){if(!LAUNCHED()){google();return}
+// the sign-in window: Google or email (email from 5 Dec 2026, Héctor: no need to wait for launch)
+function openSignIn(){
   const box=mwin('Sign in','<p class="gm-signp">Free, always. Keep your GeoPass on any phone and join the ranking.</p><div class="gm-auth">'+authButtons()+'</div>')}
 
 /* ---- the name: kept in the account, shown in every ranking ----
@@ -681,7 +681,7 @@ function mwin(title,body,acts){const box=G.openWindow('<div class="gm-res hw"><d
 function openMenu(){const u=who();let km=0;try{km=G.geo().km}catch(e){}
   const nm=u?(name||u.displayName||'').trim():'';
   const box=u===undefined?'':u?'<div class="acctbox"><span class="av" aria-hidden="true">'+esc((nm[0]||'·').toUpperCase())+'</span><span class="nm"><b>'+esc(nm||'Traveller')+'</b><button class="chn" data-gm-act="chname">Change name</button></span><button class="out" data-gm-signout>Sign out</button></div>'
-    :'<div class="acctbox guest"><span class="nm"><b>Guest traveller</b><span>Saved on this phone only.</span></span>'+(LAUNCHED()?'<button class="gbtn" data-gm-signin>Sign in</button>':'<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>Continue with Google</button>')+'</div>';
+    :'<div class="acctbox guest"><span class="nm"><b>Guest traveller</b><span>Saved on this phone only.</span></span>'+'<button class="gbtn" data-gm-signin>Sign in</button>'+'</div>';
   const it=(act,c,ic,t,sub,end)=>'<li><button class="it" data-gm-act="'+act+'" style="--c:'+c+'"><span class="ic">'+mico(ic)+'</span><span class="tx">'+t+(sub?'<small>'+sub+'</small>':'')+'</span>'+(end||'<span class="ch">'+mico('ch',18)+'</span>')+'</button></li>';
   // in a game (Héctor 2026-11-15, option B: the games' own ☰ is gone): that game's lines on top, then Geomingo's, no subtitles
   const g=GM,sub=t=>g?'':t,acts={};
@@ -720,7 +720,7 @@ const FAQ=[
   ['Is there an unlimited mode?','Yes, Practice. Random puzzles with the daily rules, as many as you like, with 5 lives or unlimited. Practice gives points but no km.'],
   ['Can I play with friends?','Yes. Tap With friends, create a room (you need to sign in) and share the code. Up to 6 players, each on their own phone. The host picks the game and everyone follows; all nine are played in turns, 30 s each, with no lives. Points add up game after game (a game the host ends early counts once 5 rounds are played), and when you are done the host taps End room to show the final ranking. Friends points never count for km or the daily ranking.'],
   (LAUNCHED()?['Do I need an account?','You can play 7 days as a guest. Then sign in with Google or with your email (no password) to keep playing. Geomingo is free, and your GeoPass follows you to any phone.']
-    :['Do I need an account?','No. Every game is free without an account. Sign in with Google to keep your GeoPass on any phone and to join the ranking.']),
+    :['Do I need an account?','No. Every game is free without an account. Sign in with Google or with your email (no password) to keep your GeoPass on any phone and to join the ranking.']),
   ['Is there an app?','Not yet. Add geomingo.com to your home screen and it opens like an app.']];
 function openFaq(){mwin('FAQ','<div class="faq"><div class="fqa"><h3>What is Geomingo?</h3><p>Geomingo is a free daily geography game: nine short games every day, from naming countries and capitals to guessing a country by its shape or spotting the lie about it. Every daily game moves you up to 100 km in your GeoPass. Play today\'s trip alone, practise as much as you like, or open a room and play with friends.</p></div>'+
   '<div class="fql">'+FAQ.map((q,i)=>'<details><summary><i>'+String(i+1).padStart(2,'0')+'</i><span>'+esc(q[0])+'</span></summary><p>'+esc(q[1])+'</p></details>').join('')+'</div></div>')}

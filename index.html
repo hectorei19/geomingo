@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612052010">
 <script src="brand/mingo.js?v=202612041030"></script>
-<script src="brand/account.js?v=202612052000"></script>
+<script src="brand/account.js?v=202612052030"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -403,7 +403,7 @@ function myPassHTML(P){const lv=level(P.miles);
 function guestHTML(){const acc=A();if(!acc||!acc.ready||acc.user||!acc.trial)return '';const t=acc.trial;
   if(!t.on)return '<div class="row"><span class="lab">Playing as a guest</span></div>'+
     '<p class="acct"><b>Geomingo is free, no account needed.</b> Your km are saved on this phone only. Sign in to keep your GeoPass on any phone and join the ranking.</p>'+
-    '<button class="gbtn" data-gm-signin><i aria-hidden="true">G</i>Continue with Google</button>';
+    '<button class="gbtn" data-gm-signin>Sign in</button>';
   const dots=Array.from({length:t.max},(_,i)=>'<i'+(i<t.day?' class="on"':'')+'></i>').join('');
   return '<div class="row"><span class="lab">Playing as a guest</span><span class="gdots" aria-hidden="true">'+dots+'</span></div>'+
     '<p class="acct"><b>'+esc(acc.trialLine())+'</b> Your GeoPass follows you to any phone, and you join the ranking.</p>'+
