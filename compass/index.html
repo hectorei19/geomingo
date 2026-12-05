@@ -85,7 +85,7 @@
 .hcmp .mini{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;color:var(--gold);font-size:1.3rem;background:var(--bg)}
 .hcmp img{width:52px;height:auto;align-self:center;border-radius:3px}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612051930">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -389,7 +389,7 @@ function myStatsHTML(){const h=load('cm-hist',{}),so=load('cm-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'found']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cm-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the mystery capital in the middle of the compass. The capitals around it show their real direction and distance. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the mystery capital in the middle of the compass. The capitals around it show their real direction and distance. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five mystery capitals, one at a time. Each one hides in the middle of a compass: the <b>?</b>.</li>
   <li>Other capitals appear round it in their real direction, with the distance in km. <b>Rome · 765 km</b> at the bottom left means Rome is 765 km south-west.</li>

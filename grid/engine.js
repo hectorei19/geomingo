@@ -872,7 +872,7 @@ function homeView(){
   </section>
   ${QRULES}`;
 }
-const QRULES=`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Fill each square with a ${GRID.one} that fits its row and its column, each ${GRID.one} once. Tap <span class="ib">i</span> to see what a category means. Harder squares score more. Full rules in <button type="button" class="qhelp">How to play</button>.</p></section>`;
+const QRULES=`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Fill each square with a ${GRID.one} that fits its row and its column, each ${GRID.one} once. Tap <span class="ib">i</span> to see what a category means. Harder squares score more.<button type="button" class="qhelp">How to play</button></p></section>`;
 function gameView(){
   // today's daily done: the grid goes inside the result ticket, Next trip and Share under it (Héctor 2026-11-12)
   const n=S.n,done=S.over&&S.daily&&!S.archive&&!S.dayof,solo=S.over&&S.mode==='solo';let h='',mark=0;

@@ -97,7 +97,7 @@
 body.kbon .kbgu{display:flex;flex-direction:column;align-items:center;gap:14px}
 body.kbon .kbgu #src{align-self:center!important}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612051930">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -705,7 +705,7 @@ function homeHTML(){const key=todayKey(),num=dayNum(key,T10_FIRST),d=dailySaved(
     :d?Geomingo.hello('think','Your list is waiting.','Tap it to carry on. One try.')
     :Geomingo.hello('pass','GeoPass ready.','Tap today\'s list to start. Every country in the top 10 is a stamp. One try, the same ranking for everyone.');
   return header('Top <span>10</span>','',true)+`<section class="home">${hi}${Geomingo.account.userHTML()}${daily}${d&&d.over?rankingHTML():''}</section>
-    ${quickRules(' Full rules in <button type="button" class="qhelp">How to play</button>.')}`}
+    ${quickRules('<button type="button" class="qhelp">How to play</button>')}`}
 function goHome(){if(roomCode){if(!confirm('Leave the room and go to the home screen?'))return;leaveRoom().then(()=>{view='home';render()});return}
   view='home';toastMsg=null;drawToast();query='';typing=false;render();window.scrollTo(0,0)}
 // the room's own screen (../brand/party.js) shows the players and the code: this game shows only its header there
@@ -769,7 +769,7 @@ function render(){
   if(S.over)h+=resultHTML();
   else h+=`<div id="t10tk" style="display:contents">${tk()}</div>`;
   h+=`<section class="t10card"><div class="t10cq">${askHTML(true)}</div><div id="t10ls" style="display:contents">${listHTML()}</div></section>${S.over&&S.mode==='daily'?rankingHTML():''}${controlsHTML()}<div id="t10wr" style="display:contents">${wrongsHTML()}</div>${S.over?'':'<div class="t10gu" style="display:flex;justify-content:center">'+giveUpHTML()+'</div>'}${srcHTML}`;
-  if(!S.over)h+=quickRules(' Full rules in <button type="button" class="qhelp">How to play</button>.')+`<i id="t10game" data-k="${esc(tKey())}" hidden></i>`;
+  if(!S.over)h+=quickRules('<button type="button" class="qhelp">How to play</button>')+`<i id="t10game" data-k="${esc(tKey())}" hidden></i>`;
   app.innerHTML=h;bind();
 }
 // Mingo's verdict, for the result panel
