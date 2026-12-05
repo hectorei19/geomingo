@@ -127,7 +127,7 @@ const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coa
 function describe(k){
   const L=k.label;let m;
   if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the country.','Asia':' Countries between two continents follow the usual continent of the country.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
-  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.';
+  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+(m[1]==='France'?' The borders of France\'s lands overseas count too: Brazil and Suriname (French Guiana) and the Netherlands (Saint Martin).':'');
   const D={
     'Landlocked':'Has no coastline on the open sea. A coast only on the Caspian Sea does not count, so Kazakhstan and Azerbaijan are landlocked here.',
     'Island nation (no land borders)':'Has no land border with any other country. Countries sharing an island with a neighbour do not count.',
