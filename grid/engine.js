@@ -750,14 +750,13 @@ function render(){
   bind();drawLayer();fitHeaders();saveDaily();recordGame();
   if(S&&!S.over&&S.timer)onTickVisual();
 }
-// Keep header labels as large as possible: shrink only the ones that would not fit their square.
-// One text size for all category titles in a grid (the largest that lets every title fit inside
-// its square with its margin), then shrink individually only if a title still does not fit.
-// the info icon is glued to the last word so it can never wrap onto a line of its own
+// One text size for all category titles in a grid (Héctor 2026-12-05): the largest that lets every title fit, never under 10 px.
+// The info icon is always glued to the last word, so it never sits alone on a line (Héctor 2026-12-06). A word with a soft
+// hyphen (Mediter-ranean, hemi-sphere) may still split there: the icon stays with its last part.
 function titleWithInfo(t){
   const i=t.lastIndexOf(' '),head=i<0?'':t.slice(0,i+1),last=i<0?t:t.slice(i+1),icon='\u00A0<span class="ib">i</span>';
-  // short last words are glued to the icon; long ones (which may need hyphenating) are left free
-  return last.replace(/\u00AD/g,'').length<=7?esc(head)+'<span style="white-space:nowrap">'+esc(last)+icon+'</span>':esc(t)+icon}
+  const h=last.lastIndexOf('\u00AD'),free=h<0?'':last.slice(0,h+1),glue=h<0?last:last.slice(h+1);
+  return esc(head+free)+'<span style="white-space:nowrap">'+esc(glue)+icon+'</span>'}
 function fitHeaders(){
   const ts=[...document.querySelectorAll('.hd .ht')];if(!ts.length)return;
   ts.forEach(t=>t.style.fontSize='');
