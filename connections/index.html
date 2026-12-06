@@ -567,7 +567,12 @@ function submit(){if(!S||S.over||turning||sel.length!==4)return;Geomingo.stat('s
     const left=4-S.found.length;
     Geomingo.stamp('connections',CATS[S.groups[g].k].label);
     say(cxKey(),'happy','Stamped: '+CATS[S.groups[g].k].label+'.',left?left+' group'+(left===1?'':'s')+' to go.':'All four groups found.');
-    save();turnOver(picked,gcol(S.groups[g]),()=>{popped=S.groups[g];render();popped=null});return}
+    save();turnOver(picked,gcol(S.groups[g]),()=>{popped=S.groups[g];
+      // last group (not in a room): show its title and the Stamped message for a moment before the summary (Héctor 2026-12-06)
+      if(S.over&&S.mode!=='online'){const G=S;G.over=false;render();popped=null;
+        document.querySelectorAll('.cx-actions,.cx-cats,.cx-hintbtn').forEach(e=>e.remove());
+        setTimeout(()=>{if(S===G){G.over=true;render()}},1800);return}
+      render();popped=null});return}
   S.mistakes++;
   if(S.mode!=='online'&&!S.nolives&&S.mistakes>=MAX_MISTAKES){S.over=true;S.won=false;sel=[];save();render();return}
   if(best===3)say(cxKey(),'think','One away.','Three of these four belong together. '+leftTxt());
