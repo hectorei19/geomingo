@@ -423,7 +423,7 @@ function guess(ci,cid){Geomingo.stat('start');
     Geomingo.stamp(GRID.id,c.n,'',GRID.code(c));
     say('happy','Stamped: '+c.n+'.','+'+pts+(kmsq()&&S.daily?' km':' pts')+(sb?' · +'+sb+' speed':'')+(nl&&!plain()?' · +'+nl*LINE_BONUS+' for the line':'')+(S.mode==='solo'?'':' for '+p.name+'.'));
   }else{
-    S.wrong++;loseLife();ui.bad=ci; // the square shakes with a red cross (Héctor 2026-11-21, idea 2)
+    S.wrong++;loseLife();ui.bad=ci;ui.badAt=Date.now(); // the square shakes with a red cross (Héctor 2026-11-21, idea 2)
     const left=S.mode==='solo'?livesLeft():0;
     say('sad','Denied entry.',whyNot(ci,c)+(S.mode==='solo'?(S.nolives?' Mistakes: '+S.wrong+'.':left>0?' '+livesWord(left)+' left.':''):' Turn passes.'));
   }
@@ -918,7 +918,9 @@ function gameView(){
   });
   h+=`</div></div>`;
   // the new-stamp animation survives a quick re-render (sync, flags arriving) for 1.5 s, then it is cleared
-  if(Date.now()-(ui.freshAt||0)>1500)ui.fresh=-1;ui.bad=-1;
+  if(Date.now()-(ui.freshAt||0)>1500)ui.fresh=-1;
+  // the red cross survives a quick re-render (leaderboard or account sync arriving) for its 1.1 s, then it is cleared
+  if(Date.now()-(ui.badAt||0)>1100)ui.bad=-1;
   if(!S.over)h+=(S.mode==='solo'||(S.mode==='online'&&S.turn!==S.me)?'':'<div class="actions"><button class="ghost" id="pass">Pass turn</button></div>')+`<button class="linkbtn giveup" id="giveup">${S.mode==='solo'?'Give up':'End game'}</button>`+QRULES;
   else if(done||solo)h=h.slice(0,mark)+resultsView(h.slice(mark)+answersView())+(done?lbView(null):'');
   else h+=answersView()+(S.daily&&!S.archive&&!S.dayof?lbView(null):'');
