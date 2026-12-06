@@ -2,7 +2,7 @@
 // Only needed to rebuild that file. Run from this folder:
 //   npm install
 //   node build-countries.js     (reads ../../data/countries.js, the Geomingo country database; the flags come straight from ../../data/flags.js)
-// Borders: world-atlas (Natural Earth 1:10m, public domain); Vatican City from geoBoundaries (public domain).
+// Borders: world-atlas (Natural Earth 1:10m, public domain); Vatican City, Monaco, San Marino and Nauru from geoBoundaries (public domain).
 // Borders are the ones the UN recognises: Crimea is Ukraine and the Golan Heights are Syria (Natural Earth draws both
 // as they are held today, see UN_BORDERS below). Names and continents: the Geomingo country database (one name per country, no other accepted names).
 const fs = require('fs'), path = require('path');
@@ -80,9 +80,16 @@ const VAT = JSON.parse(fs.readFileSync(path.join(__dirname, 'vatican.geojson'), 
 // GeoJSON files wind their rings the other way round from d3: turned, or d3 reads the ring as the whole world minus Vatican City
 if (d3.geoArea(VAT) > 2 * Math.PI) VAT.coordinates = VAT.coordinates.map(r => [...r].reverse());
 parts.VAT = parts.VAT || [];
+// Monaco, San Marino and Nauru are too small for world-atlas (their outline there is a few points), so they come from geoBoundaries too
+const GB = {};
+['MCO', 'SMR', 'NRU'].forEach(k => {
+  const g = JSON.parse(fs.readFileSync(path.join(__dirname, k + '.geojson'), 'utf8')).features[0].geometry;
+  if (d3.geoArea(g) > 2 * Math.PI) g.coordinates = g.type === 'Polygon' ? g.coordinates.map(r => [...r].reverse()) : g.coordinates.map(p => p.map(r => [...r].reverse()));
+  GB[k] = g;
+});
 // one shape per country, with the shared borders of joined pieces dissolved
 const featureOf = code => {
-  const g = code === 'VAT' ? VAT : topo.merge(atlas, parts[code]);
+  const g = code === 'VAT' ? VAT : GB[code] ? GB[code] : topo.merge(atlas, parts[code]);
   return { type: 'Feature', properties: { code }, geometry: UN_FIX[code] ? UN_FIX[code](g, GOLAN) : g };
 };
 
