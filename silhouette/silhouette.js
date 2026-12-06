@@ -6,6 +6,8 @@ const madrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', yea
 function madridParts(t) { const o = {}; madrid.formatToParts(new Date(t)).forEach(p => o[p.type] = p.value); return o; }
 
 const byCode = Object.fromEntries(COUNTRIES.map(c => [c.c, c]));
+// big countries with bays and straits (Hudson Bay, Hudson Strait): the hair-thin outline would close them, so no outline
+const NO_OUTLINE = new Set(["CAN"]);
 // country names compared without accents, case, spaces or punctuation ("Côte d'Ivoire" = "cotedivoire")
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 COUNTRIES.forEach(c => { c.k = norm(c.n); c.ak = c.al.map(norm); });
@@ -34,7 +36,7 @@ function silSVG(code, rot, cls) {
     g = ` transform="rotate(${rot} 50 50)"`;
   }
   // the outline adds a hair around the shape so that islets too small to fill still show as dots
-  return `<svg class="sil${cls ? ' ' + cls : ''}" viewBox="${vb}" role="img" aria-label="Silhouette of a country"><path d="${c.p}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" fill-rule="evenodd"${g}/></svg>`;
+  return `<svg class="sil${cls ? ' ' + cls : ''}" viewBox="${vb}" role="img" aria-label="Silhouette of a country"><path d="${c.p}" fill="currentColor" stroke="currentColor" stroke-width="${NO_OUTLINE.has(c.c) ? 0 : 2}" stroke-linejoin="round" vector-effect="non-scaling-stroke" fill-rule="evenodd"${g}/></svg>`;
 }
 
 // the answer box: countries named exactly by what was typed, then those whose name starts with it, then contain it
