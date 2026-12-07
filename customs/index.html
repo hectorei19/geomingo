@@ -101,6 +101,7 @@
 <div id="layer"></div>
 
 <script src="../data/countries.js?v=202612052150"></script>
+<script src="../data/culture.js?v=202612072200"></script>
 <script src="../shared/data.js?v=202612052150"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -239,16 +240,16 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🏛️','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest']};
+const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
 // five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
 const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
-  ['people','dens','age','health','urban'],                                 // the people
-  ['wealth','life'],                                                         // money and daily life
-  ['fun','colours'],                                                         // fun facts and the flag's colours
-  ['capsz','cap']];                                                          // the capital
+  ['people','dens','age','health','urban','wealth'],                        // the people and the numbers
+  ['capsz','cap','cities','land'],                                           // places: the capital, cities, landmarks
+  ['life','food','fest','colours','fun','inv'],                              // culture: daily life, food, celebrations, fun facts
+  ['hist','now']];                                                           // famous people, of the past and of today
 const CARD_POOL=THEMES.flat();
 // how often a card comes up inside its theme: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
-const CARD_W={map:1,lat:2,size:2,border:2,neigh:1,coast:2,high:2,forest:2,people:2,dens:2,age:2,health:2,urban:2,wealth:2,life:2,fun:4,colours:1,capsz:2,cap:1};
+const CARD_W={map:1,lat:2,size:2,border:2,neigh:1,coast:2,high:2,forest:2,people:2,dens:2,age:2,health:2,urban:2,wealth:2,capsz:2,cap:1,cities:3,land:3,life:2,food:3,fest:2,colours:1,fun:3,inv:2,hist:3,now:3};
 // numeric cards: [what it measures, words for the comparison]
 const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'Richer per person than',less:'poorer than',top:'one of the richest countries',bottom:'one of the poorest countries'}],
   dens:[x=>(DATA.pop[x.c]||0)/x.a,{same:'About as crowded as',more:'More people per km² than',less:'fewer than',top:'one of the most crowded countries',bottom:'one of the emptiest countries'}],
@@ -259,11 +260,17 @@ const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'R
 const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
-const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='health'?!!DATA.life[c.c]:key==='urban'?DATA.urban[c.c]!=null:key==='forest'?DATA.forest[c.c]!=null:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
-function pickCards(q,rand){const c=cByCode[q.c],pick=[];
-  for(const th of THEMES){const ok=th.filter(k=>cardOk(c,k));if(!ok.length)continue;const t=ok.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=CARD_W[ok[i]])>=0)i++;pick.push(ok[i])}
+// the culture data (data/culture.js): cards that read a list of things of the country; an item that names the country or its capital is left out
+const CULT_KEYS={cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function cultItems(c,key){const l=(CULTURE[c.c]||{})[CULT_KEYS[key]]||[],n=plain(c.n),cp=plain(c.cap||''),n5=n.length>=5?n.slice(0,5):n;
+  return l.filter(x=>{const t=plain(x);return !t.includes(n5)&&!(cp&&t.includes(cp))})}
+const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='health'?!!DATA.life[c.c]:CULT_KEYS[key]?cultItems(c,key).length>0:key==='urban'?DATA.urban[c.c]!=null:key==='forest'?DATA.forest[c.c]!=null:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
+function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=CARD_W[ok[i]])>=0)i++;return ok[i]};
+  for(const th of THEMES){const ok=th.filter(k=>cardOk(c,k));if(ok.length)pick.push(draw(ok))}
+  while(pick.length<5){const ok=CARD_POOL.filter(k=>!pick.includes(k)&&cardOk(c,k));if(!ok.length)break;pick.push(draw(ok))}   // a theme with nothing for this country: one more card from the others
   const easy=nbOf(c).length&&rand()<.5?'obv':'flag';
-  return pick.concat(easy)}
+  return CARD_POOL.filter(k=>pick.includes(k)).concat(easy)}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
 function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
   const near=o.filter(x=>Math.abs(val(x)-v)/v<.15);if(near.length)return w.same+' '+near[Math.floor(rng()*near.length)].n;
@@ -300,6 +307,9 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
   if(NUMC[key])return R(cmpText(c,NUMC[key][0],NUMC[key][1],rng));
   if(key==='colours'){const col=FLAGCOL.filter(([k])=>isIn(k,c.c)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,c.c)).map(x=>x[1]);return R('Its flag is '+listText(col),sym.length?'With '+listText(sym):'')}
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
+  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'?Math.min(p,key==='cities'?3:2):1);
+    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],inv:['Gave the world: ','']}[key];
+    return R(w[0]+listText(x),w[1])}
   if(key==='fun')return R(pick(funList(c)),'A fun fact');
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
   if(key==='life'){const o=[];
@@ -498,7 +508,7 @@ const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
 const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name each traveller's country. Each has six cards face down: you choose which to open. Fewer cards, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five travellers come to the customs desk, one at a time. Name the country each one comes from.</li>
-  <li>Each has six cards face down, and the cards change with every country: the map, the people, money and daily life, a fun fact, the capital, and an easy one (the flag) that you can only open last. You choose which to open.</li>
+  <li>Each has six cards face down, and the cards change with every country: the map, numbers, cities and landmarks, food and celebrations, famous people, and an easy one (the flag) that you can only open last. You choose which to open.</li>
   <li>Only the 197 independent countries, never territories.</li></ul>
   <h3>How to play</h3><ul>
   <li>Tap <b>Type a country…</b>, start typing and tap the country in the list. Names in English, one per country (United Kingdom, not UK). Accents and capitals don't matter.</li>
