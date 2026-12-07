@@ -239,10 +239,16 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🏛️','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours']};
-const CARD_POOL=['neigh','size','people','lat','border','fun','map','life','cap','wealth','dens','age','coast','high','capsz','colours'];
-// how often a card comes up: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
-const CARD_W={neigh:1,map:1,cap:1,size:3,people:3,lat:3,border:3,fun:3,life:3,wealth:3,dens:3,age:3,coast:3,high:3,capsz:3,colours:2};
+const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🏛️','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest']};
+// five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
+const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
+  ['people','dens','age','health','urban'],                                 // the people
+  ['wealth','life'],                                                         // money and daily life
+  ['fun','colours'],                                                         // fun facts and the flag's colours
+  ['capsz','cap']];                                                          // the capital
+const CARD_POOL=THEMES.flat();
+// how often a card comes up inside its theme: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
+const CARD_W={map:1,lat:2,size:2,border:2,neigh:1,coast:2,high:2,forest:2,people:2,dens:2,age:2,health:2,urban:2,wealth:2,life:2,fun:4,colours:1,capsz:2,cap:1};
 // numeric cards: [what it measures, words for the comparison]
 const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'Richer per person than',less:'poorer than',top:'one of the richest countries',bottom:'one of the poorest countries'}],
   dens:[x=>(DATA.pop[x.c]||0)/x.a,{same:'About as crowded as',more:'More people per km² than',less:'fewer than',top:'one of the most crowded countries',bottom:'one of the emptiest countries'}],
@@ -253,15 +259,11 @@ const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'R
 const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
-const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
-const CARD_FACT=['fun','map','life','colours','cap'];   // the other cards are comparisons
-// at least 2 comparisons and 2 facts for every traveller (Héctor 2026-12-07), the sixth card is the easy one
-function pickCards(q,rand){const c=cByCode[q.c],ok=CARD_POOL.filter(k=>cardOk(c,k)),pick=[];
-  const draw=list=>{if(!list.length)return;const t=list.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<list.length-1&&(r-=CARD_W[list[i]])>=0)i++;const k=list[i];pick.push(k);ok.splice(ok.indexOf(k),1)};
-  for(let i=0;i<2;i++){draw(ok.filter(k=>CARD_FACT.includes(k)));draw(ok.filter(k=>!CARD_FACT.includes(k)))}
-  while(pick.length<5&&ok.length)draw(ok);
+const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='health'?!!DATA.life[c.c]:key==='urban'?DATA.urban[c.c]!=null:key==='forest'?DATA.forest[c.c]!=null:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
+function pickCards(q,rand){const c=cByCode[q.c],pick=[];
+  for(const th of THEMES){const ok=th.filter(k=>cardOk(c,k));if(!ok.length)continue;const t=ok.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=CARD_W[ok[i]])>=0)i++;pick.push(ok[i])}
   const easy=nbOf(c).length&&rand()<.5?'obv':'flag';
-  return CARD_POOL.filter(k=>pick.includes(k)).concat(easy)}
+  return pick.concat(easy)}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
 function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
   const near=o.filter(x=>Math.abs(val(x)-v)/v<.15);if(near.length)return w.same+' '+near[Math.floor(rng()*near.length)].n;
@@ -269,19 +271,15 @@ function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0
   return lo&&hi?w.more+' '+lo.n+', '+w.less+' '+hi.n:lo?w.more+' '+lo.n+': '+w.top:w.less+' '+hi.n+': '+w.bottom}
 const W_SIZE={same:'About as big as',more:'Bigger than',less:'smaller than',top:'one of the biggest countries',bottom:'one of the smallest countries'};
 const W_POP={same:'About as many people as',more:'More people than',less:'fewer than',top:'one of the most populated',bottom:'one of the least populated'};
-const SPORT=[['sp_summer','Has hosted the Summer Olympics'],['sp_winter','Has hosted the Winter Olympics'],['sp_wcwin','Has won the men\'s football World Cup'],['sp_wchost','Has hosted the men\'s football World Cup'],['sp_f1','Has a Formula 1 race'],['euro','Takes part in Eurovision'],['metro','Has a metro system'],['nukes','Has nuclear weapons'],['noarmy','Has no army of its own'],['pol_mon','Is a monarchy'],['pol_ussr','Was part of the Soviet Union'],['ind_uk','Became independent from the United Kingdom'],['ind_es','Became independent from Spain']];
+// Fun fact: Olympic medals, and what is true of the country from the list in 'History and clubs' (sport, clubs, history)
 function funList(c){const d=c.c,V=k=>DATA[k]&&DATA[k][d],f=[];
   f.push(V('olymp')?'Has won '+num(V('olymp'))+' Olympic medal'+(V('olymp')===1?'':'s')+' in all time':'Has never won an Olympic medal');
-  if(V('elev'))f.push('Its highest point is '+num(V('elev'))+' m above the sea');
-  if(V('forest')!=null)f.push('Forest covers '+Math.round(V('forest'))+'% of its land');
-  if(V('life'))f.push('People live '+num(V('life'))+' years on average');
-  if(V('age'))f.push('Half of the people are younger than '+num(V('age')));
-  if(V('urban')!=null)f.push(Math.round(V('urban'))+'% of the people live in towns and cities');
-  SPORT.forEach(([k,t])=>{if(isIn(k,d))f.push(t)});return f}
+  FACTS.forEach(([k,t])=>{if(isIn(k,d))f.push(t)});return f}
 // Héctor 2026-12-07: plain facts, no comparisons with other countries (CMP true brings the comparisons back)
 const CMP=false;
 const EUR_USD=n=>num(Math.round(n/100)*100)+' US dollars a year';
-const FACTC={size:c=>'Area: '+areaText(c.a),people:c=>'Population: '+popText(DATA.pop[c.c]||0)+' inhabitants',
+const FACTC={health:c=>'Life expectancy: '+num(DATA.life[c.c])+' years',urban:c=>Math.round(DATA.urban[c.c])+'% of the people live in towns and cities',forest:c=>'Forest covers '+Math.round(DATA.forest[c.c])+'% of the land',
+  size:c=>'Area: '+areaText(c.a),people:c=>'Population: '+popText(DATA.pop[c.c]||0)+' inhabitants',
   lat:c=>Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',
   border:c=>nbOf(c).length?nbOf(c).length+' land neighbour'+(nbOf(c).length===1?'':'s'):'No land borders',
   wealth:c=>'Wealth per person: '+EUR_USD(DATA.gdp[c.c]),dens:c=>'Population density: '+num(Math.round((DATA.pop[c.c]||0)/c.a))+' people per km²',
@@ -291,7 +289,7 @@ const FACTC={size:c=>'Area: '+areaText(c.a),people:c=>'Population: '+popText(DAT
 function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1],rng=rngFrom(seedOf(q.c+':'+key+':'+(q.v||[0])[0])),pick=a=>a[Math.floor(rng()*a.length)];
   const R=(main,sub)=>({ico,lab,main,sub:sub||''}),nb=nbOf(c);
   if(key==='flag')return {ico,lab,main:'',sub:'',flag:q.c};
-  if(!CMP&&FACTC[key])return R(FACTC[key](c),key==='neigh'&&!nb.length?'Surrounded by sea':'');
+  if((!CMP||['health','urban','forest'].includes(key))&&FACTC[key])return R(FACTC[key](c),key==='neigh'&&!nb.length?'Surrounded by sea':'');
   if(key==='neigh'){const n=nb.map(x=>cByCode[x]).filter(Boolean).sort((a,b)=>(DATA.pop[b.c]||0)-(DATA.pop[a.c]||0))[0];
     if(!n)return R('No land neighbours','Surrounded by sea');const r=(DATA.pop[n.c]||1)/(DATA.pop[c.c]||1);
     return R(r>=1.5?'Its most populous neighbour has '+(r>=10?'more than 10':'about '+Math.round(r))+'× more people':r<=.67?'It has about '+Math.round(1/r)+'× more people than its most populous neighbour':'About as many people as its most populous neighbour')}
@@ -304,7 +302,13 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
   if(key==='fun')return R(pick(funList(c)),'A fun fact');
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
-  if(key==='life'){const x=pick(GROUPS2[2][1](c,3));return R(x[0],x[1])}
+  if(key==='life'){const o=[];
+    if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Money: '+DATA.curname[c.cu[0]]);
+    if(DATA.tld[c.c])o.push('Web addresses end in '+DATA.tld[c.c]);
+    o.push('Drives on the '+(LEFT.has(c.c)?'left':'right'));
+    const lg=c.lg.filter(l=>!giveaway(c,l));if(lg.length===c.lg.length&&lg.length)o.push((lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''));
+    if(c.cu.includes('EUR'))o.push('Pays with the euro');
+    return R(pick(o))}
   if(key==='cap')return R('The capital starts with '+c.cap[0].toUpperCase(),c.cap.replace(/[ \-'.]/g,'').length+' letters');
   const n=nb.map(x=>cByCode[x]).filter(Boolean).map(x=>x.n).sort();   // obv
   return R('Borders '+listText(n.slice(0,6))+(n.length>6?' and '+(n.length-6)+' more':''))}
@@ -494,7 +498,7 @@ const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
 const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name each traveller's country. Each has six cards face down: you choose which to open. Fewer cards, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five travellers come to the customs desk, one at a time. Name the country each one comes from.</li>
-  <li>Each has six cards face down, and the cards change with every country: neighbours, size, people, latitude, borders, the map, daily life, a fun fact, the capital, the flag. You choose which to open.</li>
+  <li>Each has six cards face down, and the cards change with every country: the map, the people, money and daily life, a fun fact, the capital, and an easy one (the flag) that you can only open last. You choose which to open.</li>
   <li>Only the 197 independent countries, never territories.</li></ul>
   <h3>How to play</h3><ul>
   <li>Tap <b>Type a country…</b>, start typing and tap the country in the list. Names in English, one per country (United Kingdom, not UK). Accents and capitals don't matter.</li>
