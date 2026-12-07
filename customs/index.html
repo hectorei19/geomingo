@@ -253,8 +253,12 @@ const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
 const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
+const CARD_FACT=['fun','map','life','colours','cap'];   // the other cards are comparisons
+// at least 2 comparisons and 2 facts for every traveller (Héctor 2026-12-07), the sixth card is the easy one
 function pickCards(q,rand){const c=cByCode[q.c],ok=CARD_POOL.filter(k=>cardOk(c,k)),pick=[];
-  while(pick.length<5&&ok.length){const t=ok.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=CARD_W[ok[i]])>=0)i++;pick.push(ok.splice(i,1)[0])}
+  const draw=list=>{if(!list.length)return;const t=list.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<list.length-1&&(r-=CARD_W[list[i]])>=0)i++;const k=list[i];pick.push(k);ok.splice(ok.indexOf(k),1)};
+  for(let i=0;i<2;i++){draw(ok.filter(k=>CARD_FACT.includes(k)));draw(ok.filter(k=>!CARD_FACT.includes(k)))}
+  while(pick.length<5&&ok.length)draw(ok);
   const easy=nbOf(c).length&&rand()<.5?'obv':'flag';
   return CARD_POOL.filter(k=>pick.includes(k)).concat(easy)}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
