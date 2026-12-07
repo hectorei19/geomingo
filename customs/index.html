@@ -238,18 +238,27 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🏛️','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag']};
-const CARD_POOL=['neigh','size','people','lat','border','fun','map','life','cap'];
+const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🏛️','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours']};
+const CARD_POOL=['neigh','size','people','lat','border','fun','map','life','cap','wealth','dens','age','coast','high','capsz','colours'];
+// how often a card comes up: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
+const CARD_W={neigh:1,map:1,cap:1,size:3,people:3,lat:3,border:3,fun:3,life:3,wealth:3,dens:3,age:3,coast:3,high:3,capsz:3,colours:2};
+// numeric cards: [what it measures, words for the comparison]
+const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'Richer per person than',less:'poorer than',top:'one of the richest countries',bottom:'one of the poorest countries'}],
+  dens:[x=>(DATA.pop[x.c]||0)/x.a,{same:'About as crowded as',more:'More people per km² than',less:'fewer than',top:'one of the most crowded countries',bottom:'one of the emptiest countries'}],
+  age:[x=>DATA.age[x.c],{same:'About as old a population as',more:'Older population than',less:'younger than',top:'one of the oldest populations',bottom:'one of the youngest populations'}],
+  coast:[x=>DATA.coast[x.c],{same:'About as much coast as',more:'Longer coastline than',less:'shorter than',top:'one of the longest coastlines',bottom:'one of the shortest coastlines'}],
+  high:[x=>DATA.elev[x.c],{same:'Its highest point is about as high as that of',more:'Its highest point is higher than that of',less:'lower than that of',top:'one of the highest peaks',bottom:'one of the lowest high points'}],
+  capsz:[x=>CAPOK(x)?DATA.cappop[x.c]:0,{same:'Its capital is about as big as the capital of',more:'Its capital is bigger than the capital of',less:'smaller than that of',top:'one of the biggest capitals',bottom:'one of the smallest capitals'}]};
 const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
-const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):true;
-function pickCards(q,rand){const c=cByCode[q.c],ok=CARD_POOL.filter(k=>cardOk(c,k)),a=ok.slice();
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+const cardOk=(c,key)=>key==='neigh'?nbOf(c).length>0:key==='cap'?!!c.cap&&!giveaway(c,c.cap):NUMC[key]?NUMC[key][0](c)>0:key==='colours'?FLAGCOL.some(([k])=>isIn(k,c.c)):true;
+function pickCards(q,rand){const c=cByCode[q.c],ok=CARD_POOL.filter(k=>cardOk(c,k)),pick=[];
+  while(pick.length<5&&ok.length){const t=ok.reduce((n,k)=>n+CARD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=CARD_W[ok[i]])>=0)i++;pick.push(ok.splice(i,1)[0])}
   const easy=nbOf(c).length&&rand()<.5?'obv':'flag';
-  return CARD_POOL.filter(k=>a.slice(0,5).includes(k)).concat(easy)}
+  return CARD_POOL.filter(k=>pick.includes(k)).concat(easy)}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
-function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c).sort((a,b)=>val(a)-val(b));
+function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
   const near=o.filter(x=>Math.abs(val(x)-v)/v<.15);if(near.length)return w.same+' '+near[Math.floor(rng()*near.length)].n;
   let lo=null,hi=null;o.forEach(x=>{if(val(x)<v)lo=x;else if(!hi&&val(x)>v)hi=x});
   return lo&&hi?w.more+' '+lo.n+', '+w.less+' '+hi.n:lo?w.more+' '+lo.n+': '+w.top:w.less+' '+hi.n+': '+w.bottom}
@@ -274,6 +283,8 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
   if(key==='people')return R(cmpText(c,x=>DATA.pop[x.c]||0,W_POP,rng));
   if(key==='lat'){const o=FAM.filter(x=>x.c!==c.c&&Math.abs(x.lat-c.lat)<=2);
     return o.length?R('About the same latitude as '+pick(o).n,'Measured to the middle of each country'):R(Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator')}
+  if(NUMC[key])return R(cmpText(c,NUMC[key][0],NUMC[key][1],rng));
+  if(key==='colours'){const col=FLAGCOL.filter(([k])=>isIn(k,c.c)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,c.c)).map(x=>x[1]);return R('Its flag is '+listText(col),sym.length?'With '+listText(sym):'')}
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
   if(key==='fun')return R(pick(funList(c)),'A fun fact');
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
