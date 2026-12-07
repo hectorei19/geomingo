@@ -504,6 +504,13 @@ function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(i
   return '<section class="cvcard"><h3>How you compare · today</h3><div class="crv"><p class="crv-t">You beat <b>'+pct+'%</b> of players today</p><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Where you stand among today\'s players">'+bars+
     '<polygon points="'+sp.join(' ')+'" class="crv-s"/><text x="'+(6+mb*bw+bw/2).toFixed(1)+'" y="'+(B-mh-6-(mb===11?18:0)).toFixed(1)+'" text-anchor="middle" class="crv-y">YOU</text></svg>'+
     '<div class="crv-x"><span style="left:'+(100*x0/W).toFixed(1)+'%">0</span><span style="left:'+(100*(6+5.5*bw)/W).toFixed(1)+'%">50</span><span style="left:'+(100*(6+10.5*bw)/W).toFixed(1)+'%">100</span><span style="left:'+(100*(6+11.5*bw)/W).toFixed(1)+'%">120</span></div>'+(inner?'<div class="lb cv-lb">'+inner+'</div>':'')+'</div></section>'}
+// players without an account have no row, but the bars count them: this adds them to a ranking as guest rows (exact km if they left it, else the bar's 10-km range). real = the signed-in rows, kmOf = their km. Used by every game.
+function withGuests(g,real,kmOf){const D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.b:null;if(!b)return real;
+    const n=Array(12).fill(0);real.forEach(r=>{n[bucketOf(kmOf(r))]++});const out=real.map(r=>({k:kmOf(r),r}));
+    const E=DG[DISTID[g]||g];((E&&E.date===T()&&E.km)||[]).forEach(km=>{const j=bucketOf(km);if(n[j]<b[j]){n[j]++;out.push({k:km,r:{guest:1,km}})}});
+    b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
+    return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)}
+function guestRowHTML(r,k){return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq"></span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>'}
 function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],cv0=curveHTML(g),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
   if(cv0.includes('pn-t'))return cv0;
   const wrap=inner=>curveHTML(g,inner);
@@ -511,12 +518,7 @@ function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{}
   const me=meId(),sc=o.score||(r=>[String(r.s),'']);
   // players without an account have no name or row, but the bars count them: they join the list as "Guest traveller".
   // Only the bars know them, so the km is exact for 100 and 120 and a 10-km range below (90–99 km)
-  const rows=(()=>{const real=sorted(g),D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.b:null;if(!b)return real;
-    const n=Array(12).fill(0);real.forEach(r=>{n[bucketOf(rankPts(g,r))]++});const out=real.map(r=>({k:rankPts(g,r),r}));
-    // guests who left their exact km come first (never more than the bars count); the rest of the bar is shown as a range
-    const E=DG[DISTID[g]||g];((E&&E.date===T()&&E.km)||[]).forEach(km=>{const j=bucketOf(km);if(n[j]<b[j]){n[j]++;out.push({k:km,r:{guest:1,km}})}});
-    b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
-    return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)})(),i=rows.findIndex(r=>r.id===me);
+  const rows=withGuests(g,sorted(g),r=>rankPts(g,r)),i=rows.findIndex(r=>r.id===me);
   const row=(r,k)=>{if(r.guest)return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq"></span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>';const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
   const list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
   const foot=!u?'<button class="primary" data-gm-signin>'+'Sign in to see the ranking'+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
@@ -754,6 +756,6 @@ G.acctHTML=acctHTML;G.openMenu=openMenu;G.openFaq=openFaq;G.openCredits=openCred
 // ready/user: known for sure, or the last account seen on this device until Firebase answers (wasSignedIn: that last one)
 G.account={get ready(){return who()!==undefined},get user(){return who()||null},get name(){return name},
   wasSignedIn:!!(LAST&&LAST.u),get trial(){return trialState()},trialLine,google,
-  signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,curveHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
+  signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,curveHTML,withGuests,guestRowHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

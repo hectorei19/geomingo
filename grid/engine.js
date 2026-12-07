@@ -133,8 +133,8 @@ function lbView(date){if(!FB_OK||TESTDAY)return '';
     const rows=lbRows(src,date),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
     const row=(r,k)=>`<li class="${r.uid===me?'me':''}" ${r.uid===me?`data-stats="${esc(r.uid)}" role="button" tabindex="0"`:''}><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r,date)}</span><span class="pt">${EU(r.km)} km</span></li>`;
     return `<section class="panel lb"><span class="label">Best 10 of grid #${dayNumber(date)}</span>${rows.length?`<ol class="lbl">${rows.slice(0,10).map(row).join('')+(i>=10?`<li class="gap">…</li>`+row(rows[i],i):'')}</ol>`:'<p class="hint">Nobody played this grid on its day.</p>'}<p class="hint">How the players did on the day. Archive games are not added.</p></section>`}
-  const rows=lbRows(),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
-  const row=(r,k)=>`<li class="${r.uid===me?'me':''}" ${r.uid===me?`data-stats="${esc(r.uid)}" role="button" tabindex="0"`:''}><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r)}</span><span class="pt">${EU(r.km)} km</span></li>`;
+  const rows=Geomingo.account.withGuests(GRID.id,lbRows(),r=>r.km),me=USER&&USER.uid,i=rows.findIndex(r=>r.uid===me);
+  const row=(r,k)=>r.guest?Geomingo.account.guestRowHTML(r,k):`<li class="${r.uid===me?'me':''}" ${r.uid===me?`data-stats="${esc(r.uid)}" role="button" tabindex="0"`:''}><span class="rk">${k+1}</span><span class="nm">${esc(pname(r.uid,r.name))}</span><span class="sq">${lbSmall(r)}</span><span class="pt">${EU(r.km)} km</span></li>`;
   const cv0=Geomingo.account.curveHTML(GRID.id),n=5;if(!cv0)return '';
   const list=rows.slice(0,n).map(row).join('')+(i>=n?`<li class="gap">…</li>`+row(rows[i],i):'');
   const guest=!USER&&!MAYBE_IN()&&AUTH_OK;
