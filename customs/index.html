@@ -278,9 +278,20 @@ function funList(c){const d=c.c,V=k=>DATA[k]&&DATA[k][d],f=[];
   if(V('age'))f.push('Half of the people are younger than '+num(V('age')));
   if(V('urban')!=null)f.push(Math.round(V('urban'))+'% of the people live in towns and cities');
   SPORT.forEach(([k,t])=>{if(isIn(k,d))f.push(t)});return f}
+// Héctor 2026-12-07: plain facts, no comparisons with other countries (CMP true brings the comparisons back)
+const CMP=false;
+const EUR_USD=n=>num(Math.round(n/100)*100)+' US dollars a year';
+const FACTC={size:c=>'Area: '+areaText(c.a),people:c=>'Population: '+popText(DATA.pop[c.c]||0)+' inhabitants',
+  lat:c=>Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',
+  border:c=>nbOf(c).length?nbOf(c).length+' land neighbour'+(nbOf(c).length===1?'':'s'):'No land borders',
+  wealth:c=>'Wealth per person: '+EUR_USD(DATA.gdp[c.c]),dens:c=>'Population density: '+num(Math.round((DATA.pop[c.c]||0)/c.a))+' people per km²',
+  age:c=>'Median age: '+num(DATA.age[c.c])+' years',coast:c=>'Coastline: '+num(Math.round(DATA.coast[c.c]))+' km',
+  high:c=>'Highest point: '+num(DATA.elev[c.c])+' m above the sea',capsz:c=>'The capital has '+popText(DATA.cappop[c.c])+' inhabitants',
+  neigh:c=>{const n=nbOf(c).map(x=>cByCode[x]).filter(Boolean).sort((a,b)=>(DATA.pop[b.c]||0)-(DATA.pop[a.c]||0))[0];return n?'Its most populous neighbour has '+popText(DATA.pop[n.c]||0)+' people':'No land neighbours'}};
 function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1],rng=rngFrom(seedOf(q.c+':'+key+':'+(q.v||[0])[0])),pick=a=>a[Math.floor(rng()*a.length)];
   const R=(main,sub)=>({ico,lab,main,sub:sub||''}),nb=nbOf(c);
   if(key==='flag')return {ico,lab,main:'',sub:'',flag:q.c};
+  if(!CMP&&FACTC[key])return R(FACTC[key](c),key==='neigh'&&!nb.length?'Surrounded by sea':'');
   if(key==='neigh'){const n=nb.map(x=>cByCode[x]).filter(Boolean).sort((a,b)=>(DATA.pop[b.c]||0)-(DATA.pop[a.c]||0))[0];
     if(!n)return R('No land neighbours','Surrounded by sea');const r=(DATA.pop[n.c]||1)/(DATA.pop[c.c]||1);
     return R(r>=1.5?'Its most populous neighbour has '+(r>=10?'more than 10':'about '+Math.round(r))+'× more people':r<=.67?'It has about '+Math.round(1/r)+'× more people than its most populous neighbour':'About as many people as its most populous neighbour')}
