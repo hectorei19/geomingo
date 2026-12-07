@@ -57,6 +57,7 @@
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pk{background:var(--sheet);border:2px dashed var(--line);border-radius:12px;padding:12px 4px;color:var(--ink-2);text-align:center;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer}
 .pk i{font-style:normal;font-size:1.5rem}.pk small{font-weight:500;text-transform:none;letter-spacing:0}
+.pk.locked{opacity:.6;cursor:default}
 .pk.open{border:2px solid var(--gold);color:var(--ink);cursor:default}.pk.open small{color:var(--gold)}
 .worth{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink-2)}
 .worth b{font-family:var(--mono);color:var(--gold)}
@@ -296,8 +297,10 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
   if(key==='cap')return R('The capital starts with '+c.cap[0].toUpperCase(),c.cap.replace(/[ \-'.]/g,'').length+' letters');
   const n=nb.map(x=>cByCode[x]).filter(Boolean).map(x=>x.n).sort();   // obv
   return R('Borders '+listText(n.slice(0,6))+(n.length>6?' and '+(n.length-6)+' more':''))}
+// the easy card (always the last of the six) can only be opened when the other five are open (Héctor 2026-12-07)
+const cardLocked=(q,key)=>key===q.cd[5]&&q.o.length<5;
 function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1];
-  const grid=auto?'':`<div class="pick">${q.cd.map(k=>`<button class="pk${open.includes(k)?' open':''}" data-card="${k}"${open.includes(k)?' disabled':''}><i>${CARDS[k][0]}</i>${CARDS[k][1]}<small>${open.includes(k)?'open':'tap to open'}</small></button>`).join('')}</div>`;
+  const grid=auto?'':`<div class="pick">${q.cd.map(k=>`<button class="pk${open.includes(k)?' open':''}${cardLocked(q,k)?' locked':''}" data-card="${k}"${open.includes(k)||cardLocked(q,k)?' disabled':''}><i>${cardLocked(q,k)?'🔒':CARDS[k][0]}</i>${CARDS[k][1]}<small>${open.includes(k)?'open':cardLocked(q,k)?'open it last':'tap to open'}</small></button>`).join('')}</div>`;
   const list=open.length?`<ol class="clues">${open.map(k=>{const x=cardClue(q,k);return `<li class="clue${k===last&&q.st==='play'?' new':''}"><span class="ci">${x.ico}</span><span class="ct"><span>${x.lab}</span>${x.main?`<b>${esc(x.main)}</b>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''}</span></li>`}).join('')}</ol>`
     :'<p class="locked">Open your first card to get a clue.</p>';
   return grid+list}
@@ -338,7 +341,7 @@ function answer(q,code){Geomingo.stat('start');if(code===q.c){q.st='right';retur
 // ask for the next clue without answering; with all five open, "I don't know" lets the traveller go
 function nextClue(q){if(q.st!=='play')return;if(q.g3&&!AUTO()){q.st='wrong';return}if(q.k<CLUES)q.k++;else q.st='wrong'}
 // a card chosen by the player: the first one is free, every next one takes a step off (never past the last step)
-function openCard(q,key){if(q.st!=='play'||!q.g3||q.o.includes(key)||!q.cd.includes(key))return;if(q.o.length&&q.k<CLUES)q.k++;q.o.push(key)}
+function openCard(q,key){if(q.st!=='play'||!q.g3||q.o.includes(key)||!q.cd.includes(key)||cardLocked(q,key))return;if(q.o.length&&q.k<CLUES)q.k++;q.o.push(key)}
 const tk=Geomingo.tk;
 // what happened is shown on the card itself (the red box, or the traveller who just left), not in the ticket
 function feedback(q,res){if(res==='right')Geomingo.stamp('customs',cByCode[q.c].n,'+'+worth(q),q.c)}
