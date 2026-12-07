@@ -13,6 +13,7 @@ every page) and `tools/smoke.js` (opens every page today and on days to come, Fi
   `countries.js` (C, EXTRA, DATA) and `flags.js` (FLAG_SVG as SVG text, the source of the flags; no page loads it). Games load `flag-files.js`: `FLAGS[code]` gives the address of
   `data/flags/<CODE>.svg`, one small file per flag, so a page downloads only the flags it shows. After changing `flags.js`, run
   `node data/tools/build-flags.js` (first `npm install` once in `data/tools`; it slims each flag with svgo to the decimals in `data/tools/flag-precision.json`, and a new or redrawn flag needs `node data/tools/pick-precision.js` first; rewrites `data/flags/`, `data/flags.json` — all flags in one file, fetched after the page loads — and `flag-files.js`) and bump `flag-files.js?v=` to the version it prints.
+  `culture.js` (CULTURE): well-known cities, food, historical figures, famous people today, landmarks, celebrations and inventions of each country, for the Customs cards (only certain facts; no item names the country or its capital).
   One name per country (`n`); `al` stays empty everywhere. Change country data here, never in a game folder.
 - `countries/` – Countries (old Country Grid / Borderline); its daily grids in `daily.js` (DAILY_FIXED);
   `database.rules.json` = Firebase rules
