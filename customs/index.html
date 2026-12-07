@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.newtag{margin-left:8px;padding:2px 7px;border-radius:9px;background:var(--gold);color:#1a1405;font-size:10px;letter-spacing:.08em;vertical-align:1px}
+.newtag.upd{margin:0;align-self:center;display:inline-flex;align-items:center;justify-content:center;height:22px;box-sizing:border-box;padding:0 9px;line-height:1;white-space:nowrap;font-family:var(--type);font-size:10px}
+.newtag.upd.coral{background:var(--coral)}.newtag.upd.blue{background:var(--blue);color:#0C1220}
+</style>
 <title>Customs · Geomingo</title>
 <link rel="canonical" href="https://geomingo.com/customs/">
 <meta name="description" content="Guess the country from the clues at the customs desk. Five new travellers every day. Daily geography games from Geomingo.">
@@ -131,6 +134,8 @@ const newQ=(c,rand,day)=>{rand=rand||Math.random;   // day: a daily's day (none:
   const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
   if(q.g3)q.cd=pickCards(q,rand);return q};
 // new clue order from CL5_FROM (Héctor 2026-11-26): passport stamp, size, daily life, the map, the obvious. Travellers made before (g2 missing) keep GROUPS1.
+const NEW_UNTIL='2026-12-22',UPD_UNTIL='2026-12-15';   // title tag one week   // gold NEW tag on Quick rules while the card system is fresh
+{const h0=header;header=(...a)=>{const h=h0(...a);return todayKey()<UPD_UNTIL?h.replace('</h2>','<b class="newtag upd'+(view==='room'?' blue':view==='train'||view==='archive'?' coral':'')+'">Game updated</b></h2>'):h}}
 const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08';   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
 //   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
 let query='',typing=false;
@@ -505,7 +510,7 @@ function myStatsHTML(){const h=load('cu-hist',{}),so=load('cu-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cu-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name each traveller's country. Each has six cards face down: you choose which to open. Fewer cards, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules${todayKey()<NEW_UNTIL?'<b class="newtag">NEW</b>':''}</span><p class="hint">Name each traveller's country. Each has six cards face down: you choose which to open. Fewer cards, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five travellers come to the customs desk, one at a time. Name the country each one comes from.</li>
   <li>Each has six cards face down, and the cards change with every country: the map, numbers, cities and landmarks, food and celebrations, famous people, and an easy one (the flag) that you can only open last. You choose which to open.</li>
