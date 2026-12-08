@@ -106,10 +106,10 @@
 <div id="layer"></div>
 
 <script src="../data/countries.js?v=202612052150"></script>
-<script src="../shared/data.js?v=202612052150"></script>
+<script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
-<script src="daily.js?v=202612070030"></script>
+<script src="daily.js?v=202612081800"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -251,7 +251,7 @@ const EASY=new Set([...EASY0,
   'Population under 100,000','Area over 2 million km²','Area over 1 million km²','Area under 1,000 km²',
   'Crossed by the Equator',...CATS.filter(k=>/^Name starts with [A-Z]$/.test(k.label)).map(k=>k.label),
   'Name ends in "-ia"','Name ends in "-land"','Name starts with Saint or San','Name of 2+ words','Name contains Z',
-  'Name has 5 letters or fewer','Starts and ends with the same letter','Capital starts with same letter','Capital name has 2+ words']);
+  'Name has 5 letters or fewer','Starts and ends with the same letter','Capital starts like its country','Capital name has 2+ words']);
 // colours: yellow = EASY0; green = flags, seas, borders, languages; blue = politics, size, people, sport; purple = names, capitals
 const TIER7={flagc:1,flags:1,flag7:1,sea:1,border:1,lang:1,money:1,region:1,geo:2,geo2:2,pol:2,pol2:2,mon7:2,cw7:2,people:2,sport:2,sport2:2,name:3,name7:3,cap:3};
 // the categories checked for "no other four share one": everything the game knows (old GAME) plus the new ones and "Flag has a star" (from 2026-11-24 the star makes no hidden second four; 23 Nov players found one)

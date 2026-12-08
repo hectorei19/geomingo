@@ -241,7 +241,7 @@ const EXTRA_FACTS={'Has a peak over 5,000 m':['peak',.35,'It has a mountain high
   'Capital is not the largest city':['capbig',.15,'Its biggest city is not its capital.'],
   'Name ends in "-ia"':['name',.5,'Its name ends in -ia.'],
   'Name of 2+ words':['name',.55,'Its name has two or more words.'],
-  'Capital starts with same letter':['capname',.3,'Its capital starts with the same letter as the country.'],
+  'Capital starts like its country':['capname',.3,'Its capital starts with the same letter as the country.'],
   'Capital name has 2+ words':['capname',.3,"Its capital's name has two or more words."],
   'Starts and ends with the same letter':['name',.35,'Its name starts and ends with the same letter.'],
   '100+ Olympic medals':['olymp',.3,'It has won 100 or more Olympic medals.']};
