@@ -22,7 +22,7 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612062140"></script>
+<script src="../brand/mingo.js?v=202612092300"></script>
 <script src="../brand/account.js?v=202612091930"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +83,7 @@
 .ready{display:flex}
 @media (prefers-reduced-motion:no-preference){.silbox.pop{animation:pop .35s cubic-bezier(.3,1.6,.6,1)}}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612092300">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -299,7 +299,7 @@ function myStatsHTML(){const h=load('sil-hist',{}),days=Object.keys(h),tr=load('
     lbs:()=>['easy','normal','hard'].map(v=>({path:'lb/sil-'+v,dates:days.filter(k=>h[k]&&h[k][v]!=null)})),
     solo:{n,unit:'shape',medal:run,stats:[[run,'best game'],[n?Math.round(ok/n*100)+'%':'–','right'],[ok,'named']]},
     friends:Object.assign(fr,{third:[fr.best,'best']})})}
-const quickRules=extra=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the country from its shape. Size is no clue: every shape fills the same frame. ${LIVES} lives for the whole board. 10 ${view==='train'?'points':'km'} a shape.${extra||''}</p></section>`;
+const quickRules=()=>'';
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Each shape is the outline of a country, north up. Name it.</li>
   <li>Every shape fills the same frame, so big and small countries look the same size. Far-off islands are left out.</li>

@@ -460,12 +460,10 @@ button.hcard:hover,button.hcard:active{border-color:var(--ink);background:var(--
 /* "How to play" in the Quick rules box: a real link that opens the full rules */
 /* "How to play" in Quick rules: white like the other links; blue is only for With friends (Héctor 2026-11-16) */
 .qhelp{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
-/* How to play: a small gold button in the Quick rules card's top-right corner, on the same line as the label; its tap area
-   reaches 44 px (Héctor 2026-12-05, quick win 6 option B: "que quede bien integrado") */
-.qrules{position:relative}
-.qrules .qhelp{position:absolute;top:8px;right:10px;display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1.5px solid var(--gold);border-radius:15px;color:var(--gold);font-size:13px;text-decoration:none;white-space:nowrap}
-.qrules .qhelp::after{content:'';position:absolute;inset:-9px -4px}
-.qrules .qhelp:hover{background:rgba(212,173,75,.12)}
+/* How to play: a small gold button at the right of the game name, opens the rules in a popup (Héctor 2026-12-09; replaces the Quick rules box); tap area reaches 44 px */
+.gm-how{position:relative;display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1.5px solid var(--gold);border-radius:15px;background:none;color:var(--gold);font-size:13px;text-decoration:none;white-space:nowrap}
+.gm-how::after{content:'';position:absolute;inset:-9px -4px}
+.gm-how:hover{background:rgba(212,173,75,.12)}
 .corner{border:0!important;border-radius:8px;background:none;font-family:var(--type);color:var(--muted)}
 .corner.dnum .dl{font-family:var(--type);font-weight:400;letter-spacing:.08em}
 .corner.dnum .dn{font-family:var(--display);font-weight:900;font-stretch:90%;color:var(--coral-text)}
@@ -730,7 +728,6 @@ body:has(.ticket.gm-done) .foot{display:none}
 .foot{flex-direction:column;align-items:center}
 .foot>#creditsbtn{display:none}
 .foot .gm-foot{margin-top:0}
-.foot .gm-ig{display:none}
 
 /* a guest sees the top 3 of a ranking; the rest is blurred behind a lock (see my place → sign in) */
 .lbblur{position:relative}
