@@ -57,11 +57,31 @@
 .clue.new{border:2px solid var(--gold)} /* the clue to read now: gold frame, like Flag Pie's pie and the compass (Héctor 2026-11-16) */
 .clue.off{border-style:dashed;opacity:.55}
 .clue.off .ci{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule)}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pk{background:var(--sheet);border:2px dashed var(--line);border-radius:12px;padding:12px 4px;color:var(--ink-2);text-align:center;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer}
-.pk i{font-style:normal;font-size:1.5rem}.pk small{font-weight:500;text-transform:none;letter-spacing:0}
-.pk.locked{opacity:.6;cursor:default}
-.pk.open{border:2px solid var(--gold);color:var(--ink);cursor:default}.pk.open small{color:var(--gold)}
+.cl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}   /* the six clues as a list (Héctor 2026-12-09) */
+.cl2 .r{display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--line)}
+.cl2 .r[data-card]{cursor:pointer}.cl2 .r.open{border-color:var(--gold)}.cl2 .r.new{border-width:2px}.cl2 .r.lk{opacity:.5;border-style:dashed}
+.cl2 i{font-style:normal;font-size:1.25rem;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--tc) 22%,var(--page))}
+.cl2 .t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.cl2 .r{height:68px;padding:6px 12px;gap:10px;box-sizing:border-box;overflow:hidden}
+.cl2 .r.lk{height:44px}
+.cl2 .t b{line-height:1.22!important}
+.cl2 .t span{font-size:.62rem!important}   /* every row the same height (Héctor 2026-12-09) */
+.cl2 .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem!important}
+.cl2 .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2 .fl{height:34px!important;margin-top:2px!important}
+.cl2 .t span{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.cl2 .t b{font-weight:600;font-size:1rem;line-height:1.3;color:var(--ink)}.cl2 .t small{font-size:.85rem;color:var(--ink-2)}
+.cl2 .fl{height:56px;width:auto;max-width:120px;object-fit:contain;border-radius:4px;box-shadow:0 0 0 1px var(--rule);margin-top:4px;align-self:flex-start}
+.cl2 .go{flex:none;font-size:.8rem;font-weight:700;color:var(--coral);border:1.5px solid var(--coral);border-radius:999px;padding:5px 13px}
+.cl2 em{flex:none;font-style:normal;font-size:.8rem;color:var(--ink-2)}
+.cl2 .r.flip{animation:clflip .45s ease-out both,clglow 1.2s ease-out .4s}
+@keyframes clflip{from{transform:perspective(600px) rotateX(-90deg);opacity:.3}to{transform:none;opacity:1}}
+@keyframes clglow{from{box-shadow:0 0 0 0 rgba(212,173,75,.7)}to{box-shadow:0 0 0 10px rgba(212,173,75,0)}}
+@media (prefers-reduced-motion:reduce){.cl2 .r.flip{animation:none}}
+.nextbtn{align-self:center;background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 22px;color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}   /* the ladder: one quiet button (Héctor 2026-12-09) */
+.cl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 0}
+.cl-head span{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.cl-head b{font-family:var(--mono);color:var(--gold);white-space:nowrap}
 .worth{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink-2)}
 .worth b{font-family:var(--mono);color:var(--gold)}
 .worth .linkbtn{margin-left:auto}
@@ -131,12 +151,12 @@ const ptsOf=q=>Geomingo.clFlag(q);
 const isNew=G=>G.qs.some(q=>q.x3);
 // v: which clue of each group this traveller gives (picked once, so a saved game keeps its clues)
 const newQ=(c,rand,day)=>{rand=rand||Math.random;   // day: a daily's day (none: Practice, With friends)
-  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
-  if(q.g3)q.cd=pickCards(q,rand);return q};
+  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL8_FROM?{g2:3,g3:1,g4:1,o:[]}:day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
+  if(q.g3)q.cd=q.g4?pickLadder(q,rand):pickCards(q,rand);return q};
 // new clue order from CL5_FROM (Héctor 2026-11-26): passport stamp, size, daily life, the map, the obvious. Travellers made before (g2 missing) keep GROUPS1.
-const NEW_UNTIL='2026-12-22',UPD_UNTIL='2026-12-15';   // title tag one week   // gold NEW tag on Quick rules while the card system is fresh
+const NEW_UNTIL='2026-12-22',UPD_UNTIL='2026-12-18';   // title tag one week   // gold NEW tag on Quick rules while the card system is fresh
 {const h0=header;header=(...a)=>{const h=h0(...a);return todayKey()<UPD_UNTIL?h.replace('</h2>','<b class="newtag upd'+(view==='room'?' blue':view==='train'||view==='archive'?' coral':'')+'">Game updated</b></h2>'):h}}
-const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08';   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
+const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08',CL8_FROM='2026-12-10';   // CL8: the ladder (Héctor 2026-12-09)   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
 //   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
 let query='',typing=false;
 
@@ -199,7 +219,7 @@ const GROUPS1=[
     o.push([ct+(c.ll?', landlocked: no coast':!nb.length?', an island country':', with a coast'),nb.length?nb.length+' land neighbour'+(nb.length===1?'':'s'):'No land borders']);
     const sea=SEAS.filter(([k])=>isIn(k,d)).map(x=>x[1]);if(sea.length)o.push([ct+', on '+listText(sea),'']);
     const lg=c.lg.filter(l=>!giveaway(c,l));
-    if(lg.length===c.lg.length&&lg.length)o.push([ct+'. '+(lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''),'Drives on the '+(LEFT.has(d)?'left':'right')]);
+    if(lg.length===c.lg.length&&lg.length)o.push([ct+'. '+(lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')),'Drives on the '+(LEFT.has(d)?'left':'right')]);
     return o}],
   // 5 The obvious
   ['The obvious',c=>{const nb=nbOf(c).map(b=>cByCode[b].n).sort(),o=[];
@@ -228,7 +248,7 @@ const GROUPS2=[
     if(DATA.tld[d])o.push(['Web addresses end in '+DATA.tld[d],'']);
     o.push(['Drives on the '+(LEFT.has(d)?'left':'right'),'']);
     const lg=c.lg.filter(l=>!giveaway(c,l));
-    if(lg.length===c.lg.length&&lg.length)o.push([(lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''),'']);
+    if(lg.length===c.lg.length&&lg.length)o.push([(lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')),'']);
     return o.concat(GROUPS1[2][1](c))}],
   // 4 The map
   ['On the map',c=>{const d=c.c,nb=nbOf(c),o=[],ct=contName[c.r];
@@ -245,7 +265,7 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
+const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
 // five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
 const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
   ['people','dens','age','health','urban','wealth'],                        // the people and the numbers
@@ -253,6 +273,7 @@ const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   /
   ['life','food','fest','colours','fun','inv'],                              // culture: daily life, food, celebrations, fun facts
   ['hist','now']];                                                           // famous people, of the past and of today
 const CARD_POOL=THEMES.flat();
+const TCOL=['var(--green)','var(--blue)','#F4A261','#B48EF0','var(--gold)','var(--red)'];   // a colour per theme, the easy card red
 // how often a card comes up inside its theme: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
 const CARD_W={map:1,lat:2,size:2,border:2,neigh:1,coast:2,high:2,forest:2,people:2,dens:2,age:2,health:2,urban:2,wealth:2,capsz:2,cap:1,cities:3,land:3,life:2,food:3,fest:2,colours:1,fun:3,inv:2,hist:3,now:3};
 // numeric cards: [what it measures, words for the comparison]
@@ -263,7 +284,7 @@ const NUMC={wealth:[x=>DATA.gdp[x.c],{same:'About as rich per person as',more:'R
   high:[x=>DATA.elev[x.c],{same:'Its highest point is about as high as that of',more:'Its highest point is higher than that of',less:'lower than that of',top:'one of the highest peaks',bottom:'one of the lowest high points'}],
   capsz:[x=>CAPOK(x)?DATA.cappop[x.c]:0,{same:'Its capital is about as big as the capital of',more:'Its capital is bigger than the capital of',less:'smaller than that of',top:'one of the biggest capitals',bottom:'one of the smallest capitals'}]};
 const AUTO=()=>view==='room';
-const openKeys=q=>q.g3?(AUTO()?q.cd.slice(0,q.k):q.o):null;
+const openKeys=q=>q.g3?(AUTO()||q.g4?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
 // the culture data (data/culture.js): cards that read a list of things of the country; an item that names the country or its capital is left out
 const CULT_KEYS={cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
@@ -276,6 +297,19 @@ function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.red
   while(pick.length<5){const ok=CARD_POOL.filter(k=>!pick.includes(k)&&cardOk(c,k));if(!ok.length)break;pick.push(draw(ok))}   // a theme with nothing for this country: one more card from the others
   const easy=nbOf(c).length&&rand()<.5?'obv':'flag';
   return CARD_POOL.filter(k=>pick.includes(k)).concat(easy)}
+/* ---- from CL8_FROM (Héctor 2026-12-09): the ladder. Five clues, always one at a time, from hard to easy, in a fixed order:
+   the map with the population (20), culture (15), a place (10), a person (5), the flag or the neighbours (3).
+   A wrong answer or "Next clue" opens the next one. The clues that did not help (towns %, life expectancy, density,
+   highest point, age, forest) are not used. A traveller: g4:1, cd: its five clues in order, k: clues open. */
+const LAD_LBL={cities:'Other cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
+// five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
+const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
+const LAD_W={map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
+const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='capn'?cardOk(c,'cap'):cardOk(c,k);
+function pickLadder(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+LAD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=LAD_W[ok[i]])>=0)i++;return ok[i]};
+  const spare=['cities','land','food','fest','inv','fun','life','hist'];
+  for(const t of LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
+  return pick}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
 function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
   const near=o.filter(x=>Math.abs(val(x)-v)/v<.15);if(near.length)return w.same+' '+near[Math.floor(rng()*near.length)].n;
@@ -298,7 +332,10 @@ const FACTC={health:c=>'Life expectancy: '+num(DATA.life[c.c])+' years',urban:c=
   age:c=>'Median age: '+num(DATA.age[c.c])+' years',coast:c=>'Coastline: '+num(Math.round(DATA.coast[c.c]))+' km',
   high:c=>'Highest point: '+num(DATA.elev[c.c])+' m above the sea',capsz:c=>'The capital has '+popText(DATA.cappop[c.c])+' inhabitants',
   neigh:c=>{const n=nbOf(c).map(x=>cByCode[x]).filter(Boolean).sort((a,b)=>(DATA.pop[b.c]||0)-(DATA.pop[a.c]||0))[0];return n?'Its most populous neighbour has '+popText(DATA.pop[n.c]||0)+' people':'No land neighbours'}};
-function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1],rng=rngFrom(seedOf(q.c+':'+key+':'+(q.v||[0])[0])),pick=a=>a[Math.floor(rng()*a.length)];
+// the ladder: a first clue that is not the map says the continent in its title
+const conti=c=>c.r==='NA'?'North America':contName[c.r];
+function cardClue(q,key){return cardClue0(q,key)}
+function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1],rng=rngFrom(seedOf(q.c+':'+key+':'+(q.v||[0])[0])),pick=a=>a[Math.floor(rng()*a.length)];
   const R=(main,sub)=>({ico,lab,main,sub:sub||''}),nb=nbOf(c);
   if(key==='flag')return {ico,lab,main:'',sub:'',flag:q.c};
   if((!CMP||['health','urban','forest'].includes(key))&&FACTC[key])return R(FACTC[key](c),key==='neigh'&&!nb.length?'Surrounded by sea':'');
@@ -314,23 +351,33 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
   if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'?Math.min(p,key==='cities'?3:2):1);
     const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],inv:['Gave the world: ','']}[key];
+    if(q.g4){w[0]='';w[1]='';if(x.length>1&&listText(x).length>46)x.length=1}   // two lines at most   // the ladder: the row's title already says what it is (Héctor 2026-12-09)
     return R(w[0]+listText(x),w[1])}
-  if(key==='fun')return R(pick(funList(c)),'A fun fact');
+  if(key==='fun')return R(pick(funList(c)),q.g4?'':'A fun fact');
+  if(key==='size1')return R('Area: '+areaText(c.a));
+  if(key==='capn')return R(c.cap);
+  if(key==='map1')return R(conti(c)+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south'),(c.ll?'Landlocked':nb.length?'Coast':'Island')+' · '+popText(DATA.pop[c.c]||0)+' people');   // North America: one line (Central America and the Caribbean are part of it)
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
   if(key==='life'){const o=[];
     if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Money: '+DATA.curname[c.cu[0]]);
     if(DATA.tld[c.c])o.push('Web addresses end in '+DATA.tld[c.c]);
     o.push('Drives on the '+(LEFT.has(c.c)?'left':'right'));
-    const lg=c.lg.filter(l=>!giveaway(c,l));if(lg.length===c.lg.length&&lg.length)o.push((lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''));
+    const lg=c.lg.filter(l=>!giveaway(c,l));if(lg.length===c.lg.length&&lg.length)o.push((lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')));
     if(c.cu.includes('EUR'))o.push('Pays with the euro');
     return R(pick(o))}
   if(key==='cap')return R('The capital starts with '+c.cap[0].toUpperCase(),c.cap.replace(/[ \-'.]/g,'').length+' letters');
   const n=nb.map(x=>cByCode[x]).filter(Boolean).map(x=>x.n).sort();   // obv
+  if(q.g4){let m=Math.min(3,n.length);while(m>1&&n.slice(0,m).join(', ').length>36)m--;return R(m<n.length?n.slice(0,m).join(', ')+' + '+(n.length-m)+' more':listText(n))}
   return R('Borders '+listText(n.slice(0,6))+(n.length>6?' and '+(n.length-6)+' more':''))}
 // the easy card (always the last of the six) can only be opened when the other five are open (Héctor 2026-12-07)
 const cardLocked=(q,key)=>key===q.cd[5]&&q.o.length<5;
+// the clue just opened turns over once, like a card (Héctor 2026-12-09), not again on the next render
+let flipped='';const flipNow=(q,k)=>{const id=q.c+':'+k+':'+q.k;if(flipped===id)return false;flipped=id;return true};
 function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1];
-  const grid=auto?'':`<div class="pick">${q.cd.map(k=>`<button class="pk${open.includes(k)?' open':''}${cardLocked(q,k)?' locked':''}" data-card="${k}"${open.includes(k)||cardLocked(q,k)?' disabled':''}><i>${cardLocked(q,k)?'🔒':CARDS[k][0]}</i>${CARDS[k][1]}<small>${open.includes(k)?'open':cardLocked(q,k)?'open it last':'tap to open'}</small></button>`).join('')}</div>`;
+  if(!auto||q.g4){const order=q.g4?q.cd:open.concat(q.cd.filter(k=>!open.includes(k)));   // the ladder: in its order; the cards: the open ones first, in the order you opened them
+    return `<ol class="cl2">${order.map(k=>{const o=open.includes(k),lk=!o&&(q.g4||cardLocked(q,k)),x=o?cardClue(q,k):null,th=k==='map1'?0:THEMES.findIndex(t=>t.includes(k)),fl=o&&k===last&&q.st==='play'&&flipNow(q,k);
+      return `<li class="r${o?' open':''}${o&&k===last&&q.st==='play'?' new':''}${fl?' flip':''}${lk?' lk':''}" style="--tc:${TCOL[th<0?5:th]}"${o||lk?'':` data-card="${k}" role="button" tabindex="0"`}><i>${q.g4&&k==='obv'?'👥':CARDS[k][0]}</i><span class="t"><span>${(q.g4&&LAD_LBL[k]||CARDS[k][1])+(q.g4&&o&&k===q.cd[0]&&k!=='map1'?' · '+conti(cByCode[q.c]):'')}</span>${o?(x.main?`<b>${esc(x.main)}</b>`:'')+(x.sub?`<small>${esc(x.sub)}</small>`:'')+(x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''):''}</span>${o?'':lk?(q.g4?'<em>🔒</em>':'<em>🔒 Last</em>'):'<span class="go">Open</span>'}</li>`}).join('')}</ol>`}
+  const grid='';
   const list=open.length?`<ol class="clues">${open.map(k=>{const x=cardClue(q,k);return `<li class="clue${k===last&&q.st==='play'?' new':''}"><span class="ci">${x.ico}</span><span class="ct"><span>${x.lab}</span>${x.main?`<b>${esc(x.main)}</b>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''}</span></li>`}).join('')}</ol>`
     :'<p class="locked">Open your first card to get a clue.</p>';
   return grid+list}
@@ -369,7 +416,7 @@ function bindAnswer(q,onPick){
 function answer(q,code){Geomingo.stat('start');if(code===q.c){q.st='right';return 'right'}
   q.tries.push(code);if(q.k>=CLUES){q.st='wrong';return 'out'}q.k++;return 'wrong'}
 // ask for the next clue without answering; with all five open, "I don't know" lets the traveller go
-function nextClue(q){if(q.st!=='play')return;if(q.g3&&!AUTO()){q.st='wrong';return}if(q.k<CLUES)q.k++;else q.st='wrong'}
+function nextClue(q){if(q.st!=='play')return;if(q.g3&&!q.g4&&!AUTO()){q.st='wrong';return}if(q.k<CLUES)q.k++;else q.st='wrong'}
 // a card chosen by the player: the first one is free, every next one takes a step off (never past the last step)
 function openCard(q,key){if(q.st!=='play'||!q.g3||q.o.includes(key)||!q.cd.includes(key)||cardLocked(q,key))return;if(q.o.length&&q.k<CLUES)q.k++;q.o.push(key)}
 const tk=Geomingo.tk;
@@ -397,8 +444,11 @@ function playHTML(G){let h=deskHTML(G);
   if(G.left!=null)return `<div class="play">${h}${leftHTML(G,G.left)}</div>`;
   if(G.over)return `<div class="play">${h}</div>`;
   const q=G.qs[G.sel],more=CLUES-q.k;
+  if(q.g4){
+    return `<div class="play">${h}<div class="cl-head"><span>Clue ${q.k} of ${CLUES}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<button class="nextbtn" id="nextclue">${more?'Next clue ↓':'I don\'t know'}</button>`+
+    (q.tries.length?`<p class="missed"><b>✗ Not ${q.tries.map(c=>esc(cByCode[c].n)).join(', not ')}.</b></p>`:'')+answerBoxHTML(q)+giveUpHTML()+'</div>'}
   if(q.g3&&!AUTO()){const none=!q.o.length;
-    return `<div class="play">${h+cardsHTML(q)}<div class="worth"><span>Worth <b>${worth(q)} ${unit(G,worth(q))}</b> now. Each new card or wrong answer lowers it.</span><button class="linkbtn" id="nextclue">I don't know</button></div>`+
+    return `<div class="play">${h}<div class="cl-head"><span>${none?'First clue is free':'Your clues'}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<div class="worth"><span>Each new clue or wrong answer lowers it.</span><button class="linkbtn" id="nextclue">I don't know</button></div>`+
     (q.tries.length?`<p class="missed"><b>✗ Not ${q.tries.map(c=>esc(cByCode[c].n)).join(', not ')}.</b><span>Now worth ${worth(q)}.</span></p>`:'')+(none?'':answerBoxHTML(q))+giveUpHTML()+'</div>'}
   h+=(q.g3?cardsHTML(q):cluesHTML(q))+
     `<div class="locked">${more?'🔒 '+more+' more clue'+(more===1?'':'s')+' locked':'All five clues are open'}<button class="linkbtn" id="nextclue">${more?'Next clue':'I don\'t know'}</button></div>`+
@@ -466,7 +516,7 @@ Geomingo.account.onChange((why,typing)=>{if(why==='adopt'&&D&&D.mode==='daily'&&
 function openDaily(){D=dailyGame();query='';view='daily';render();window.scrollTo(0,0)}
 function ticketHTML(G,mode){const lf=G.left!=null,i=lf?G.left:G.sel,q=G.qs[i];
   const m=lf?(q.st==='right'?['happy','Stamped.','Tap Next traveller when you are ready.']:['sad','Not this time.','Tap Next traveller when you are ready.'])
-    :[G.qs.some(x=>x.st!=='play')||q.k>1||(q.o&&q.o.length)?'think':'pass','A traveller at the desk.','Open a card, read the clue and name the country. Every new card lowers the '+(mode==='daily'||mode==='archive'?'km':'points')+'.'];
+    :[G.qs.some(x=>x.st!=='play')||q.k>1||(q.o&&q.o.length)?'think':'pass','A traveller at the desk.',(q.g4?'Read the clue and name the country. Every new clue lowers the ':'Open a card, read the clue and name the country. Every new card lowers the ')+(mode==='daily'||mode==='archive'?'km':'points')+'.'];
   return Geomingo.ticket(Geomingo.hello(m[0],m[1],m[2]),
     tk('Traveller',esc(mode==='online'?RACE.me():Geomingo.traveller()),'tk-name')+tk('Desk',(i+1)+'/'+G.qs.length)+tk(mode==='daily'||mode==='archive'?'km':'Points',pointsOf(G),'tk-pts')+tk('Worth',lf?(q.st==='right'?'+'+worth(q):'0'):'+'+worth(q),'tk-pts'),{mode,num:G.num})}
 function dailyHTML(){const arch=D.mode==='archive';let h=header('Customs',(arch?'Archive ':'Daily ')+Geomingo.archNo(D.num));
@@ -510,18 +560,18 @@ function myStatsHTML(){const h=load('cu-hist',{}),so=load('cu-solo',null)||{n:0}
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cu-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
-const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules${todayKey()<NEW_UNTIL?'<b class="newtag">NEW</b>':''}</span><p class="hint">Name each traveller's country. Each has six cards face down: you choose which to open. Fewer cards, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
+const quickRules=()=>`<section class="panel qrules"><span class="label">Quick rules${todayKey()<NEW_UNTIL?'<b class="newtag">NEW</b>':''}</span><p class="hint">Name each traveller's country. Five clues, one at a time, from hard to easy. Fewer clues, more ${view==='train'?'points':'km'}: ${G0()&&!isNew(G0())?'20, 19, 18, 17, 16':'20, 15, 10, 5, 3'}.<button type="button" class="qhelp">How to play</button></p></section>`;
 function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Five travellers come to the customs desk, one at a time. Name the country each one comes from.</li>
-  <li>Each has six cards face down, and the cards change with every country: the map, numbers, cities and landmarks, food and celebrations, famous people, and an easy one (the flag) that you can only open last. You choose which to open.</li>
+  <li>Each hands over five clues, one at a time, from hard to easy, and they change with every country: first a hard one (the map, money or language, a fun fact, the size), then culture (food, celebrations, inventions, cities), places and history, famous people, and last an easy one (the flag, the neighbours or the capital).</li>
   <li>Only the 197 independent countries, never territories.</li></ul>
   <h3>How to play</h3><ul>
   <li>Tap <b>Type a country…</b>, start typing and tap the country in the list. Names in English, one per country (United Kingdom, not UK). Accents and capitals don't matter.</li>
-  <li>The first card is free. Every next card, and every wrong answer, lowers what the traveller is worth.</li>
-  <li><b>I don't know</b> lets the traveller go. <b>Give up</b> ends the game.</li></ul>
+  <li><b>Next clue</b> opens the next one, and so does a wrong answer. Every new clue lowers what the traveller is worth.</li>
+  <li>With all five open, <b>I don't know</b> lets the traveller go. <b>Give up</b> ends the game.</li></ul>
   <h3>Points</h3><ul>
-  <li>Worth <b>20</b> with the first card, then 15, 10, 5, 3 as cards and wrong answers add up (3 is the least). Missed: 0.</li>
-  <li>All five: up to 100. <b>Perfect game</b> (all with 1 card, no wrong answer): +20.</li></ul>
+  <li>Worth <b>20</b> with the first clue, then 15, 10, 5, 3 with the second to the fifth (3 is the least). Missed: 0.</li>
+  <li>All five: up to 100. <b>Perfect game</b> (all with 1 clue, no wrong answer): +20.</li></ul>
   <h3>Modes</h3><ul>
   <li><b>Daily</b>: five travellers, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
@@ -603,7 +653,7 @@ function bind(){
   app.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>playArchive(b.dataset.arch));
   const G=TV?T:view==='daily'?D:null;
   app.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>{const q=G&&G.qs[+b.dataset.tv];if(q&&q.st!=='play')toast(cByCode[q.c].n+(q.st==='right'?' · +'+worth(q):''))});
-  app.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{if(!G||G.over)return;openCard(G.qs[G.sel],b.dataset.card);if(!TV)dailySave();render()});
+  app.querySelectorAll('[data-card]').forEach(b=>{b.onclick=()=>{if(!G||G.over)return;openCard(G.qs[G.sel],b.dataset.card);if(!TV)dailySave();render()};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
   const TURNS=view==='room'&&RACE.turns();
   if($('nextclue'))$('nextclue').onclick=TURNS?roomPass:TV?trainNextClue:dailyNextClue;
   if($('nexttv'))$('nexttv').onclick=()=>TV?nextTraveller(T):nextTraveller(D,dailySave);
