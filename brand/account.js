@@ -477,20 +477,20 @@ const DIST={},DG={},distRef={},bucketOf=km=>km>100?11:Math.min(10,Math.floor(km/
 const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'citygrid'};
 const distBusy={};
 // the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
-function distPut(id){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
+function distPut(id,small){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
   distBusy[id]=1;const km=+((G.geo().today||{})[id])||0;
-  // a player without an account also leaves the exact km (dg/<day>/<game>/<random key> = km), so the list can show "Guest traveller · 87 km"; nobody is named
-  if(who()===null)db.ref('dg/'+k+'/'+id).push(Math.min(120,Math.max(0,Math.round(km)))).catch(()=>{});
+  // a player without an account also leaves the exact km (dg/<day>/<game>/<random key> = km), so the list can show "Guest traveller · 4/5 · 87 km" (t = the small text of a signed-in row: answers and +20); nobody is named
+  if(who()===null){const kk=Math.min(120,Math.max(0,Math.round(km)));db.ref('dg/'+k+'/'+id).push(small?{k:kk,t:String(small).slice(0,12)}:kk).catch(()=>{})}
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
   distRef[id].on('value',s=>{const v=s.val()||{},b=[];for(let i=0;i<=11;i++)b.push(+v['b'+i]||0);DIST[id]={date:k,b};
     const c=json('gm-distc');put('gm-distc',{d:k,c:Object.assign(c&&c.d===k?c.c:{},{[id]:b})});changed('dist')},()=>{});
-  db.ref('dg/'+k+'/'+id).on('value',s=>{DG[id]={date:k,km:Object.values(s.val()||{}).map(x=>+x).filter(x=>x>=0&&x<=120)};changed('dist')},()=>{})}
+  db.ref('dg/'+k+'/'+id).on('value',s=>{DG[id]={date:k,km:Object.values(s.val()||{}).map(x=>x&&typeof x==='object'?{k:+x.k,t:typeof x.t==='string'?x.t:''}:{k:+x,t:''}).filter(x=>x.k>=0&&x.k<=120)};changed('dist')},()=>{})}
 // the last counts seen on this device: the card shows at once and is corrected when Firebase answers
 function distCached(id){if(DIST[id]&&DIST[id].date===T())return;const c=json('gm-distc');if(c&&c.d===T()&&c.c&&Array.isArray(c.c[id])&&c.c[id].length===12)DIST[id]={date:c.d,b:c.c[id]}}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
-function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id)}
+function curveHTML(id,inner,small){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id,small)}
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);
   // under 5 players: the pioneer card, never the old list. #N = the order in which players finished today (guests included)
   if(tot<5){const pk=Math.min(120,+((G.geo().today||{})[id])||0),u0=who();
@@ -507,19 +507,19 @@ function curveHTML(id,inner){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(i
 // players without an account have no row, but the bars count them: this adds them to a ranking as guest rows (exact km if they left it, else the bar's 10-km range). real = the signed-in rows, kmOf = their km. Used by every game.
 function withGuests(g,real,kmOf){const D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.b:null;if(!b)return real;
     const n=Array(12).fill(0);real.forEach(r=>{n[bucketOf(kmOf(r))]++});const out=real.map(r=>({k:kmOf(r),r}));
-    const E=DG[DISTID[g]||g];((E&&E.date===T()&&E.km)||[]).forEach(km=>{const j=bucketOf(km);if(n[j]<b[j]){n[j]++;out.push({k:km,r:{guest:1,km}})}});
+    const E=DG[DISTID[g]||g];((E&&E.date===T()&&E.km)||[]).forEach(x=>{const km=x.k,j=bucketOf(km);if(n[j]<b[j]){n[j]++;out.push({k:km,r:{guest:1,km,t:x.t}})}});
     b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
     return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)}
-function guestRowHTML(r,k){return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq"></span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>'}
-function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],cv0=curveHTML(g),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
+function guestRowHTML(r,k){return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq">'+esc(r.t||'')+'</span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>'}
+function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],gt=u===null&&ADAPT[g]&&ADAPT[g].today(),sm=gt&&o.score?(()=>{try{return o.score(gt.r)[1]}catch(e){return ''}})():'',cv0=curveHTML(g,'',sm),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
   if(cv0.includes('pn-t'))return cv0;
-  const wrap=inner=>curveHTML(g,inner);
+  const wrap=inner=>curveHTML(g,inner,sm);
   if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
   const me=meId(),sc=o.score||(r=>[String(r.s),'']);
   // players without an account have no name or row, but the bars count them: they join the list as "Guest traveller".
   // Only the bars know them, so the km is exact for 100 and 120 and a 10-km range below (90–99 km)
   const rows=withGuests(g,sorted(g),r=>rankPts(g,r)),i=rows.findIndex(r=>r.id===me);
-  const row=(r,k)=>{if(r.guest)return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq"></span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>';const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
+  const row=(r,k)=>{if(r.guest)return guestRowHTML(r,k);const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
   const list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
   const foot=!u?'<button class="primary" data-gm-signin>'+'Sign in to see the ranking'+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
     :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':'';

@@ -30,7 +30,10 @@
         "$g": {
           "$p": {
             ".write": "$date.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && $g.matches(/^[a-z0-9]{1,20}$/) && $p.matches(/^[A-Za-z0-9_-]{20}$/) && !data.exists()",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0"
+            ".validate": "(newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0) || newData.hasChildren(['k'])",
+            "k": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120 && newData.val() % 1 === 0" },
+            "t": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "$other": { ".validate": false }
           }
         }
       }
