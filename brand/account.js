@@ -511,21 +511,22 @@ function withGuests(g,real,kmOf){const D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.
     b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
     return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)}
 function guestRowHTML(r,k){return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq">'+esc(r.t||'')+'</span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>'}
-function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],gt=u===null&&ADAPT[g]&&ADAPT[g].today(),sm=gt&&o.score?(()=>{try{return o.score(gt.r)[1]}catch(e){return ''}})():'',cv0=curveHTML(g,'',sm),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
+function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],gt=u===null&&ADAPT[g]&&ADAPT[g].today(),sm=gt&&o.score?(()=>{try{return o.score(gt.r)[1]}catch(e){return ''}})():'',cv0=curveHTML(g,'',sm),title=o.title||"Best 5 today";if(!cv0)return '';
   if(cv0.includes('pn-t'))return cv0;
   const wrap=inner=>curveHTML(g,inner,sm);
   if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
   const me=meId(),sc=o.score||(r=>[String(r.s),'']);
-  // players without an account have no name or row, but the bars count them: they join the list as "Guest traveller".
-  // Only the bars know them, so the km is exact for 100 and 120 and a 10-km range below (90–99 km)
-  const rows=withGuests(g,sorted(g),r=>rankPts(g,r)),i=rows.findIndex(r=>r.id===me);
-  const row=(r,k)=>{if(r.guest)return guestRowHTML(r,k);const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+(k+1)+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'};
-  const list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
-  const foot=!u?'<button class="primary" data-gm-signin>'+'Sign in to see the ranking'+'</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
-    :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':'';
-  // a guest with the curve sees the curve and a blurred list: the names are for signed-in players
-  return wrap('<span class="label">'+esc(title)+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+
-    (rows.length?(u===null?'<div class="lbblur"><ol class="lbl">'+rows.slice(0,3).map(row).join('')+'</ol></div>':'<ol class="lbl">'+list+'</ol>')+(o.how?'<p class="hint">'+esc(o.how)+'</p>':''):'<p class="hint">Nobody in today\'s ranking yet.</p>')+foot)}
+  // the list itself is drawn by rankCard, the same code Countries and Capitals use
+  return rankCard(g,{sm,title,how:o.how,real:sorted(g),kmOf:r=>rankPts(g,r),isMe:r=>r.id===me,blur:u===null,
+    row:r=>{const [a,b]=sc(r);return '<li class="'+(r.id===me?'me':'')+'"><span class="rk">'+r.k+'</span><span class="nm">'+esc(nameOf(r.id,r.name))+'</span><span class="sq">'+esc(b)+'</span><span class="pt">'+esc(a)+'</span></li>'},
+    foot:i=>!u?'<button class="primary" data-gm-signin>Sign in to see the ranking</button>'+(ADAPT[g]&&ADAPT[g].today()?'<p class="hint">Your result is added when you sign in.</p>':'')
+      :i<0?'<p class="hint">Your result joins the ranking when you finish today\'s '+esc(o.what||'game')+' signed in. Only your first try counts.</p>':''})}
+// ONE "Best 5 today" card for all 9 games: bars + list. o = {sm, title, how, real (signed-in rows), kmOf, isMe, blur (guest: blurred top 3), row(r) with r.k = place, foot(i)}
+function rankCard(g,o){const n=5,rows=withGuests(g,o.real,o.kmOf),i=rows.findIndex(o.isMe),
+    row=(r,k)=>r.guest?guestRowHTML(r,k):o.row(Object.assign({},r,{k:k+1})),
+    list=rows.slice(0,n).map(row).join('')+(i>=n?'<li class="gap">…</li>'+row(rows[i],i):'');
+  return curveHTML(g,'<span class="label">'+esc(o.title||'Best 5 today')+(i>=0?'<b>You: #'+(i+1)+'</b>':'')+'</span>'+
+    (rows.length?(o.blur?'<div class="lbblur"><ol class="lbl">'+rows.slice(0,3).map(row).join('')+'</ol></div>':'<ol class="lbl">'+list+'</ol>')+(o.how?'<p class="hint">'+esc(o.how)+'</p>':''):'<p class="hint">Nobody in today\'s ranking yet.</p>')+o.foot(i),o.sm||'')}
 
 /* ---- the ranking visas of the GeoPass (Gold medal, First to arrive, Fastest of the day…) ----
    For every daily you played, once its day is over, that day's whole ranking is read once and what you did in it is kept
@@ -756,6 +757,6 @@ G.acctHTML=acctHTML;G.openMenu=openMenu;G.openFaq=openFaq;G.openCredits=openCred
 // ready/user: known for sure, or the last account seen on this device until Firebase answers (wasSignedIn: that last one)
 G.account={get ready(){return who()!==undefined},get user(){return who()||null},get name(){return name},
   wasSignedIn:!!(LAST&&LAST.u),get trial(){return trialState()},trialLine,google,
-  signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,curveHTML,withGuests,guestRowHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
+  signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,rankCard,curveHTML,withGuests,guestRowHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
