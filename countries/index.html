@@ -51,8 +51,8 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612052150"></script>
-<script src="daily.js?v=202612081800"></script>
+<script src="../data/countries.js?v=202612091930"></script>
+<script src="daily.js?v=202612091930"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
@@ -174,6 +174,28 @@ add('geo2','Has a peak over 5,000 m',inList('geo_5000'));
 // and daily grids before that day keep them (setAll), so those days stay exactly as they were.
 const ONLY_COUNTRIES_FROM='2026-11-10';
 const oldDay=key=>!!key&&key<ONLY_COUNTRIES_FROM;
+// ---- more categories (Héctor, 9 Dec 2026): added at the end so the numbers of the older categories never change ----
+const CURW=w=>c=>c.cu.some(u=>(DATA.curname[u]||'').toLowerCase().split(/[ ,]/).includes(w));
+[['franc','Currency called "franc"'],['peso','Currency called "peso"'],['dinar','Currency called "dinar"'],['rupee','Currency called "rupee"']].forEach(([w,l])=>add('money',l,CURW(w)));
+add('money','Uses the US dollar',c=>c.cu.includes('USD'));
+add('geo','Highest point over 4,000 m',c=>V('elev',c)>4000);
+add('people','Over 300 people per km²',c=>c.a>0&&POP(c)/c.a>300);
+add('people','Under 20 people per km²',c=>c.a>0&&POP(c)/c.a<20);
+add('people','Population over 200 million',c=>POP(c)>2e8);
+add('flagc','No white on the flag',c=>!EXTRA.flag_white.includes(c.c));
+add('flagc','No blue on the flag',c=>!EXTRA.flag_blue.includes(c.c));
+add('geo','Area over 500,000 km²',c=>c.a>5e5);
+add('dev','GDP per person over $20,000',c=>V('gdp',c)>20000);
+add('geo','Centre north of 55°N',c=>c.lat>55);
+[['flag_hstripes','Flag has horizontal stripes'],['flag_vstripes','Flag has vertical stripes'],['flag_triangle','Flag has a triangle'],['flag_diagonal','Flag has a diagonal stripe'],['flag_bird','Flag has a bird'],['flag_text','Flag has writing'],['flag_weapon','Flag has a weapon']].forEach(([k,l])=>add('flagd',l,inList(k)));
+[['ocean_atl','Coast on the Atlantic Ocean'],['ocean_pac','Coast on the Pacific Ocean'],['ocean_ind','Coast on the Indian Ocean']].forEach(([k,l])=>add('ocean',l,inList(k)));
+[['geo_cancer','Crossed by the Tropic of Cancer'],['geo_capricorn','Crossed by the Tropic of Capricorn']].forEach(([k,l])=>add('geo2',l,inList(k)));
+[['riv_danube','On the Danube'],['riv_rhine','On the Rhine'],['riv_mekong','On the Mekong'],['riv_nile','In the Nile basin'],['mt_alps','Has part of the Alps'],['mt_andes','Has part of the Andes'],['mt_himalaya','Has part of the Himalayas']].forEach(([k,l])=>add('nature',l,inList(k)));
+[['ind_fr','Independence from France'],['ind_pt','Independence from Portugal'],['ind_1990','Independent since 1990'],['pol_yugo','Former Yugoslavia']].forEach(([k,l])=>add('hist',l,inList(k)));
+[['pol_oecd','OECD member'],['pol_federal','Federal country']].forEach(([k,l])=>add('pol',l,inList(k)));
+add('cap','Moved its capital after 1950',inList('cap_moved'));
+[['sp_eurowin','Won Eurovision'],['sp_wwc','Played the women\'s World Cup'],['sp_wintermedal','Won a Winter Olympic medal']].forEach(([k,l])=>add('sport2',l,inList(k)));
+[['unesco10','10+ UNESCO World Heritage sites'],['unesco30','30+ UNESCO World Heritage sites']].forEach(([k,l])=>add('culture',l,inList(k)));
 CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=>!!k.test(c));OLD_RULES=false;k.setPre=C.map(c=>!c.t&&!!k.test(c))});
   dataAsBefore(()=>{k.setMid=C.map(c=>!c.t&&!!k.test(c))},1);
   dataAsBefore(()=>{k.setV2=C.map(c=>!c.t&&!!k.test(c))},2);OLD_VAT=false;
@@ -191,8 +213,58 @@ const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". P
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
 const CAPNOTE='Source: Wikipedia, "List of largest cities" (urban area column, Demographia) for the 29 capitals over 5 million people (for Delhi, the urban area of Delhi); Wikipedia, "List of national capitals by population" for the other capitals. Countries with a disputed or moving capital (Sri Lanka, Eswatini, Equatorial Guinea, Western Sahara, Montserrat, Tokelau) never count in capital categories.';
 const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coast", "Czechia", "DR Congo"). Spaces, hyphens and accents are ignored.';
+// the "i" text of the categories added on 9 Dec 2026
+const WHS='Source: UNESCO World Heritage List (July 2026), checked against Wikipedia. Sites shared by several countries count for each of them.';
+const DESC_NEW={
+  'Currency called "franc"':'The official currency is a franc of any kind (Swiss franc, CFA franc, Rwandan franc...).',
+  'Currency called "peso"':'The official currency is a peso of any kind (Mexican, Argentine, Philippine...).',
+  'Currency called "dinar"':'The official currency is a dinar of any kind (Algerian, Serbian, Kuwaiti...). Palestine counts: it uses the Jordanian dinar.',
+  'Currency called "rupee"':'The official currency is a rupee of any kind (Indian, Pakistani, Sri Lankan...). Bhutan counts: the Indian rupee is official there too. The Indonesian rupiah does not count.',
+  'Uses the US dollar':'The US dollar is an official currency, alone or next to the country\'s own money (Ecuador, Panama, Zimbabwe...).',
+  'Highest point over 4,000 m':'The highest point is more than 4,000 metres above sea level, including peaks on a border. '+NOTE('highest points','List of elevation extremes by country'),
+  'Over 300 people per km²':'More than 300 inhabitants per km² of total area (population divided by area). '+POPNOTE,
+  'Under 20 people per km²':'Fewer than 20 inhabitants per km² of total area (population divided by area). '+POPNOTE,
+  'Population over 200 million':'Has more than 200 million inhabitants. '+POPNOTE,
+  'No white on the flag':'There is no white anywhere on the flag, not even in a star or emblem. '+FLAGNOTE,
+  'No blue on the flag':'There is no blue anywhere on the flag, not even in a star or emblem. Light blue counts as blue. '+FLAGNOTE,
+  'Area over 500,000 km²':'Total area (land and inland water) above 500,000 km², about the size of Spain or more.',
+  'GDP per person over $20,000':'Nominal GDP per person above 20,000 US dollars. '+NOTE('World Bank figures, 2025 column','List of countries by GDP (nominal) per capita'),
+  'Centre north of 55°N':'The geographic centre is north of latitude 55°N, roughly the line through Copenhagen and Moscow.',
+  'Flag has horizontal stripes':'The flag is split into two or more horizontal bands, even if a canton, triangle or band covers part of them (the USA, Czechia, the UAE). Wavy lines (Kiribati) and Y shapes (South Africa, Vanuatu) do not count. '+FLAGNOTE,
+  'Flag has vertical stripes':'The flag is split into two or more vertical bands, even if they only cover part of it (a band at the side, as on the UAE or Benin flags). Decorative patterns at the side (Belarus, Kazakhstan, Turkmenistan) do not count. '+FLAGNOTE,
+  'Flag has a triangle':'A triangle is a clear shape of its own on the flag, usually at the side next to the pole (Czechia, Cuba, Nepal\'s pennants). Areas cut by a diagonal line or by a diagonal cross (Jamaica, Grenada) and serrated edges (Bahrain, Qatar) do not count. '+FLAGNOTE,
+  'Flag has a diagonal stripe':'A stripe runs diagonally across the flag (Tanzania, DR Congo, Trinidad and Tobago). Diagonal crosses and a plain diagonal split without a stripe (Bhutan, Papua New Guinea) do not count. '+FLAGNOTE,
+  'Flag has a bird':'A bird appears on the flag, on its own or inside a coat of arms: eagles, a parrot, a crane, a quetzal, a dove... '+FLAGNOTE,
+  'Flag has writing':'Words or letters appear on the flag, including the motto on a ribbon of a coat of arms, however small (Spain\'s "Plus Ultra", Malta\'s George Cross). '+FLAGNOTE,
+  'Flag has a weapon':'A weapon appears on the flag, on its own or in a coat of arms: a sword, spear, rifle, cannon, machete or Barbados\'s trident. Axes, tools and spear-tipped flagpoles do not count. '+FLAGNOTE,
+  'Coast on the Atlantic Ocean':'Has a coast on the Atlantic Ocean or on its Caribbean Sea and Gulf of Mexico. The North Sea, the Baltic, the Mediterranean and the Black Sea do not count. Source: Wikipedia, "List of countries and territories bordering the Atlantic Ocean".',
+  'Coast on the Pacific Ocean':'Has a coast on the Pacific Ocean or on one of its seas (South China Sea, Sea of Japan, Coral Sea...). Source: Wikipedia, "Pacific Ocean", list of bordering countries.',
+  'Coast on the Indian Ocean':'Has a coast on the Indian Ocean or on the Arabian Sea, the Bay of Bengal, the Andaman Sea, the Gulf of Aden, the Gulf of Oman, the Mozambique Channel or the Timor Sea. The Red Sea and the Persian Gulf do not count.',
+  'Crossed by the Tropic of Cancer':'The Tropic of Cancer (23.4°N) crosses the country\'s land. Source: Wikipedia, "Tropic of Cancer".',
+  'Crossed by the Tropic of Capricorn':'The Tropic of Capricorn (23.4°S) crosses the country\'s land. Lines crossing only the sea do not count. Source: Wikipedia, "Tropic of Capricorn".',
+  'On the Danube':'The Danube flows through the country or along its border. Source: Wikipedia and Britannica.',
+  'On the Rhine':'The Rhine flows through the country or along its border. Source: Wikipedia and Britannica.',
+  'On the Mekong':'The Mekong flows through the country or along its border. Source: Wikipedia and Britannica.',
+  'In the Nile basin':'Part of the country drains into the Nile: the eleven countries of the Nile basin, from Burundi to Egypt. Source: Wikipedia, "Nile".',
+  'Has part of the Alps':'One of the eight Alpine countries of the Alpine Convention. Source: Wikipedia, "Alps".',
+  'Has part of the Andes':'The Andes run through the country. Source: Wikipedia, "Andes".',
+  'Has part of the Himalayas':'Part of the Himalayas lies in the country. Source: Wikipedia and Britannica, "Himalayas".',
+  'Independence from France':'An independent country that became independent from France: former colonies, protectorates (Morocco, Tunisia) and mandates (Syria, Lebanon), and Vanuatu. Source: Wikipedia, "List of national independence days".',
+  'Independence from Portugal':'An independent country that became independent from Portugal. Source: Wikipedia, "List of countries that have gained independence from Portugal".',
+  'Independent since 1990':'Became an independent country in 1990 or later: former Soviet and Yugoslav republics, Czechia and Slovakia, Namibia, Eritrea, Palau, Timor-Leste, Kosovo, South Sudan. Russia and Serbia (which kept the old state\'s place) and countries that merged (Germany, Yemen) do not count.',
+  'Former Yugoslavia':'One of the seven countries that were part of Yugoslavia.',
+  'OECD member':'A member of the OECD, the Organisation for Economic Co-operation and Development (38 members). Source: Wikipedia, "OECD".',
+  'Federal country':'A federation: states or provinces share power with the central government. Source: Wikipedia, "Federation".',
+  'Moved its capital after 1950':'The country moved its capital to another city after 1950 (Brazil to Brasília, Nigeria to Abuja, Kazakhstan to Astana...).',
+  'Won Eurovision':'Has won the Eurovision Song Contest at least once, up to Bulgaria\'s win in 2026. Yugoslavia\'s win does not count. Source: Wikipedia, "List of Eurovision Song Contest winners".',
+  'Played the women\'s World Cup':'Has played at least one women\'s FIFA World Cup finals, up to 2023. England and Scotland count as the United Kingdom. Source: Wikipedia, "National team appearances in the FIFA Women\'s World Cup".',
+  'Won a Winter Olympic medal':'Has won at least one medal at the Winter Olympics, up to the 2026 Games. Medals won as part of a former team (Soviet Union, East Germany...) are not added. Source: Wikipedia, "All-time Olympic Games medal table".',
+  '10+ UNESCO World Heritage sites':'Has 10 or more UNESCO World Heritage sites. '+WHS,
+  '30+ UNESCO World Heritage sites':'Has 30 or more UNESCO World Heritage sites. '+WHS
+};
 function describe(k){
   const L=k.label;let m;
+  if(DESC_NEW[L])return DESC_NEW[L];
   if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the country.','Asia':' Countries between two continents follow the usual continent of the country.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
   if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+(m[1]==='France'?' The borders of France\'s lands overseas count too: Brazil and Suriname (French Guiana) and the Netherlands (Saint Martin).':'');
   const D={
@@ -319,6 +391,14 @@ const SHORT0={'Coastline over 10,000 km':'Coast over 10,000 km','Coastline under
   'Population over 50 million':'50M+ people','Population under 1 million':'Under 1M people','Population under 100,000':'Under 100K people','Area over 2 million km\u00B2':'Over 2M km\u00B2','Area under 1,000 km\u00B2':'Under 1,000 km\u00B2','Exactly 2 land neighbours':'2 neigh\u00ADbours','3 or 4 land neighbours':'3\u20134 neigh\u00ADbours','Capital starts with B':'Capital: B\u2026','Capital starts with M':'Capital: M\u2026','Capital starts with P':'Capital: P\u2026','Capital starts with S':'Capital: S\u2026','Capital over 1 million people':'Capital 1M+ people','Capital under 100,000 people':'Capital under 100K','Capital is not the largest city':'Capital not largest city',
   'Landlocked':'Land\u00ADlocked','Has 5+ land neighbours':'5+ neigh\u00ADbours','Exactly 1 land neighbour':'Only 1 neigh\u00ADbour','In North or Central America':'In N. & Central America','Island nation (no land borders)':'Island nation','Centre south of the Equator':'South of the Equator','Centre in the tropics':'In the tropics','Centre north of 45°N':'North of 45°N','Area over 1 million km²':'Over 1M km²','Area under 30,000 km²':'Under 30,000 km²','Population over 100 million':'100M+ people','Name has 5 letters or fewer':'Name ≤ 5 letters','Name has 10+ letters':'Name 10+ letters','Starts and ends with the same letter':'Same first & last letter','Currency called "dollar"':'Uses a dollar','Capital starts like its country':'Capital, same initial','Capital name has 2+ words':'2-word capital'};
 Object.assign(SHORT,SHORT0);
+Object.assign(SHORT,{'Currency called "franc"':'Currency: franc','Currency called "peso"':'Currency: peso','Currency called "dinar"':'Currency: dinar','Currency called "rupee"':'Currency: rupee','Uses the US dollar':'Uses US dollar',
+  'Highest point over 4,000 m':'Peak over 4,000 m','Over 300 people per km²':'300+ people per km²','Under 20 people per km²':'Under 20 per km²','Population over 200 million':'200M+ people','No white on the flag':'No white in flag','No blue on the flag':'No blue in flag',
+  'Area over 500,000 km²':'Over 500,000 km²','GDP per person over $20,000':'GDP/person over $20K','Centre north of 55°N':'North of 55°N','Flag has horizontal stripes':'Flag: horizontal stripes','Flag has vertical stripes':'Flag: vertical stripes','Flag has a triangle':'Flag: triangle',
+  'Flag has a diagonal stripe':'Flag: diagonal stripe','Flag has a bird':'Flag: bird','Flag has writing':'Flag: writing','Flag has a weapon':'Flag: weapon','Coast on the Atlantic Ocean':'Atlantic coast','Coast on the Pacific Ocean':'Pacific coast','Coast on the Indian Ocean':'Indian Ocean coast',
+  'Crossed by the Tropic of Cancer':'Tropic of Cancer','Crossed by the Tropic of Capricorn':'Tropic of Capri\u00ADcorn','Has part of the Alps':'In the Alps','Has part of the Andes':'In the Andes','Has part of the Himalayas':'In the Hima\u00ADlayas','Independence from France':'Indep. from France',
+  'Independence from Portugal':'Indep. from Portugal','Independent since 1990':'Indep. since 1990','Former Yugoslavia':'Ex-Yugo\u00ADslavia','OECD member':'OECD','Federal country':'Federal country','Moved its capital after 1950':'Capital moved since 1950',
+  'Won Eurovision':'Won Euro\u00ADvision','Played the women\'s World Cup':'Women\'s World Cup','Won a Winter Olympic medal':'Winter Olympic medal','10+ UNESCO World Heritage sites':'10+ UNESCO sites','30+ UNESCO World Heritage sites':'30+ UNESCO sites'});
+
 CATS.forEach(k=>{k.desc=EUT(describe(k));k.short=EUT(SHORT[k.label]||k.label.replace(/^Official language: /,'Official: '))});
 const POOL = CATS.filter(k=>k.count>=4);
 
@@ -353,7 +433,7 @@ function famOK(list){const f={};for(const k of list){f[k.fam]=(f[k.fam]||0)+1;if
 // every category has the same chance of being picked (a family of 1 no longer means that category shows up all the time);
 // WILD categories fit almost anything, so the search kept choosing them: they get half the chance.
 // AVOID (labels) is only used when building the daily grids, to keep a category from coming back too soon
-const RARE=new Set(['sea','border','sport','geo2','pol']);
+const RARE=new Set(['sea','border','sport','geo2','pol','nature']);
 const WILD=new Set(['Drives on the left','Independence from the UK']);
 let AVOID=null;
 let FAMS=null;
@@ -362,6 +442,10 @@ function famsFor(){if(!FAMS){const pool=POOL.filter(k=>!/^Name starts with/.test
 // CATW evens out the search: categories that fit with almost anything were kept far more often than narrow ones
 // (a border, a small sea), so each has a weight measured over 4,000 Normal 4 × 4 grids (labels missing here weigh 1).
 const CATW={"3 or 4 land neighbours":0.12,"Name ends in \"-ia\"":0.12,"Name has 10+ letters":0.12,"Name of 2+ words":0.12,"Flag has green":0.12,"Flag has yellow or gold":0.12,"No red on the flag":0.12,"Flag of exactly 2 colours":0.12,"Flag of exactly 3 colours":0.12,"Flag has a star":0.12,"Independence from the UK":0.12,"Flag has blue":0.13,"Drives on the left":0.13,"Name has 5 letters or fewer":0.13,"Commonwealth member":0.13,"Played the men's World Cup":0.14,"Official language: English":0.14,"Flag has black":0.14,"Flag has a coat of arms or seal":0.15,"Monarchy":0.15,"Capital over 1 million people":0.15,"Capital starts like its country":0.15,"Capital starts with B":0.16,"Capital is not the largest city":0.17,"Has a metro system":0.17,"Has 5+ land neighbours":0.17,"Life expectancy over 80":0.18,"Official language: French":0.19,"Forest covers over 60%":0.19,"Centre in the tropics":0.19,"Exactly 2 land neighbours":0.2,"Centre south of the Equator":0.2,"Median age over 40":0.21,"Landlocked":0.21,"In Asia":0.22,"Never won an Olympic medal":0.22,"Forest covers under 5%":0.22,"Area under 30,000 km²":0.22,"Over 90% urban population":0.24,"Capital name has 2+ words":0.24,"Island nation (no land borders)":0.27,"Currency called \"dollar\"":0.27,"Highest point under 500 m":0.28,"Flag has an animal":0.29,"Took part in Eurovision":0.33,"Centre north of 45°N":0.36,"Area over 1 million km²":0.36,"Population over 50 million":0.37,"Capital starts with M":0.37,"Has a peak over 5,000 m":0.38,"In North or Central America":0.39,"Population under 1 million":0.39,"Very high development (HDI 0.9+)":0.4,"In Europe":0.41,"Capital starts with S":0.41,"GDP per person over $50,000":0.44,"Land borders over 5,000 km":0.46,"100+ Olympic medals":0.47,"In Africa":0.5,"Coast on the Mediterranean":0.5,"Exactly 1 land neighbour":0.55,"Has nuclear power plants":0.57,"Flag has a cross":0.6,"Most corrupt (CPI under 25)":0.64,"Coast on the Caribbean Sea":0.66,"Uses the euro":0.75,"Area under 1,000 km²":0.79,"Capital starts with P":0.85,"Independence from Spain":0.86,"NATO member":0.92,"Hosts a Formula 1 race (2026)":0.95};
+// the categories added on 9 Dec 2026 that fit many countries get a smaller weight too, like the older wide ones
+['Flag has horizontal stripes','No blue on the flag','No white on the flag','Coast on the Atlantic Ocean','Coast on the Pacific Ocean','Highest point over 4,000 m','Area over 500,000 km²',
+ 'GDP per person over $20,000','OECD member','Played the women\'s World Cup','Won a Winter Olympic medal','10+ UNESCO World Heritage sites','Flag has vertical stripes'].forEach(l=>CATW[l]=0.25);
+['Under 20 people per km²','Over 300 people per km²','Independence from France','Independent since 1990','Won Eurovision','Federal country','Coast on the Indian Ocean'].forEach(l=>CATW[l]=0.5);
 const catWeight=k=>AVOID&&AVOID.has(k.label)?0:(CATW[k.label]||1)*(WILD.has(k.label)?0.5:1);
 function pickCat(r){const P=famsFor().pool;let t=0;for(const k of P)t+=catWeight(k);let x=r()*t;
   for(const k of P){x-=catWeight(k);if(x<0)return k}return P[P.length-1]}
@@ -425,6 +509,8 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
         <dd>From Wikipedia (CC BY-SA 4.0), downloaded in October 2026: coastline lengths from the CIA World Factbook (<a href="https://en.wikipedia.org/wiki/List_of_countries_by_length_of_coastline" target="_blank" rel="noopener">list</a>); <a href="https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country" target="_blank" rel="noopener">highest points</a>; <a href="https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_land_borders" target="_blank" rel="noopener">land border lengths</a>; <a href="https://en.wikipedia.org/wiki/List_of_countries_by_forest_area" target="_blank" rel="noopener">forest cover</a>; <a href="https://en.wikipedia.org/wiki/All-time_Olympic_Games_medal_table" target="_blank" rel="noopener">all-time Olympic medals</a> up to the 2026 Winter Games; <a href="https://en.wikipedia.org/wiki/National_team_appearances_in_the_FIFA_World_Cup" target="_blank" rel="noopener">World Cup appearances</a> up to 2026; <a href="https://en.wikipedia.org/wiki/List_of_countries_in_the_Eurovision_Song_Contest" target="_blank" rel="noopener">Eurovision countries</a>; <a href="https://en.wikipedia.org/wiki/List_of_metro_systems" target="_blank" rel="noopener">metro systems</a>.</dd>
         <dt>Flags, seas, politics and sport</dt>
         <dd>Flag colours were measured on the flag images and then checked by eye, as were stars, crosses, coats of arms and animals. Seas, peaks, memberships (EU, NATO, Commonwealth, G20, OPEC), monarchies and sporting hosts and winners were compiled by hand from public sources and are correct as of October 2026.</dd>
+        <dt>More categories (December 2026)</dt>
+        <dd>Checked in December 2026 against Wikipedia (CC BY-SA 4.0) and a second source: oceans (<a href="https://en.wikipedia.org/wiki/List_of_countries_and_territories_bordering_the_Atlantic_Ocean" target="_blank" rel="noopener">Atlantic</a>, <a href="https://en.wikipedia.org/wiki/Pacific_Ocean" target="_blank" rel="noopener">Pacific</a>, <a href="https://en.wikipedia.org/wiki/Indian_Ocean" target="_blank" rel="noopener">Indian</a>), the <a href="https://en.wikipedia.org/wiki/Tropic_of_Cancer" target="_blank" rel="noopener">Tropic of Cancer</a> and <a href="https://en.wikipedia.org/wiki/Tropic_of_Capricorn" target="_blank" rel="noopener">Tropic of Capricorn</a> (with WorldAtlas), the Danube, Rhine, Mekong and Nile, the Alps, Andes and Himalayas (with Britannica), independence from <a href="https://en.wikipedia.org/wiki/List_of_national_independence_days" target="_blank" rel="noopener">France</a> and <a href="https://en.wikipedia.org/wiki/List_of_countries_that_have_gained_independence_from_Portugal" target="_blank" rel="noopener">Portugal</a>, <a href="https://en.wikipedia.org/wiki/OECD" target="_blank" rel="noopener">OECD</a> members, <a href="https://en.wikipedia.org/wiki/Federation" target="_blank" rel="noopener">federations</a>, <a href="https://en.wikipedia.org/wiki/List_of_Eurovision_Song_Contest_winners" target="_blank" rel="noopener">Eurovision winners</a>, <a href="https://en.wikipedia.org/wiki/National_team_appearances_in_the_FIFA_Women%27s_World_Cup" target="_blank" rel="noopener">women's World Cup teams</a> and <a href="https://en.wikipedia.org/wiki/All-time_Olympic_Games_medal_table" target="_blank" rel="noopener">Winter Olympic medals</a>. World Heritage sites from the <a href="https://whc.unesco.org/en/list/" target="_blank" rel="noopener">UNESCO World Heritage List</a> (July 2026). Flag stripes, shapes, birds, writing and weapons were checked by eye on the flags shown in the game.</dd>
         <dt>Flags</dt>
         <dd><a href="https://github.com/lipis/flag-icons" target="_blank" rel="noopener">flag-icons</a> by Panayiotis Lipiridis, under the <a href="https://github.com/lipis/flag-icons/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>.</dd>
         <dt>Fonts</dt>
