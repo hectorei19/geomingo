@@ -78,6 +78,7 @@
 @keyframes clflip{from{transform:perspective(600px) rotateX(-90deg);opacity:.3}to{transform:none;opacity:1}}
 @keyframes clglow{from{box-shadow:0 0 0 0 rgba(212,173,75,.7)}to{box-shadow:0 0 0 10px rgba(212,173,75,0)}}
 @media (prefers-reduced-motion:reduce){.cl2 .r.flip{animation:none}}
+.nextbtn{align-self:center;background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 22px;color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}   /* the ladder: one quiet button (Héctor 2026-12-09) */
 .cl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 0}
 .cl-head span{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .cl-head b{font-family:var(--mono);color:var(--gold);white-space:nowrap}
@@ -443,8 +444,8 @@ function playHTML(G){let h=deskHTML(G);
   if(G.left!=null)return `<div class="play">${h}${leftHTML(G,G.left)}</div>`;
   if(G.over)return `<div class="play">${h}</div>`;
   const q=G.qs[G.sel],more=CLUES-q.k;
-  if(q.g4){const nx=Geomingo.CL3[q.k]||0;
-    return `<div class="play">${h}<div class="cl-head"><span>Clue ${q.k} of ${CLUES}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<div class="worth"><span>${more?'Next clue: worth '+nx+'. A wrong answer opens it too.':'This is the last clue.'}</span><button class="linkbtn" id="nextclue">${more?'Next clue':'I don\'t know'}</button></div>`+
+  if(q.g4){
+    return `<div class="play">${h}<div class="cl-head"><span>Clue ${q.k} of ${CLUES}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<button class="nextbtn" id="nextclue">${more?'Next clue ↓':'I don\'t know'}</button>`+
     (q.tries.length?`<p class="missed"><b>✗ Not ${q.tries.map(c=>esc(cByCode[c].n)).join(', not ')}.</b></p>`:'')+answerBoxHTML(q)+giveUpHTML()+'</div>'}
   if(q.g3&&!AUTO()){const none=!q.o.length;
     return `<div class="play">${h}<div class="cl-head"><span>${none?'First clue is free':'Your clues'}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<div class="worth"><span>Each new clue or wrong answer lowers it.</span><button class="linkbtn" id="nextclue">I don't know</button></div>`+
