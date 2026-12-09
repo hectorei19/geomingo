@@ -37,7 +37,7 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612062140"></script>
+<script src="../brand/mingo.js?v=202612092300"></script>
 <script src="../brand/account.js?v=202612091930"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
 body.kbon .kbgu{display:flex;flex-direction:column;align-items:center;gap:14px}
 body.kbon .kbgu #src{align-self:center!important}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612052010">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612092300">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -699,7 +699,7 @@ function wrongsHTML(){const l=listById(S.list),r=ranking(l),val=Object.fromEntri
   if(S.wrong.length){const ws=S.wrong.map(c=>({c,p:placeOf(l,c)})).sort((a,b)=>(a.p||1e9)-(b.p||1e9));
     h+=`<div class="wrongs">Not in the top 10:<div class="wl">${ws.map(({c,p})=>`<span class="w"${on?` style="${pc(c)}" title="${esc(who(c))}"`:''}><b class="wr">${p?'#'+p:'–'}</b><img src="${FLAGS[c]}" alt=""><span class="wn">${esc(byCode[c].n)}</span><small>${p?esc(shortFig(l.fmt(val[c]))):noFigure(l,c)}</small></span>`).join('')}</div></div>`}
   return h}
-const quickRules=extra=>`<section class="panel qrules"><span class="label">Quick rules</span><p class="hint">Name the ten countries of the ranking, in any order. A country outside the top 10 costs one of your ${LIVES} lives. 10 ${!S||S.mode==='daily'?'km':'points'} a country.${extra||''}</p></section>`;
+const quickRules=()=>'';
 function homeHTML(){const key=todayKey(),num=dayNum(key,T10_FIRST),d=dailySaved(),h=load('t10-hist',{}),days=Object.keys(h);
   let daily;
   if(d&&d.over)
