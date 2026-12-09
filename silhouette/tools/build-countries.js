@@ -13,7 +13,7 @@ const C = JSON.parse(fs.readFileSync(dataFile, 'utf8').match(/const C = (\[.*?\]
 
 // silhouettes are drawn in a 100 x 100 box
 const BOX = 100;
-// a detail smaller than this (in box units) is smoothed away; 0.25 is a quarter of a pixel at 400 px
+// a detail smaller than this (in box units) is smoothed away; 0.1 is a tenth of a pixel at 400 px
 const TOL = 0.1;
 // an island or exclave is kept when it lies within this distance of the part already kept; when the result fills
 // too little of the box (Mauritius with its far islands) the next, shorter distance is tried; when none does
