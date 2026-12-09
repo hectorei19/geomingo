@@ -511,7 +511,7 @@ function withGuests(g,real,kmOf){const D=DIST[DISTID[g]||g],b=D&&D.date===T()?D.
     b.forEach((c,j)=>{for(let q=n[j];q<c;q++)out.push({k:j<10?j*10:j===10?100:120,r:{guest:1,j}})});
     return out.sort((a,c)=>c.k-a.k||(a.r.guest?1:0)-(c.r.guest?1:0)).map(x=>x.r)}
 function guestRowHTML(r,k){return '<li class="gst"><span class="rk">'+(k+1)+'</span><span class="nm">Guest traveller</span><span class="sq">'+esc(r.t||'')+'</span><span class="pt">'+(r.km!=null?EU(r.km):r.j<10?r.j*10+'–'+(r.j*10+9):r.j===10?'100':'120')+' km</span></li>'}
-function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],gt=u===null&&ADAPT[g]&&ADAPT[g].today(),sm=gt&&o.score?(()=>{try{return o.score(gt.r)[1]}catch(e){return ''}})():'',cv0=curveHTML(g,'',sm),n=5,title=o.title||"Best 5 today";if(!cv0)return '';
+function rankingHTML(g,o){const u=who();if(TEST||u===undefined)return '';o=o||{};watch(g);const L=LB[g],gt=u===null&&ADAPT[g]&&ADAPT[g].today(),sm=gt&&o.score?(()=>{try{return o.score(gt.r)[1]}catch(e){return ''}})():'',cv0=curveHTML(g,'',sm),title=o.title||"Best 5 today";if(!cv0)return '';
   if(cv0.includes('pn-t'))return cv0;
   const wrap=inner=>curveHTML(g,inner,sm);
   if(!L||!L.rows)return wrap('<span class="label">'+esc(title)+'</span><p class="hint">'+(L&&L.off?'The ranking is not available right now.':'Loading…')+'</p>');
