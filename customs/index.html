@@ -62,10 +62,14 @@
 .cl2 .r[data-card]{cursor:pointer}.cl2 .r.open{border-color:var(--gold)}.cl2 .r.new{border-width:2px}.cl2 .r.lk{opacity:.5;border-style:dashed}
 .cl2 i{font-style:normal;font-size:1.25rem;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--tc) 22%,var(--page))}
 .cl2 .t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
-.cl2 .r{height:96px;box-sizing:border-box;overflow:hidden}   /* every row the same height (Héctor 2026-12-09) */
+.cl2 .r{height:68px;padding:6px 12px;gap:10px;box-sizing:border-box;overflow:hidden}
+.cl2 .r.lk{height:44px}
+.cl2 i{width:30px!important;height:30px!important;font-size:1.05rem!important;border-radius:8px!important}
+.cl2 .t b{line-height:1.22!important}
+.cl2 .t span{font-size:.62rem!important}   /* every row the same height (Héctor 2026-12-09) */
 .cl2 .t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem!important}
 .cl2 .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl2 .fl{height:44px!important;margin-top:2px!important}
+.cl2 .fl{height:34px!important;margin-top:2px!important}
 .cl2 .t span{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .cl2 .t b{font-weight:600;font-size:1rem;line-height:1.3;color:var(--ink)}.cl2 .t small{font-size:.85rem;color:var(--ink-2)}
 .cl2 .fl{height:56px;width:auto;max-width:120px;object-fit:contain;border-radius:4px;box-shadow:0 0 0 1px var(--rule);margin-top:4px;align-self:flex-start}
@@ -344,7 +348,7 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
     if(q.g4){w[0]='';w[1]='';if(x.length>1&&listText(x).length>46)x.length=1}   // two lines at most   // the ladder: the row's title already says what it is (Héctor 2026-12-09)
     return R(w[0]+listText(x),w[1])}
   if(key==='fun')return R(pick(funList(c)),q.g4?'':'A fun fact');
-  if(key==='map1')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south'),(c.ll?'Landlocked':nb.length?'Coast':'Island')+' · '+popText(DATA.pop[c.c]||0)+' people');
+  if(key==='map1')return R((c.r==='NA'?'North America':contName[c.r])+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south'),(c.ll?'Landlocked':nb.length?'Coast':'Island')+' · '+popText(DATA.pop[c.c]||0)+' people');   // North America: one line (Central America and the Caribbean are part of it)
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
   if(key==='life'){const o=[];
     if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Money: '+DATA.curname[c.cu[0]]);
@@ -364,7 +368,7 @@ let flipped='';const flipNow=(q,k)=>{const id=q.c+':'+k+':'+q.k;if(flipped===id)
 function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1];
   if(!auto||q.g4){const order=q.g4?q.cd:open.concat(q.cd.filter(k=>!open.includes(k)));   // the ladder: in its order; the cards: the open ones first, in the order you opened them
     return `<ol class="cl2">${order.map(k=>{const o=open.includes(k),lk=!o&&(q.g4||cardLocked(q,k)),x=o?cardClue(q,k):null,th=k==='map1'?0:THEMES.findIndex(t=>t.includes(k)),fl=o&&k===last&&q.st==='play'&&flipNow(q,k);
-      return `<li class="r${o?' open':''}${o&&k===last&&q.st==='play'?' new':''}${fl?' flip':''}${lk?' lk':''}" style="--tc:${TCOL[th<0?5:th]}"${o||lk?'':` data-card="${k}" role="button" tabindex="0"`}><i>${CARDS[k][0]}</i><span class="t"><span>${q.g4&&LAD_LBL[k]||CARDS[k][1]}</span>${o?(x.main?`<b>${esc(x.main)}</b>`:'')+(x.sub?`<small>${esc(x.sub)}</small>`:'')+(x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''):''}</span>${o?'':lk?(q.g4?'<em>🔒</em>':'<em>🔒 Last</em>'):'<span class="go">Open</span>'}</li>`}).join('')}</ol>`}
+      return `<li class="r${o?' open':''}${o&&k===last&&q.st==='play'?' new':''}${fl?' flip':''}${lk?' lk':''}" style="--tc:${TCOL[th<0?5:th]}"${o||lk?'':` data-card="${k}" role="button" tabindex="0"`}><i>${q.g4&&k==='obv'?'👥':CARDS[k][0]}</i><span class="t"><span>${q.g4&&LAD_LBL[k]||CARDS[k][1]}</span>${o?(x.main?`<b>${esc(x.main)}</b>`:'')+(x.sub?`<small>${esc(x.sub)}</small>`:'')+(x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''):''}</span>${o?'':lk?(q.g4?'<em>🔒</em>':'<em>🔒 Last</em>'):'<span class="go">Open</span>'}</li>`}).join('')}</ol>`}
   const grid='';
   const list=open.length?`<ol class="clues">${open.map(k=>{const x=cardClue(q,k);return `<li class="clue${k===last&&q.st==='play'?' new':''}"><span class="ci">${x.ico}</span><span class="ct"><span>${x.lab}</span>${x.main?`<b>${esc(x.main)}</b>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''}</span></li>`}).join('')}</ol>`
     :'<p class="locked">Open your first card to get a clue.</p>';
