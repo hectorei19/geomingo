@@ -57,11 +57,19 @@
 .clue.new{border:2px solid var(--gold)} /* the clue to read now: gold frame, like Flag Pie's pie and the compass (Héctor 2026-11-16) */
 .clue.off{border-style:dashed;opacity:.55}
 .clue.off .ci{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule)}
-.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pk{background:var(--sheet);border:2px dashed var(--line);border-radius:12px;padding:12px 4px;color:var(--ink-2);text-align:center;font:inherit;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:pointer}
-.pk i{font-style:normal;font-size:1.5rem}.pk small{font-weight:500;text-transform:none;letter-spacing:0}
-.pk.locked{opacity:.6;cursor:default}
-.pk.open{border:2px solid var(--gold);color:var(--ink);cursor:default}.pk.open small{color:var(--gold)}
+.cl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}   /* the six clues as a list (Héctor 2026-12-09) */
+.cl2 .r{display:flex;align-items:center;gap:12px;border-radius:12px;padding:10px 12px;background:var(--sheet);border:1.5px solid var(--line)}
+.cl2 .r[data-card]{cursor:pointer}.cl2 .r.open{border-color:var(--gold)}.cl2 .r.new{border-width:2px}.cl2 .r.lk{opacity:.5;border-style:dashed}
+.cl2 i{font-style:normal;font-size:1.25rem;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:color-mix(in srgb,var(--tc) 22%,var(--page))}
+.cl2 .t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.cl2 .t span{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.cl2 .t b{font-weight:600;font-size:1rem;line-height:1.3;color:var(--ink)}.cl2 .t small{font-size:.85rem;color:var(--ink-2)}
+.cl2 .fl{height:56px;width:auto;max-width:120px;object-fit:contain;border-radius:4px;box-shadow:0 0 0 1px var(--rule);margin-top:4px;align-self:flex-start}
+.cl2 .go{flex:none;font-size:.8rem;font-weight:700;color:var(--coral);border:1.5px solid var(--coral);border-radius:999px;padding:5px 13px}
+.cl2 em{flex:none;font-style:normal;font-size:.8rem;color:var(--ink-2)}
+.cl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 2px 0}
+.cl-head span{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.cl-head b{font-family:var(--mono);color:var(--gold);white-space:nowrap}
 .worth{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink-2)}
 .worth b{font-family:var(--mono);color:var(--gold)}
 .worth .linkbtn{margin-left:auto}
@@ -253,6 +261,7 @@ const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   /
   ['life','food','fest','colours','fun','inv'],                              // culture: daily life, food, celebrations, fun facts
   ['hist','now']];                                                           // famous people, of the past and of today
 const CARD_POOL=THEMES.flat();
+const TCOL=['var(--green)','var(--blue)','#F4A261','#B48EF0','var(--gold)','var(--red)'];   // a colour per theme, the easy card red
 // how often a card comes up inside its theme: the ones with more data, and more different clues, come more often (Héctor 2026-12-07)
 const CARD_W={map:1,lat:2,size:2,border:2,neigh:1,coast:2,high:2,forest:2,people:2,dens:2,age:2,health:2,urban:2,wealth:2,capsz:2,cap:1,cities:3,land:3,life:2,food:3,fest:2,colours:1,fun:3,inv:2,hist:3,now:3};
 // numeric cards: [what it measures, words for the comparison]
@@ -330,7 +339,10 @@ function cardClue(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][1
 // the easy card (always the last of the six) can only be opened when the other five are open (Héctor 2026-12-07)
 const cardLocked=(q,key)=>key===q.cd[5]&&q.o.length<5;
 function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1];
-  const grid=auto?'':`<div class="pick">${q.cd.map(k=>`<button class="pk${open.includes(k)?' open':''}${cardLocked(q,k)?' locked':''}" data-card="${k}"${open.includes(k)||cardLocked(q,k)?' disabled':''}><i>${cardLocked(q,k)?'🔒':CARDS[k][0]}</i>${CARDS[k][1]}<small>${open.includes(k)?'open':cardLocked(q,k)?'open it last':'tap to open'}</small></button>`).join('')}</div>`;
+  if(!auto){const order=open.concat(q.cd.filter(k=>!open.includes(k)));   // the open ones first, in the order you opened them
+    return `<ol class="cl2">${order.map(k=>{const o=open.includes(k),lk=!o&&cardLocked(q,k),x=o?cardClue(q,k):null,th=THEMES.findIndex(t=>t.includes(k));
+      return `<li class="r${o?' open':''}${o&&k===last&&q.st==='play'?' new':''}${lk?' lk':''}" style="--tc:${TCOL[th<0?5:th]}"${o||lk?'':` data-card="${k}" role="button" tabindex="0"`}><i>${CARDS[k][0]}</i><span class="t"><span>${CARDS[k][1]}</span>${o?(x.main?`<b>${esc(x.main)}</b>`:'')+(x.sub?`<small>${esc(x.sub)}</small>`:'')+(x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''):''}</span>${o?'':lk?'<em>🔒 Last</em>':'<span class="go">Open</span>'}</li>`}).join('')}</ol>`}
+  const grid='';
   const list=open.length?`<ol class="clues">${open.map(k=>{const x=cardClue(q,k);return `<li class="clue${k===last&&q.st==='play'?' new':''}"><span class="ci">${x.ico}</span><span class="ct"><span>${x.lab}</span>${x.main?`<b>${esc(x.main)}</b>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}${x.flag?`<img class="fl" src="${flagSrc(x.flag)}" alt="A flag">`:''}</span></li>`}).join('')}</ol>`
     :'<p class="locked">Open your first card to get a clue.</p>';
   return grid+list}
@@ -398,7 +410,7 @@ function playHTML(G){let h=deskHTML(G);
   if(G.over)return `<div class="play">${h}</div>`;
   const q=G.qs[G.sel],more=CLUES-q.k;
   if(q.g3&&!AUTO()){const none=!q.o.length;
-    return `<div class="play">${h+cardsHTML(q)}<div class="worth"><span>Worth <b>${worth(q)} ${unit(G,worth(q))}</b> now. Each new card or wrong answer lowers it.</span><button class="linkbtn" id="nextclue">I don't know</button></div>`+
+    return `<div class="play">${h}<div class="cl-head"><span>${none?'First clue is free':'Your clues'}</span><b>Worth ${worth(q)} ${unit(G,worth(q))}</b></div>${cardsHTML(q)}<div class="worth"><span>Each new clue or wrong answer lowers it.</span><button class="linkbtn" id="nextclue">I don't know</button></div>`+
     (q.tries.length?`<p class="missed"><b>✗ Not ${q.tries.map(c=>esc(cByCode[c].n)).join(', not ')}.</b><span>Now worth ${worth(q)}.</span></p>`:'')+(none?'':answerBoxHTML(q))+giveUpHTML()+'</div>'}
   h+=(q.g3?cardsHTML(q):cluesHTML(q))+
     `<div class="locked">${more?'🔒 '+more+' more clue'+(more===1?'':'s')+' locked':'All five clues are open'}<button class="linkbtn" id="nextclue">${more?'Next clue':'I don\'t know'}</button></div>`+
@@ -603,7 +615,7 @@ function bind(){
   app.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>playArchive(b.dataset.arch));
   const G=TV?T:view==='daily'?D:null;
   app.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>{const q=G&&G.qs[+b.dataset.tv];if(q&&q.st!=='play')toast(cByCode[q.c].n+(q.st==='right'?' · +'+worth(q):''))});
-  app.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{if(!G||G.over)return;openCard(G.qs[G.sel],b.dataset.card);if(!TV)dailySave();render()});
+  app.querySelectorAll('[data-card]').forEach(b=>{b.onclick=()=>{if(!G||G.over)return;openCard(G.qs[G.sel],b.dataset.card);if(!TV)dailySave();render()};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
   const TURNS=view==='room'&&RACE.turns();
   if($('nextclue'))$('nextclue').onclick=TURNS?roomPass:TV?trainNextClue:dailyNextClue;
   if($('nexttv'))$('nexttv').onclick=()=>TV?nextTraveller(T):nextTraveller(D,dailySave);
