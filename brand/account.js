@@ -477,10 +477,13 @@ const DIST={},DG={},distRef={},bucketOf=km=>km>100?11:Math.min(10,Math.floor(km/
 const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'citygrid'};
 const distBusy={};
 // the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
+// the guest row is sent from the done screen only (it knows the answers text); gm-dg remembers which games of the day were sent
+function dgPut(id,small){if(!db||who()!==null||!small||!G.playedToday(id))return;const k=T();let x=json('gm-dg');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;x.g.push(id);put('gm-dg',x);
+  const km=+((G.geo().today||{})[id])||0,kk=Math.min(120,Math.max(0,Math.round(km)));db.ref('dg/'+k+'/'+id).push({k:kk,t:String(small).slice(0,12)}).catch(()=>{})}
 function distPut(id,small){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
   distBusy[id]=1;const km=+((G.geo().today||{})[id])||0;
   // a player without an account also leaves the exact km (dg/<day>/<game>/<random key> = km), so the list can show "Guest traveller · 4/5 · 87 km" (t = the small text of a signed-in row: answers and +20); nobody is named
-  if(who()===null){const kk=Math.min(120,Math.max(0,Math.round(km)));db.ref('dg/'+k+'/'+id).push(small?{k:kk,t:String(small).slice(0,12)}:kk).catch(()=>{})}
+
   db.ref('dist/'+k+'/'+id+'/b'+bucketOf(km)).set(firebase.database.ServerValue.increment(1)).then(()=>{let y=json('gm-dist');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dist',y)}).catch(()=>{}).then(()=>{delete distBusy[id]})}
 function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[id].day===k)return;if(distRef[id])distRef[id].off();
   distRef[id]=db.ref('dist/'+k+'/'+id);distRef[id].day=k;
@@ -490,7 +493,7 @@ function distWatch(id){if(!ok||TEST)return;const k=T();if(distRef[id]&&distRef[i
 // the last counts seen on this device: the card shows at once and is corrected when Firebase answers
 function distCached(id){if(DIST[id]&&DIST[id].date===T())return;const c=json('gm-distc');if(c&&c.d===T()&&c.c&&Array.isArray(c.c[id])&&c.c[id].length===12)DIST[id]={date:c.d,b:c.c[id]}}
 // the card's top: "You beat 83% of players today" and a bell curve with you on it. Nothing until at least 5 players have finished.
-function curveHTML(id,inner,small){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id,small)}
+function curveHTML(id,inner,small){id=DISTID[id]||id;if(TEST||failed||!G.playedToday(id))return '';distCached(id);if(ok){distWatch(id);distPut(id,small);dgPut(id,small)}
   const D=DIST[id];if(!D||D.date!==T())return '';const b=D.b,tot=b.reduce((a,c)=>a+c,0);
   // under 5 players: the pioneer card, never the old list. #N = the order in which players finished today (guests included)
   if(tot<5){const pk=Math.min(120,+((G.geo().today||{})[id])||0),u0=who();
