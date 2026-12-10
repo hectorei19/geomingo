@@ -305,7 +305,7 @@ const LAD_LBL={cities:'Other cities',obv:'Neighbours',size1:'Size',capn:'Capital
 // five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
 const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
 const LAD_W={map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
-const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='capn'?cardOk(c,'cap'):cardOk(c,k);
+const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='obv'?nbOf(c).length>0:k==='capn'?cardOk(c,'cap'):cardOk(c,k);   // no land neighbours: no Neighbours clue
 function pickLadder(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+LAD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=LAD_W[ok[i]])>=0)i++;return ok[i]};
   const spare=['cities','land','food','fest','inv','fun','life','hist'];
   for(const t of LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
