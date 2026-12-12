@@ -108,7 +108,7 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 let per='d',off=0,data=null,state='wait',err='';   // per: d | w | m; off: how many periods back; state: wait | out | denied | ok | error
 try{per=localStorage.getItem('gm-st-per')||'d'}catch(e){}
 const n=x=>window.EU?EU(x):String(x);
-function header(){$('top').innerHTML=G.header({game:'Stats',nopass:true});const b=$('brand');if(b)b.onclick=()=>scrollTo(0,0)}
+function header(){$('top').innerHTML=G.header({game:'Stats',nopass:true});{const h=document.querySelector('.gm-how');if(h)h.remove()}const b=$('brand');if(b)b.onclick=()=>scrollTo(0,0)}
 
 // ---- dates (day keys YYYY-MM-DD on the Madrid calendar)
 const TODAY=G.dayKey();
