@@ -123,7 +123,7 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612091930"></script>
+<script src="../data/countries.js?v=202612120900"></script>
 <script src="../data/culture.js?v=202612072200"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
@@ -382,7 +382,7 @@ function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1
     :'<p class="locked">Open your first card to get a clue.</p>';
   return grid+list}
 // daily and archive games before FIX_FROM (data/countries.js) use the data as it was then, so their clues stay the same
-function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay5(D.date)?dataAsBefore(()=>f(c,q.g2),fixedDay4(D.date)?4:fixedDay3(D.date)?3:fixedDay2(D.date)?2:fixedDay(D.date)?1:0):f(c,q.g2),v=(q.v||[])[i];
+function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay6(D.date)?dataAsBefore(()=>f(c,q.g2),fixedDay5(D.date)?5:fixedDay4(D.date)?4:fixedDay3(D.date)?3:fixedDay2(D.date)?2:fixedDay(D.date)?1:0):f(c,q.g2),v=(q.v||[])[i];
   // old saves without v: always the same pick for the country
   const x=o[(v!=null?v:seedOf(q.c+i))%o.length];
   return x[2]?{ico:i+1,lab:'Flag',main:'',sub:'',flag:q.c}:{ico:i+1,lab,main:x[0],sub:x[1]}}
