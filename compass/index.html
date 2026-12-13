@@ -172,7 +172,9 @@ function compassHTML(q,o){o=o||{};const cl=shown(q).map(x=>Object.assign({},x,{b
   // so the lines never cross (Héctor 2026-12-09: you could not tell which name belongs to which line). The box grows to make room.
   const XL=0,XR=100,GAP=1.2;   // a label never goes past the box (the card's frame)
   const out=l=>RIM+2.2+Math.abs(Math.sin(rad(l.a)))*l.w/2+Math.abs(Math.cos(rad(l.a)))*l.h/2;
-  const place=(l,r)=>{[l.px,l.py]=pt(l.a,r==null?out(l):r);l.px=Math.min(XR-l.w/2,Math.max(XL+l.w/2,l.px))};
+  const place=(l,r)=>{[l.px,l.py]=pt(l.a,r==null?out(l):r);const x0=l.px;l.px=Math.min(XR-l.w/2,Math.max(XL+l.w/2,l.px));
+    // no room at the side of the dot: the name moves up or down off the dot's row, never on top of the ring (Héctor 2026-12-13)
+    if(Math.abs(l.px-x0)>.5)l.py+=(l.dy<50||(l.dy===50&&r==null)?-1:1)*(l.h/2+3.5)};
   // the angle two neighbours need between them so their boxes don't touch (along the ring at their middle angle)
   const need=(A,B)=>{const m=rad(A.a+(((B.a-A.a)%360+360)%360)/2),tx=Math.abs(Math.cos(m))||.001,ty=Math.abs(Math.sin(m))||.001,
     t=Math.min(((A.w+B.w)/2+2.5)/tx,((A.h+B.h)/2+2)/ty),r=(out(A)+out(B))/2;return t/r*180/Math.PI};
