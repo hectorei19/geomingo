@@ -239,6 +239,14 @@ footer .links i{font-style:normal}
 .mine+p{border-top:1px solid var(--line);padding-top:4px}
 .week h4.top5{margin:0;border-top:1px solid var(--line);padding-top:14px;font:400 12px var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
 .week h4.top5 b{font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:.12em;color:#F3D98B}
+/* new-rules notice (Héctor 2026-12-13): gold dashed box above Today's itinerary, a week from MISS_FROM, × hides it for good */
+.nr{position:relative;margin:14px 0 4px;padding:14px 44px 14px 14px;border:1.5px dashed var(--gold);border-radius:14px;background:rgba(212,173,75,.08)}
+.nr small{display:inline-block;background:var(--gold);color:#1a1405;font:700 10px var(--type);letter-spacing:.08em;padding:3px 8px;border-radius:8px}
+.nr b{display:block;font:800 19px/1.1 var(--display);text-transform:uppercase;margin:6px 0 3px}
+.nr p{margin:0;font-size:13px;color:var(--muted)}
+.nr .nrl{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline;cursor:pointer}
+.nr .nrx{position:absolute;top:6px;right:6px;width:40px;height:40px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+.nrw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}.nrw ul b{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -252,6 +260,7 @@ footer .links i{font-style:normal}
   </header>
   <main>
     <div class="gm-cd" id="cd" role="timer" aria-label="Time to the official launch, 1 January 2027"><span class="gm-cd-l">Official launch in</span><div class="gm-cd-b"><span><b id="cdd">0</b><i>days</i></span><span><b id="cdh">00</b><i>hrs</i></span><span><b id="cdm">00</b><i>min</i></span><span><b id="cds">00</b><i>sec</i></span></div></div>
+    <div id="newrules"></div>
     <div class="hrow" id="todayhead"><span class="hmingo"></span><div class="gm-head"><span class="gm-lab" id="dep">Today</span><h2>Today's itinerary</h2></div><button class="mypass" id="mypass" type="button" aria-label="Open my GeoPass"></button></div>
     <div class="pkhead" id="pkhead" hidden></div>
     <ul class="tiles c3" id="games"></ul>
@@ -409,7 +418,16 @@ function guestHTML(){const acc=A();if(!acc||!acc.ready||acc.user||!acc.trial)ret
   return '<div class="row"><span class="lab">Playing as a guest</span><span class="gdots" aria-hidden="true">'+dots+'</span></div>'+
     '<p class="acct"><b>'+esc(acc.trialLine())+'</b> Your GeoPass follows you to any phone, and you join the ranking.</p>'+
     '<button class="gbtn" data-gm-signin>Sign in</button>'}
-function draw(){const P=geo();
+// the new rules notice: from G.MISS_FROM for a week, until the × (gm-rules5)
+const NR_UNTIL='2026-12-21';
+function drawRules(){const el=document.getElementById('newrules');if(!el)return;const k=G.dayKey();let off=false;try{off=!!localStorage.getItem('gm-rules5')}catch(e){}
+  if(off||k<G.MISS_FROM||k>=NR_UNTIL){el.innerHTML='';return}
+  el.innerHTML='<div class="nr"><small>New from '+(k===G.MISS_FROM?'today':esc(G.dateText(G.MISS_FROM,{day:'numeric',month:'short'})))+'</small><b>Every mistake costs 5&nbsp;km</b><p>In all nine games. All right: 100 km. No mistakes: +20. <button type="button" class="nrl" id="nrsee">See the rules</button></p><button type="button" class="nrx" id="nrx" aria-label="Close">×</button></div>';
+  document.getElementById('nrx').onclick=()=>{try{localStorage.setItem('gm-rules5','1')}catch(e){}el.innerHTML=''};
+  document.getElementById('nrsee').onclick=()=>G.openWindow('<div class="gm-res nrw"><div class="gm-rbody"><div class="dlg-head"><h2>New rules</h2><button class="dlg-x" data-gm-act="close">Close</button></div><ul>'+
+    '<li>Get everything right: <b>100 km</b>.</li><li>Every mistake or extra clue: <b>−5 km</b>, never below 0. In Countries, Capitals, Top 10 and Silhouette that is every life lost; in Connections every mistake or category shown.</li>'+
+    '<li>A perfect game, with no mistakes and no clues: <b>+20 km</b>.</li><li>All nine games in one day: <b>+50 km</b>.</li><li>Customs, Flag Pie, Compass and Impostor stay as they were. Practice Unlimited and With friends don\'t change.</li></ul></div></div>','New rules')}
+function draw(){const P=geo();drawRules();
   document.querySelectorAll('.hmingo').forEach(el=>{if(!el.firstChild)el.innerHTML=G.mingo('pass',56)});
   document.querySelectorAll('[data-gm-acctslot]').forEach(el=>{const h=G.acctHTML?G.acctHTML():'';if(el.innerHTML!==h)el.innerHTML=h});
   set('dep',esc(G.dateText(G.dayKey(),{weekday:'short',day:'numeric',month:'short'}))+streakTag());
