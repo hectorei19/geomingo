@@ -350,8 +350,7 @@ function checkEnd(){
            countries fit them and get evenly spaced points, 100 for the fewest options, 0 for the most
    speed:  +2 for every whole second left (the turn timer, or a 30-second window when the timer is off)
    lines:  +50 for every full row or column that is all yours */
-// With friends (Héctor 2026-11-17): squares share 100 like the daily (plainValues km), no speed; from 2026-12-13 (Héctor: "the daily sets the
-// standard") no line bonus either, so a room's points are the daily's square values
+// With friends (Héctor 2026-11-17): squares share 100 like the daily (plainValues km), no speed, +10 a full row or column all yours
 const LINE_BONUS=10,SQ_MAX=100,SPEED_PER_SEC=2,SPEED_WINDOW=30;
 function cellValues(answers){
   // ranking: sort squares from fewest to most options and give them evenly spaced points,
@@ -367,7 +366,6 @@ function valuesFor(answers){if(!valCache.has(answers))valCache.set(answers,cellV
    20 km more), so a fast full grid reaches the 100 km top. With friends keeps 0-100 squares, its speed and lines. */
 const PLAIN_FROM='2026-11-16',PLAIN_TOTAL=1200,PLAIN_SPEED=20,plainCache=new WeakMap();
 const plain=()=>!!S&&S.mode==='solo'&&(!S.daily||S.daily>=PLAIN_FROM);
-const noLines=()=>plain()||(!!S&&S.mode==='online');   // no line bonus: daily, Practice and With friends
 /* From Geomingo.KMSQ_FROM (Héctor 2026-11-17), daily and Practice: the squares share KMSQ_TOTAL whole km (Practice: points),
    a hard square worth up to KMSQ_HARD times an easy one, no speed; +20 km for a perfect grid. Points are km. */
 const KMSQ_TOTAL=100,KMSQ_HARD=3,kmCache=new WeakMap();
@@ -393,9 +391,9 @@ function computeScores(){
   const lc=lineCounts();
   S.players.forEach((p,i)=>{const mine=S.cells.filter(c=>c.o===i);
     p.cells=mine.length;p.base=mine.reduce((a,c)=>a+(c.p||0),0);p.speed=mine.reduce((a,c)=>a+(c.sb||0),0);
-    p.lines=lc[i];p.bonus=noLines()?0:lc[i]*LINE_BONUS;p.score=p.base+p.speed+p.bonus});
+    p.lines=lc[i];p.bonus=plain()?0:lc[i]*LINE_BONUS;p.score=p.base+p.speed+p.bonus});
 }
-function liveScore(i){const lc=lineCounts();return S.cells.filter(c=>c.o===i).reduce((a,c)=>a+(c.p||0)+(c.sb||0),0)+(noLines()?0:lc[i]*LINE_BONUS)}
+function liveScore(i){const lc=lineCounts();return S.cells.filter(c=>c.o===i).reduce((a,c)=>a+(c.p||0)+(c.sb||0),0)+(plain()?0:lc[i]*LINE_BONUS)}
 let statLive=false;
 function endGame(){
   if(S.mode==='online'){onlineAct('end');return}
@@ -420,7 +418,7 @@ function guess(ci,cid){Geomingo.stat('start');
     S.cells[ci]={o:S.turn,c:cid,p:pts,sb};S.used.push(cid);S.passes=0;ui.fresh=ci;ui.freshAt=Date.now();
     const nl=lineCounts()[S.turn]-before;
     Geomingo.stamp(GRID.id,c.n,'',GRID.code(c));
-    say('happy','Stamped: '+c.n+'.','+'+pts+(kmsq()&&S.daily?' km':' pts')+(sb?' · +'+sb+' speed':'')+(nl&&!noLines()?' · +'+nl*LINE_BONUS+' for the line':'')+(S.mode==='solo'?'':' for '+p.name+'.'));
+    say('happy','Stamped: '+c.n+'.','+'+pts+(kmsq()&&S.daily?' km':' pts')+(sb?' · +'+sb+' speed':'')+(nl&&!plain()?' · +'+nl*LINE_BONUS+' for the line':'')+(S.mode==='solo'?'':' for '+p.name+'.'));
   }else{
     S.wrong++;loseLife();ui.bad=ci;ui.badAt=Date.now(); // the square shakes with a red cross (Héctor 2026-11-21, idea 2)
     const left=S.mode==='solo'?livesLeft():0;
@@ -994,7 +992,7 @@ function resultsView(body){
     return `${Geomingo.soloTicket({id:GRID.id,what:S.nolives?'Unlimited':LIVES+' lives',code:S.code,score:EU(p.score)+' points',best:'Best: '+EU(best),detail:p.cells+' of '+n*n+' squares',body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
     <div class="gm-done-btns gm-solo-btns"><button class="primary" id="again" style="flex:1">New grid</button>${SHARE_BTN.replace('Share result','Share')}</div>`}
   const ranked=S.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score||b.cells-a.cells);
-  // the one room for all nine games: these points as they are (squares share 100, like the daily)
+  // the one room for all nine games: these points as they are (squares share 100, +10 a line)
   if(S.mode==='online'&&S.over&&Geomingo.party)Geomingo.party.result(ranked.map(p=>({n:p.name,p:Math.max(0,Math.round(p.score||0))})));
   const top=ranked[0].score,winners=ranked.filter(p=>p.score===top);
   return `<section class="panel respanel">${verdictHTML()}<p class="big">${winners.length>1?'Draw at '+top+' points':esc(winners[0].name)+' wins'}</p>

@@ -373,7 +373,7 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
       <li><b>Perfect grid</b> (all ${DAILY_N*DAILY_N}, no life lost): +20 km.</li>
       <li><b>Tie</b> in the ranking: the faster one goes first.</li>
       <li><b>Practice</b>: the same, counted as points.</li>
-      <li><b>With friends</b>: the same square values, counted as points.</li></ul>
+      <li><b>With friends</b>: the same square values, counted as points, and +${LINE_BONUS} for every full row or column that is all yours.</li></ul>
       <h3>Example</h3>
       <p class="hint">A square where only ${ks[0]} capitals fit: ${ev[0]} km. Where ${ks[8]} fit: ${ev[8]} km. Where ${ks[15]} fit: ${ev[15]} km. All ${G} squares together: ${KMSQ_TOTAL} km.</p>
       <h3>Modes</h3><ul>
@@ -392,7 +392,7 @@ const GRID={id:'citygrid',name:'Capitals',key:'cc-',userKeys:['bl-user','cc-user
     while((nm.scrollWidth>nm.clientWidth+0.5||tall())&&f>6&&k++<60){f-=.5;nm.style.fontSize=f+'px'}
     if(sm){sm.style.fontSize='';let g=parseFloat(getComputedStyle(sm).fontSize),j=0;while(sm.scrollWidth>st.clientWidth-4&&g>6&&j++<20){g-=.5;sm.style.fontSize=g+'px'}}});}};
 </script>
-<script src="../grid/engine.js?v=202612131100"></script>
+<script src="../grid/engine.js?v=202612092300"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations and Megacity flags (setMid), so they stay as they were; the days in DAILY_FIXED use setMode()
 // days from FIX2_FROM to before CAPPOP_FROM built at random (a fixed day that no longer passed the check) use the populations of then (setP)
