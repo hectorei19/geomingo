@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
-<link rel="stylesheet" href="../shared/style.css?v=202611271500">
+<link rel="stylesheet" href="../shared/style.css?v=202612131800">
 <style>
 /* Impostor: six countries in a 3 x 2 grid, the clues of the round under them, then Next clue */
 .play{display:flex;flex-direction:column;gap:12px;width:100%}
@@ -190,7 +190,7 @@ function playHTML(G){let h=deskHTML(G);
     ${giveUpHTML()}</div>`;
   return `<div class="play">${h}${sixHTML(G,q,false)}
     <span class="label">One of them doesn't fit the sentences. Which one?</span>${factsHTML(q,false)}
-    ${chosen?`<button class="primary go" id="confirm">${esc(nameOf(chosen))} is the impostor</button>`:''}<div class="locked">${chosen?'Not sure? Tap it again to unselect':more?'🔒 '+more+' more clue'+(more===1?'':'s')+' locked':'All five clues are open'}<button class="linkbtn" id="nextfact">${more?'Next clue':'I don\'t know'}</button></div>
+    ${chosen?`<button class="primary go" id="confirm">${esc(nameOf(chosen))} is the impostor</button>`:''}${chosen?'<p class="hint">Not sure? Tap it again to unselect</p>':''}<button class="nextbtn" id="nextfact">${more?'Next clue ↓':'I don\'t know'}</button>
     ${giveUpHTML()}</div>`}
 // a round that has just finished: who it was, all five sentences with the impostor's real figures, then Next round
 function leftHTML(G,i){const q=G.qs[i],ok=q.st==='right';
