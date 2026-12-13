@@ -253,3 +253,5 @@ a.primary{display:block;text-align:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.bigpts{animation:none}}
 
 .nextbtn{align-self:center;background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 22px;color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}   /* one quiet "Next clue ↓" pill above the answer box, the same in Customs, Flag Pie, Compass and Impostor (Héctor 2026-12-13) */
+.lockline{margin:0;text-align:center;color:var(--ink-2);font-size:.92rem}
+.lockline+.nextbtn{margin-top:-4px}

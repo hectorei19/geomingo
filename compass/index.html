@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
-<link rel="stylesheet" href="../shared/style.css?v=202612131800">
+<link rel="stylesheet" href="../shared/style.css?v=202612131830">
 <style>
 /* Compass: the mystery capital in the middle of a compass; clue capitals appear round the rim, each in its real direction with its distance */
 .play{display:flex;flex-direction:column;gap:12px;width:100%}
@@ -277,7 +277,7 @@ function playHTML(G){let h=deskHTML(G);
   if(G.over)return `<div class="play">${h}</div>`;
   const q=G.qs[G.sel],w=worth(q),l=left(q),more=CLUES-shown(q).length,can=more>0&&l>1;
   return `<div class="play">${h}<div class="cmpcard">${compassHTML(q)}${newsHTML(q,q.last)}</div>
-    <button class="nextbtn" id="nextclue">${can?'Next clue ↓':'I don\'t know'}</button>
+    <p class="lockline">${can?'🔒 '+more+' more clue'+(more===1?'':'s')+' locked':l===1?'Last chance: one more try':'All five clues are open'}</p><button class="nextbtn" id="nextclue">${can?'Next clue ↓':'I don\'t know'}</button>
     ${answerBoxHTML(q)}${giveUpHTML()}</div>`}
 // after a capital finishes: show it, then the next one still to play, or the game is over
 function advance(G){if(G.qs[G.sel].st==='play')return;G.left=G.sel;const n=G.qs.findIndex(q=>q.st==='play');if(n<0)G.over=true;else G.sel=n}

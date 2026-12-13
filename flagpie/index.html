@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
-<link rel="stylesheet" href="../shared/style.css?v=202612131800">
+<link rel="stylesheet" href="../shared/style.css?v=202612131830">
 <style>
 /* Flag Pie: the colours of a flag as a pie chart, four more clues opened one by one, the answer box under them */
 .play{display:flex;flex-direction:column;gap:12px;width:100%}
@@ -223,7 +223,7 @@ function playHTML(G){let h=deskHTML(G);
   if(G.over)return `<div class="play">${h}</div>`;
   const q=G.qs[G.sel],more=CLUES-q.k;
   return `<div class="play">${h}${pieCardHTML(q.c)}${cluesHTML(q)}
-    <button class="nextbtn" id="nextclue">${more?'Next clue ↓':'I don\'t know'}</button>
+    <p class="lockline">${more?'🔒 '+more+' more clue'+(more===1?'':'s')+' locked':'All five clues are open'}</p><button class="nextbtn" id="nextclue">${more?'Next clue ↓':'I don\'t know'}</button>
     ${(q.twins||[]).length?`<p class="missed twin"><b>≈ Same colours as ${esc(listText(q.twins.map(c=>cByCode[c].n)))}, but not this flag.</b><span>Try again: it does not count as a wrong answer.</span></p>`:''}
     ${q.tries.length?`<p class="missed"><b>✗ Not ${q.tries.map(c=>esc(cByCode[c].n)).join(', not ')}.</b><span>Clue ${q.k} is open. Now worth ${worth(q)}.</span></p>`:''}${answerBoxHTML(q)}${giveUpHTML()}</div>`}
 // after a flag finishes: show it, then the next one still to play, or the game is over
