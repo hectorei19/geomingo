@@ -117,7 +117,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
-<script src="../shared/race.js?v=202611222045"></script>
+<script src="../shared/race.js?v=202612131800"></script>
 <script src="facts.js?v=202612081800"></script>
 <script src="lies.js?v=202612052100"></script>
 <script>
@@ -142,7 +142,9 @@ const isLie=q=>q.m==='lie';
 // +10 for all six caught, +20 for a perfect game (all six first time). raw: the old 5-to-1 points, still what the history and ranking keep.
 // Games from Geomingo.imp3 on (Héctor 2026-11-15, x3 on the round): 15, 10, 5, 3, 1, and the history and ranking keep these points
 // Games from Geomingo.imp5 on (x5 on the round): 20, 15, 10, 5, 3, the same as Customs, Flag Pie and Compass, no +10
-const raw=q=>SENT+1-q.k,worth=q=>q.x5?[20,15,10,5,3][q.k-1]||0:q.x3?Geomingo.IMP3[q.k-1]||0:10+raw(q);
+const raw=q=>SENT+1-q.k,worth0=q=>q.x5?[20,15,10,5,3][q.k-1]||0:q.x3?Geomingo.IMP3[q.k-1]||0:10+raw(q);
+// with friends (q.fr, set by race.js) the item is worth half: 10/8/6/4/2 (Héctor 2026-12-13)
+const worth=q=>q.fr?GeoRace.fp(worth0(q)):worth0(q);
 const ptsOf=q=>Geomingo.impRound(q);
 const newGame=(g,o)=>Object.assign({qs:g.rounds.map(r=>Object.assign({set:r.set,c:r.c,f:r.f,k:1,pick:null,st:'play'},Geomingo.imp5((o||{}).date)?{x5:1}:Geomingo.imp3((o||{}).date)?{x3:1}:{},r.m==='lie'?{m:'lie',s:r.s,n:r.n,w:[]}:{})),sel:0,over:false,left:null},o||{});
 // the six countries of a round (games from the first hours of day #1 kept one set for the whole game, in G.set)
@@ -320,7 +322,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <h3>Modes</h3><ul>
   <li><b>Daily</b>: five rounds, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
-  <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten rounds for the whole room. You take turns, 30 s each, and a random player starts. A wrong pick shows that sentence is true, and the next player tries. Most points win.</li>
+  <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten rounds for the whole room. You take turns, 30 s each, and a random player starts. A wrong pick shows that sentence is true, and the next player tries. Points are half the usual: 10, 8, 6, 4, 2 by how many wrong picks came before. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}
 function creditsHTML(){return DATA_CREDITS.replace('</ul>',`<li>Impostor: the sentences are written for Geomingo and checked against encyclopedias and official sources (older days: made from the same data as Countries, Connections and Top 10). Flags in their official shapes from <a href="https://github.com/hjnilsson/country-flags" target="_blank" rel="noopener">hjnilsson/country-flags</a> (from Wikimedia Commons, public domain).</li></ul>`)}
 

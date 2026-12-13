@@ -39,6 +39,8 @@ const pinStyle=i=>`background:var(--p${i%6})`;
 
 window.GeoRace=function(cfg){
   const K=cfg.key,ROOMKEY=K+'-room';
+  // every item dealt for the room is marked fr: the game's worth() then gives the friends' points (GeoRace.fp)
+  const deal0=cfg.deal;cfg.deal=seed=>{const G=deal0(seed);if(G&&G.qs)G.qs.forEach(q=>q.fr=1);return G};
   const ME=(()=>{let id=ls.get(K+'-pid','');if(!id){id=Math.random().toString(36).slice(2,12);ls.set(K+'-pid',id)}return id})();
   const R={G:null,code:null,room:null,screen:null,armed:false,FB_OK};
   let db=null,offset=0,ref=null,joining=false,joinCode='',lastPush='';
@@ -240,4 +242,8 @@ window.GeoRace=function(cfg){
     count:()=>R.room?order(R.room).length:0,names:()=>R.room?order(R.room).map(k=>R.room.players[k].name):[],
     create:()=>{if(initFB())create()},join:c=>{if(initFB())join(c)},start});
   return R};
+// with friends an item is worth half (Héctor 2026-12-13): 20/15/10/5/3 become 10/8/6/4/2, so ten items give up to
+// 100 points, like every other game in the room's table
+const FPTS={20:10,15:8,10:6,5:4,3:2};
+GeoRace.fp=p=>p>0?FPTS[p]||Math.max(1,Math.round(p/2)):0;
 })();
