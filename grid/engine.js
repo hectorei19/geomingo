@@ -387,13 +387,17 @@ function lineCounts(){
     [row,col].forEach(l=>{if(l[0]>=0&&l.every(x=>x===l[0]))b[l[0]]++});
   }return b;
 }
+// from Geomingo.MISS_FROM (Héctor 2026-12-13) every life lost costs MISS: the daily's km take it off in Geomingo.KM.grid (from
+// w, so the saved score s stays the squares' km); Practice with lives takes it off its points here. Unlimited, With friends: no.
+const missHere=()=>!!S&&S.mode==='solo'&&!S.nolives&&(S.daily?Geomingo.missOn(S.daily):true);
+const prPen=()=>S&&S.mode==='solo'&&!S.daily&&!S.nolives?Geomingo.MISS*(LIVES-livesLeft()):0;
 function computeScores(){
   const lc=lineCounts();
   S.players.forEach((p,i)=>{const mine=S.cells.filter(c=>c.o===i);
     p.cells=mine.length;p.base=mine.reduce((a,c)=>a+(c.p||0),0);p.speed=mine.reduce((a,c)=>a+(c.sb||0),0);
-    p.lines=lc[i];p.bonus=plain()?0:lc[i]*LINE_BONUS;p.score=p.base+p.speed+p.bonus});
+    p.lines=lc[i];p.bonus=plain()?0:lc[i]*LINE_BONUS;p.score=Math.max(0,p.base+p.speed+p.bonus-(i===0?prPen():0))});
 }
-function liveScore(i){const lc=lineCounts();return S.cells.filter(c=>c.o===i).reduce((a,c)=>a+(c.p||0)+(c.sb||0),0)+(plain()?0:lc[i]*LINE_BONUS)}
+function liveScore(i){const lc=lineCounts();return Math.max(0,S.cells.filter(c=>c.o===i).reduce((a,c)=>a+(c.p||0)+(c.sb||0),0)+(plain()?0:lc[i]*LINE_BONUS)-(i===0?prPen():0))}
 let statLive=false;
 function endGame(){
   if(S.mode==='online'){onlineAct('end');return}
@@ -422,7 +426,7 @@ function guess(ci,cid){Geomingo.stat('start');
   }else{
     S.wrong++;loseLife();ui.bad=ci;ui.badAt=Date.now(); // the square shakes with a red cross (Héctor 2026-11-21, idea 2)
     const left=S.mode==='solo'?livesLeft():0;
-    say('sad','Denied entry.',whyNot(ci,c)+(S.mode==='solo'?(S.nolives?' Mistakes: '+S.wrong+'.':left>0?' '+livesWord(left)+' left.':''):' Turn passes.'));
+    say('sad','Denied entry.',whyNot(ci,c)+(missHere()?' −'+Geomingo.MISS+(S.daily?' km.':' points.'):'')+(S.mode==='solo'?(S.nolives?' Mistakes: '+S.wrong+'.':left>0?' '+livesWord(left)+' left.':''):' Turn passes.'));
   }
   ui.sel=-1;ui.query='';
   nextTurn(ok);

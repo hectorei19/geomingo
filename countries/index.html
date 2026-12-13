@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612092300"></script>
-<script src="../brand/account.js?v=202612101500"></script>
+<script src="../brand/mingo.js?v=202612131200"></script>
+<script src="../brand/account.js?v=202612131200"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -534,13 +534,14 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <li>Tap a category's <span class="ib">i</span> to see what it means. Every grid can be finished.</li></ul>
       <h3>How to play</h3><ul>
       <li>Tap an empty square, start typing a country and tap it in the list. The list only finds names from their first letters.</li>
-      <li>Right: it goes in the square. Wrong: the square stays empty and you lose one of your <b>5 lives</b>.</li>
+      <li>Right: it goes in the square. Wrong: the square stays empty, you lose one of your <b>5 lives</b> and 5 km.</li>
       <li>The game ends when the grid is full or you run out of lives. <b>Give up</b> ends it early.</li></ul>
       <h3>Km</h3><ul>
       <li><b>Square</b>: the ${DAILY_N*DAILY_N} squares share ${KMSQ_TOTAL} km. Hard squares (few countries fit) are worth more, up to three times an easy one.</li>
+      <li><b>Every life lost</b>: 5 km less (never below 0).</li>
       <li><b>Perfect grid</b> (all ${DAILY_N*DAILY_N}, no life lost): +20 km.</li>
       <li><b>Tie</b> in the ranking: the faster one goes first.</li>
-      <li><b>Practice</b>: the same, counted as points.</li>
+      <li><b>Practice</b>: the same, counted as points. With <b>Unlimited</b>, mistakes cost nothing.</li>
       <li><b>With friends</b>: the same square values, counted as points, and +${LINE_BONUS} for every full row or column that is all yours.</li></ul>
       <h3>Example</h3>
       <p class="hint">A square where only ${ks[0]} countries fit: ${ev[0]} km. Where ${ks[8]} fit: ${ev[8]} km. Where ${ks[15]} fit: ${ev[15]} km. All ${G} squares together: ${KMSQ_TOTAL} km.</p>
@@ -552,7 +553,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <p class="hint">Where the data comes from: <b>Menu</b>, Countries data sources.</p>
       </div>`}};
 </script>
-<script src="../grid/engine.js?v=202612092300"></script>
+<script src="../grid/engine.js?v=202612131200"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
 {const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});
