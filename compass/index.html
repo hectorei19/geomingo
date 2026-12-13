@@ -36,8 +36,8 @@
 .cmp{position:relative;width:min(100%,340px);aspect-ratio:1;container-type:inline-size}
 .cmp svg{position:absolute;inset:0;width:100%;height:100%}
 /* phones: a smaller compass so the answer box fits on the screen (Héctor 2026-12-04) */
-@media (max-width:600px){.cmp{width:min(100%,260px)}}
-.cmp .lab{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;background:var(--guil);border:1.5px solid var(--gold);border-radius:8px;padding:2px 6px;text-align:center;line-height:1.1;white-space:nowrap;font-size:max(11px,3.6cqw);max-width:31cqw;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.cmp{width:100%;--lf:3.8cqw}}
+.cmp .lab{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;background:var(--guil);border:1.5px solid var(--gold);border-radius:8px;padding:2px 6px;text-align:center;line-height:1.1;white-space:nowrap;font-size:max(11px,var(--lf,3.6cqw));max-width:31cqw;overflow:hidden;text-overflow:ellipsis}
 .cmp .lab b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .cmp .lab span{font-family:var(--mono);font-weight:700;color:var(--gold);font-size:.88em}
 .cmp .lab.bad{border-color:var(--bad)}.cmp .lab.bad span{color:var(--bad)}
@@ -157,22 +157,24 @@ const openSheet0=openSheet;openSheet=function(o){openSheet0(o);const q=$('sq');i
   const s=document.querySelector('#sheetlayer .sheet');if(s)s.setAttribute('aria-label','Name a capital city')};
 
 /* ---- the compass: the mystery capital in the middle, clues (gold) and wrong guesses (red) on the rim ---- */
-const RIM=30,LAB=41;   // % of the box: the rim, and where the labels sit
+const RIM=28,LAB=41;   // % of the box: the rim, and where the labels sit
 function compassHTML(q,o){o=o||{};const cl=shown(q).map(x=>Object.assign({},x,{b:dir(q,x.c)})),bad=q.tries.map(c=>seen(q,c));
   // with friends in turns each wrong guess is in the colour of the player who said it (Héctor 2026-11-21; q.by from ../shared/race.js)
   const badCol=x=>q.by&&q.by[x.c]!=null?`var(--p${q.by[x.c]%6})`:'var(--bad)';
   const rad=a=>a*Math.PI/180,pt=(a,r)=>[50+Math.sin(rad(a))*r,50-Math.cos(rad(a))*r];
   const all=cl.map((x,i)=>({x,bad:false,i})).concat(bad.map((x,i)=>({x,bad:true,i})));
   // label sizes in % of the box: the box is 260 px on phones, 340 px elsewhere; the label font is max(11px, 3.6% of the box)
-  const BX=Math.min(window.innerWidth<=600?260:340,Math.max(200,window.innerWidth-64)),F=Math.max(11,BX*.036);
+  const BX=Math.min(window.innerWidth<=600?Math.min(380,window.innerWidth-46):340,Math.max(200,window.innerWidth-64)),F=Math.max(11,BX*(window.innerWidth<=600?.038:.036));
   const L=all.map(({x,bad,i})=>{const nm=cityBy[x.c].n,[dx,dy]=pt(x.b,RIM);
     return {x,bad,i,nm,dx,dy,w:Math.max(nm.length*.6,km(x.d).length*.53)*F/BX*100+15/BX*100,h:(2.2*F+8)/BX*100}});
   // Each name sits just outside the rim, next to its own dot. Only names that would touch their neighbours (directions close together)
   // are opened out in a fan, some a row further out, each joined to its own dot by a thin line in its colour, in the order of the dots
   // so the lines never cross (Héctor 2026-12-09: you could not tell which name belongs to which line). The box grows to make room.
-  const XL=-8,XR=108,GAP=1.2;   // a label may reach a little past the box, into the card's margins
+  const XL=0,XR=100,GAP=1.2;   // a label never goes past the box (the card's frame)
   const out=l=>RIM+2.2+Math.abs(Math.sin(rad(l.a)))*l.w/2+Math.abs(Math.cos(rad(l.a)))*l.h/2;
-  const place=(l,r)=>{[l.px,l.py]=pt(l.a,r==null?out(l):r);l.px=Math.min(XR-l.w/2,Math.max(XL+l.w/2,l.px))};
+  const place=(l,r)=>{[l.px,l.py]=pt(l.a,r==null?out(l):r);const x0=l.px;l.px=Math.min(XR-l.w/2,Math.max(XL+l.w/2,l.px));
+    // no room at the side of the dot: the name moves up or down off the dot's row, never on top of the ring (Héctor 2026-12-13)
+    if(Math.abs(l.px-x0)>.5)l.py+=(l.dy<50||(l.dy===50&&r==null)?-1:1)*(l.h/2+3.5)};
   // the angle two neighbours need between them so their boxes don't touch (along the ring at their middle angle)
   const need=(A,B)=>{const m=rad(A.a+(((B.a-A.a)%360+360)%360)/2),tx=Math.abs(Math.cos(m))||.001,ty=Math.abs(Math.sin(m))||.001,
     t=Math.min(((A.w+B.w)/2+2.5)/tx,((A.h+B.h)/2+2)/ty),r=(out(A)+out(B))/2;return t/r*180/Math.PI};
