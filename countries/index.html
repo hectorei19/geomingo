@@ -541,7 +541,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <li><b>Perfect grid</b> (all ${DAILY_N*DAILY_N}, no life lost): +20 km.</li>
       <li><b>Tie</b> in the ranking: the faster one goes first.</li>
       <li><b>Practice</b>: the same, counted as points.</li>
-      <li><b>With friends</b>: the same square values, counted as points, and +${LINE_BONUS} for every full row or column that is all yours.</li></ul>
+      <li><b>With friends</b>: the same square values, counted as points.</li></ul>
       <h3>Example</h3>
       <p class="hint">A square where only ${ks[0]} countries fit: ${ev[0]} km. Where ${ks[8]} fit: ${ev[8]} km. Where ${ks[15]} fit: ${ev[15]} km. All ${G} squares together: ${KMSQ_TOTAL} km.</p>
       <h3>Modes</h3><ul>
@@ -552,7 +552,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <p class="hint">Where the data comes from: <b>Menu</b>, Countries data sources.</p>
       </div>`}};
 </script>
-<script src="../grid/engine.js?v=202612092300"></script>
+<script src="../grid/engine.js?v=202612131100"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
 {const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});

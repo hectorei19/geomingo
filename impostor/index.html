@@ -68,7 +68,7 @@
 .arch .dsq{width:72px}
 .hflags{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;margin-top:4px}
 .hflags img{width:100%;height:auto;align-self:center;border-radius:2px;box-shadow:0 0 0 1px var(--rule)}
-.desk{display:flex;flex-wrap:wrap;gap:6px;width:100%}.desk>button{flex:0 0 calc((100% - 24px) / 5)!important}  /* five a row: ten with friends = two rows (Héctor 2026-11-22) */
+.desk{display:flex;flex-wrap:wrap;gap:6px;width:100%}.desk>button{flex:0 0 calc((100% - 24px) / 5)!important}  /* five a row (Héctor 2026-11-22) */
 .desk button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;background:var(--sheet);border:2px dashed var(--line);border-radius:10px;color:var(--ink-2);font:inherit;font-size:.7rem;cursor:default}
 .desk button b{font-family:var(--mono);font-size:.95rem;color:var(--ink)}
 .desk button img{height:20px;width:auto;max-width:36px;object-fit:contain;border-radius:2px;box-shadow:0 0 0 1px var(--rule)}
@@ -320,7 +320,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <h3>Modes</h3><ul>
   <li><b>Daily</b>: five rounds, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. Points only, no km.</li>
-  <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Ten rounds for the whole room. You take turns, 30 s each, and a random player starts. A wrong pick shows that sentence is true, and the next player tries. Most points win.</li>
+  <li><b>With friends</b>: create a room on the home page and share its code. One room for all nine games, 2 to 6 players, each on their own phone. The host picks the game. No lives. Five rounds for the whole room. You take turns, 30 s each, and a random player starts. A wrong pick shows that sentence is true, and the next player tries. Most points win.</li>
   <li><b>Archive</b>: missed a day? <b>Menu → Archive</b>. One try each, and its km count for that day.</li></ul>`}
 function creditsHTML(){return DATA_CREDITS.replace('</ul>',`<li>Impostor: the sentences are written for Geomingo and checked against encyclopedias and official sources (older days: made from the same data as Countries, Connections and Top 10). Flags in their official shapes from <a href="https://github.com/hjnilsson/country-flags" target="_blank" rel="noopener">hjnilsson/country-flags</a> (from Wikimedia Commons, public domain).</li></ul>`)}
 
@@ -346,9 +346,9 @@ function goHome(){view='home';toastMsg=null;drawToast();chosen=null;render();win
 // opening the game goes straight into today's game (or today's result when it is played)
 /* ---- With friends: online rooms (../shared/race.js), one game for the room, played in turns ----
    The room's game is played with the Solo moves (T is the room's game while view is 'room'). */
-// FR: items in a game with friends (Héctor 2026-11-22: ten, like Silhouette)
-const FR=10;
-const RACE=GeoRace({game:'impostor',key:'im',name:'Impostor',total:FR,what:'the same ten rounds',hold:2500,items:'rounds',thumb:(G,i)=>`<img src="${flagOf(G.qs[i].c)}" alt="">`,itemName:i=>'Round '+(i+1)+' · the impostor',
+// FR: items in a game with friends (Héctor 2026-11-22: ten; 2026-12-13: five, like the daily, so a room's points match the daily's, up to 100)
+const FR=5;
+const RACE=GeoRace({game:'impostor',key:'im',name:'Impostor',total:FR,what:'the same five rounds',hold:2500,items:'rounds',thumb:(G,i)=>`<img src="${flagOf(G.qs[i].c)}" alt="">`,itemName:i=>'Round '+(i+1)+' · the impostor',
   deal:seed=>{const g=dealLies(rngFrom(seed),null,null,FR);return g?newGame(g):null},
   points:pointsOf,right:rightOf,shareLine:G=>G.qs.map(sq).join(''),header,render:()=>render(),
   // turns: a wrong pick shows that sentence is true and the next player goes on (20, 15, 10, 5, 3); time up changes nothing
