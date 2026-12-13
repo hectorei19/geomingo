@@ -37,8 +37,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612092300"></script>
-<script src="../brand/account.js?v=202612101500"></script>
+<script src="../brand/mingo.js?v=202612131200"></script>
+<script src="../brand/account.js?v=202612131200"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -468,6 +468,9 @@ function suggHTML(){if(query.trim().length<2)return KB?'<li class="hint">Type th
     return `<li><button data-g="${c.c}" ${f||w?'disabled':''}>${esc(c.n)}${f?'<span class="tag">found</span>':w?'<span class="tag">not in it</span>':''}</button></li>`}).join('')}
 // Mingo's key for the game on screen (his bubble and the summary belong to one game)
 const tKey=()=>S?S.mode+':'+(S.date||'')+':'+S.list+':'+(roomCode||''):'';
+// the day whose km rules count (Practice with lives: today's rules; Unlimited: none). From Geomingo.MISS_FROM a mistake costs 5
+const kmDay=()=>S.mode==='free'?(S.nolives?'':Geomingo.MISS_FROM):S.date;
+const missTxt=()=>Geomingo.missOn(kmDay())?'−'+Geomingo.MISS+(S.mode==='free'?' points. ':' km. '):'';
 const livesTxt=()=>S.nolives?'Mistakes: '+S.wrong.length+'.':S.lives+' li'+(S.lives===1?'fe':'ves')+' left.';
 function guess(code){if(!S||S.over)return;Geomingo.stat('start');const c=byCode[code];
   if(S.found.includes(code)||S.wrong.includes(code)){say(tKey(),'think','Hold on.',c.n+' is already in your pages.');render();return}
@@ -481,7 +484,7 @@ function guess(code){if(!S||S.over)return;Geomingo.stat('start');const c=byCode[
     save();render();if(S.over)window.scrollTo(0,0);
   if(i>=0){if(!S.over){say(tKey(),'happy','Stamped: '+c.n+', #'+placeOf(listById(S.list),code)+'.',(10-S.found.length)+' to go.');render()}return}
   const r=placeOf(listById(S.list),code)-1;
-  if(!S.over){say(tKey(),'sad','Denied entry.',`${c.n} is not in the top 10${r>=0?` (it is #${r+1})`:` (${noFigure(listById(S.list),code)})`}. `+livesTxt());render()}}
+  if(!S.over){say(tKey(),'sad','Denied entry.',`${c.n} is not in the top 10${r>=0?` (it is #${r+1})`:` (${noFigure(listById(S.list),code)})`}. `+missTxt()+livesTxt());render()}}
 
 /* ---- share ---- */
 // ten squares for a result: one per place, or, when the 10th place is shared, the countries found first
@@ -766,7 +769,7 @@ function render(){
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   // the ticket, as in every game: Mingo on top, then who is travelling, countries found and lives left
   const cell=Geomingo.tk,tk=()=>Geomingo.ticket(moodHTML(tKey(),'pass','10 stamps to win.',S.nolives?'In any order. Unlimited: play until you find them all.':'In any order. A country outside the top 10 costs a life.'),
-    cell('Traveller',esc(Geomingo.traveller()),'tk-name')+cell('Found',S.found.length+'/10')+(S.mode==='daily'?(Geomingo.newKm(S.date)?cell('km',Geomingo.KM.top10(S.found.length,S.wrong.length),'tk-pts'):cell('km',Geomingo.pts(S.found.length/10),'tk-pts')):cell('Points',Geomingo.KM.top10(S.found.length,S.wrong.length),'tk-pts'))+(S.nolives?cell('Mistakes',S.wrong.length,'tk-gs'):cell('Lives',livesHTML(S.lives,LIVES),'tk-gs')),{mode:S.mode==='free'?'practice':S.mode,num:S.num});
+    cell('Traveller',esc(Geomingo.traveller()),'tk-name')+cell('Found',S.found.length+'/10')+(S.mode==='daily'?(Geomingo.newKm(S.date)?cell('km',Geomingo.KM.top10(S.found.length,S.wrong.length,kmDay()),'tk-pts'):cell('km',Geomingo.pts(S.found.length/10),'tk-pts')):cell('Points',Geomingo.KM.top10(S.found.length,S.wrong.length,kmDay()),'tk-pts'))+(S.nolives?cell('Mistakes',S.wrong.length,'tk-gs'):cell('Lives',livesHTML(S.lives,LIVES),'tk-gs')),{mode:S.mode==='free'?'practice':S.mode,num:S.num});
   // a guess while this list is on screen: only the ticket and the list change. The box you type in stays
   // where it is, so the phone keeps its keyboard open and the page does not jump up and down
   const g=$('t10game'),q=$('q');
@@ -815,10 +818,11 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Ties for 10th: any of them counts. Only independent countries. <b>Sources</b> at the bottom shows where the numbers come from.</li></ul>
   <h3>How to play</h3><ul>
   <li>Tap <b>Type a country…</b>, start typing and tap the country in the list. Names in English, one per country (United Kingdom, not UK). Accents and capitals don't matter.</li>
-  <li>In the top 10: it appears in its place. Not in it: you lose one of your <b>${LIVES} lives</b> and see where it ranks.</li>
+  <li>In the top 10: it appears in its place. Not in it: you lose one of your <b>${LIVES} lives</b> and 5 km, and see where it ranks.</li>
   <li>The game ends when you find all ten or run out of lives. <b>Give up</b> ends it early.</li></ul>
   <h3>Points</h3><ul>
   <li>10 for every country you find: all ten, 100.</li>
+  <li><b>Every life lost</b>: 5 less (never below 0). Practice <b>Unlimited</b>: mistakes cost nothing.</li>
   <li><b>Perfect game</b> (all ten, no life lost): +20.</li></ul>
   <h3>Modes</h3><ul>
   <li><b>Daily</b>: one list, the same for everyone, new every day at midnight CET. One try. Your km go to your GeoPass.</li>

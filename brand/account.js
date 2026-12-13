@@ -458,7 +458,7 @@ function watch(g){if(!ok||TEST)return;const k=T();if(lbRef[g]&&lbRef[g].day===k)
   if(lbRef[g])lbRef[g].off();if(!(LB[g]&&LB[g].date===k))LB[g]={date:k,rows:null};lbRef[g]=db.ref('lb/'+g+'/'+k);lbRef[g].day=k;
   lbRef[g].on('value',s=>{LB[g]={date:k,rows:G.fairRows(s.val()||{},k)};keepLB(g);backfill(Object.entries(LB[g].rows).map(([id,r])=>[id,r&&r.name]));changed()},()=>{LB[g]={date:k,rows:null,off:true};changed()})}
 // from G.KM_FROM the ranking is by the game's points (the same table as the km), then fewer mistakes, then who finished first
-const PTS={connections:r=>G.cxPts(r.s,r.m,r.h,T()),top10:r=>G.KM.top10(r.s,r.m),'sil-normal':r=>G.KM.sil(r.s,r.m),
+const PTS={connections:r=>G.cxPts(r.s,r.m,r.h,T()),top10:r=>G.KM.top10(r.s,r.m,T()),'sil-normal':r=>G.KM.sil(r.s,r.m,T()),
   customs:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),flagpie:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),compass:r=>G.KM.cl3(r.r,r.s,T(),r.x3,5),impostor:r=>G.KM.imp(r.r,r.s,T(),r.x3)};
 // a row never counts for more than one game can give (120 km: 100 + 20 perfect)
 const rankPts=(g,r)=>PTS[g]&&G.newKm(T())?Math.max(0,Math.min(120,+PTS[g](r)||0)):r.s;
@@ -724,7 +724,7 @@ function openPrivacy(){fetch(HOME_URL+'privacy/').then(r=>{if(!r.ok)throw 0;retu
 const FAQ=[
   ['When do new games come out?','Every day at midnight CET. Everyone in the world gets the same puzzles that day.'],
   ['How do I play?','Tap a game in Today\'s itinerary. Inside a game, Menu → How to play has its rules.'],
-  ['What are the km?','Each daily game moves you up to 100 km, +20 km for a perfect game and +50 km for playing all nine. Your km fill your GeoPass and count for the ranking.'],
+  ['What are the km?','Each daily game moves you up to 100 km for getting everything right, +20 km for a perfect game (no mistakes, no clues) and +50 km for playing all nine. Every mistake or extra clue costs 5 km. Your km fill your GeoPass and count for the ranking.'],
   ['What is in my GeoPass?','Four things. Km take you up 7 levels, from Tourist to Legend (250.000 km). Your streak: one daily a day, with one rest day a week. Countries, from the daily only: visited when you get one right in 1 game, known in 3 different games, expert in 5. Visas: one per game (Bronze, Silver, Gold, Platinum by days played), special ones and hard challenges.'],
   ['Is there an unlimited mode?','Yes, Practice. Random puzzles with the daily rules, as many as you like, with 5 lives or unlimited. Practice gives points but no km.'],
   ['Can I play with friends?','Yes. Tap With friends, create a room (you need to sign in) and share the code. Up to 6 players, each on their own phone. The host picks the game and everyone follows; all nine are played in turns, 30 s each, with no lives. Points add up game after game (a game the host ends early counts once 5 rounds are played), and when you are done the host taps End room to show the final ranking. Friends points never count for km or the daily ranking.'],

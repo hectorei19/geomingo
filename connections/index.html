@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612092300"></script>
-<script src="../brand/account.js?v=202612101500"></script>
+<script src="../brand/mingo.js?v=202612131200"></script>
+<script src="../brand/account.js?v=202612131200"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -556,7 +556,11 @@ function tap(c){if(!S||S.over||turning)return;if(TT&&!myTurn())return;const i=se
 // Mingo's key for the game on screen (his bubble and the summary belong to one game)
 const cxKey=()=>S?S.mode+':'+(S.date||S.seed)+':'+(S.code||'')+':'+(S.round||''):'';
 // with friends there are no lives: you play until the four groups are found, and only the mistakes are counted
-const leftTxt=()=>{if(S.mode==='online'||S.nolives)return 'Keep going.';const l=MAX_MISTAKES-S.mistakes;return l+' li'+(l===1?'fe':'ves')+' left.'};
+// the day whose km rules count: the daily's (or archive's) day, Practice with lives today's rules (Geomingo.MISS_FROM),
+// Unlimited and With friends none (their old table). From MISS_FROM a mistake or a category shown costs 5, not 10
+const cxDay=()=>S.mode==='daily'||S.mode==='archive'?S.date:S.mode!=='online'&&!S.nolives?Geomingo.MISS_FROM:'';
+const cxCost=()=>Geomingo.missOn(cxDay())?Geomingo.MISS:10,cxUnit=()=>S.mode==='daily'||S.mode==='archive'?' km':' points';
+const leftTxt=()=>(Geomingo.missOn(cxDay())?'−'+Geomingo.MISS+cxUnit()+'. ':'')+(()=>{if(S.mode==='online'||S.nolives)return 'Keep going.';const l=MAX_MISTAKES-S.mistakes;return l+' li'+(l===1?'fe':'ves')+' left.'})();
 function submit(){if(!S||S.over||turning||sel.length!==4)return;Geomingo.stat('start');
   const key=sel.slice().sort().join();
   if(S.guesses.some(g=>g.slice().sort().join()===key)){say(cxKey(),'think','Hold on.','You already tried these four. Swap one.');render();return}
@@ -666,7 +670,7 @@ function render(keepShake){
   else{const cell=Geomingo.tk,left=MAX_MISTAKES-S.mistakes;
     // the ticket, as in every game: Mingo on top, then who is travelling, groups found and mistakes left
     h+=Geomingo.ticket(moodHTML(cxKey(),'pass','4 stamps to win.','Pick four countries that share something, then Submit.'),
-      cell('Traveller',esc(Geomingo.traveller()),'tk-name')+cell('Groups',S.found.length+'/4')+cell(S.mode==='daily'?'km':'Points',Geomingo.cxPts(S.found.length,S.mistakes,S.hc,S.mode==='daily'||S.mode==='archive'?S.date:''),'tk-pts')+(on||S.nolives?cell('Mistakes',S.mistakes,'tk-gs'):cell('Lives',livesHTML(left,MAX_MISTAKES),'tk-gs')),{mode:S.mode==='free'?'practice':S.mode==='online'?'friends':S.mode,num:S.num})}
+      cell('Traveller',esc(Geomingo.traveller()),'tk-name')+cell('Groups',S.found.length+'/4')+cell(S.mode==='daily'?'km':'Points',Geomingo.cxPts(S.found.length,S.mistakes,S.hc,cxDay()),'tk-pts')+(on||S.nolives?cell('Mistakes',S.mistakes,'tk-gs'):cell('Lives',livesHTML(left,MAX_MISTAKES),'tk-gs')),{mode:S.mode==='free'?'practice':S.mode==='online'?'friends':S.mode,num:S.num})}
   h+=`<div class="cx-board">`;
   S.found.forEach(g=>h+=groupHTML(S.groups[g]));
   if(S.over)S.groups.forEach((g,i)=>{if(!S.found.includes(i))h+=groupHTML(g,true)});
@@ -686,7 +690,7 @@ const hintsShown=()=>S.hint===true?4:+S.hint||0;
 const hintCosts=()=>!(S.mode==='daily'||S.mode==='archive')||S.date>=HINT_COST_FROM;
 function hintOrder(G){G=G||S;return G.groups.map((g,i)=>i).sort((a,b)=>G.groups[a].t-G.groups[b].t)}
 function catsHTML(){const n=hintsShown(),shown=hintOrder().slice(0,n),left=hintOrder().filter(i=>!shown.includes(i)&&!S.found.includes(i));
-  const btn=left.length?`<button class="linkbtn cx-hintbtn" id="hint">${n?'Show another category':'Stuck? Show a category'}${hintCosts()?(S.mode==='daily'||S.mode==='archive'?' (−10 km)':' (−10 points)'):''}</button>`:'';
+  const btn=left.length?`<button class="linkbtn cx-hintbtn" id="hint">${n?'Show another category':'Stuck? Show a category'}${hintCosts()?' (−'+cxCost()+cxUnit()+')':''}</button>`:'';
   if(!n)return btn;
   return `<section class="panel cx-cats"><span class="label">Categories shown</span><ul>${shown.map(i=>CATS[S.groups[i].k]).map(k=>`<li>${esc(EUT(k.label))} <button class="ib" data-info="${k.id}" aria-label="What this category means">i</button></li>`).join('')}</ul>${btn}</section>`}
 // with friends: the categories shown after three rounds with no group (not those found since)
@@ -739,14 +743,14 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <li>Tap <span class="ib">i</span> on a found group to see what it means.</li></ul>
   <h3>How to play</h3><ul>
   <li>Tap four countries, then <b>Submit</b>.</li>
-  <li>Wrong: you lose one of your <b>${MAX_MISTAKES} lives</b>. "One away" means three of the four belong together.</li>
-  <li><b>Shuffle</b> moves the countries. Stuck? <b>Show a category</b> gives one group name, easiest first. Each one costs 10 km (10 points in Practice).</li>
+  <li>Wrong: you lose one of your <b>${MAX_MISTAKES} lives</b> and 5 km. "One away" means three of the four belong together.</li>
+  <li><b>Shuffle</b> moves the countries. Stuck? <b>Show a category</b> gives one group name, easiest first. Each one costs 5 km (5 points in Practice).</li>
   <li>The game ends when you find all four groups or run out of lives. <b>Give up</b> ends it early.</li></ul>
   <h3>Points</h3><ul>
-  <li>25 for every group: all four, 100. Every mistake: 10 less.</li>
-  <li>Every category shown: 10 less.</li>
-  <li>Every group you find is always worth <b>at least 10</b>, however many mistakes or categories.</li>
-  <li><b>Perfect game</b> (all four, no mistake, no category shown): +20.</li></ul>
+  <li>25 for every group: all four, 100.</li>
+  <li>Every mistake or category shown: 5 less (never below 0).</li>
+  <li><b>Perfect game</b> (all four, no mistake, no category shown): +20.</li>
+  <li><b>Practice Unlimited</b>: every mistake or category 10 less, and each group found keeps at least 10.</li></ul>
   <h3>Modes</h3><ul>
   <li><b>Daily</b>: one puzzle, the same for everyone, new every day at midnight CET. One try. Your points are your km for the GeoPass.</li>
   <li><b>Practice</b>: a random one with the daily rules (never today's), as many as you like. 5 lives or <b>Unlimited</b>: pick it next to Practice on the home page. Points only, no km.</li>

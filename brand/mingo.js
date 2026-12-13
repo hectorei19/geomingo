@@ -191,7 +191,7 @@ const stateOf=x=>x.mine?'expert':x.known?'known':'visited';
    up to 100 for the result, +20 for a perfect game, +50 on a day you play all of them (ALLN: how many games that is).
    Clue games (Customs, Flag Pie, Impostor): each right answer is worth 100/n km, minus 5% for every extra clue it took
    (so 80% at the last clue); all right = perfect (+20). Connections: 25 km per group found, minus 10 per mistake, +20
-   for no mistakes at all; nothing for giving up at once. */
+   for no mistakes at all; nothing for giving up at once. (Old days only: today's table is KM below, with MISS_FROM.) */
 // longer road (Héctor 2026-11-16): a good daily player (~600 km a day) reaches Explorer in a month, Legend in about 14 months
 const LEVELS=[['Tourist',0],['Backpacker',2000],['Traveller',7500],['Explorer',20000],['Ambassador',50000],['Globetrotter',100000],['Legend',250000]];
 const ALL5=50,ALLN=GAMES.filter(g=>!g.soon).length,ALLW=['','one','two','three','four','five','six','seven','eight','nine'][ALLN]||String(ALLN);
@@ -203,7 +203,7 @@ const clPts=(r,p,n)=>{r=+r||0;p=+p||0;n=+n||0;if(!n)return 0;const f=Math.max(0,
 // from CX_SOFT (Héctor 2026-11-18: "suavízalo un poco") every group found keeps at least 10 km, however many mistakes or hints;
 // d = the puzzle's day (days before keep their old km); no day (Practice, With friends) = the new rule
 const CX_SOFT='2026-11-19';
-const cxPts=(f,m,h,d)=>{f=Math.max(0,Math.min(4,+f||0));m=+m||0;h=+h||0;let k=25*f-10*m-10*h;if(!d||d>=CX_SOFT)k=Math.max(10*f,k);return Math.max(0,k)+(f>=4&&!m&&!h?20:0)};
+const cxPts=(f,m,h,d)=>{f=Math.max(0,Math.min(4,+f||0));m=+m||0;h=+h||0;if(missOn(d))return Math.max(0,25*f-MISS*(m+h))+(f>=4&&!m&&!h?20:0);let k=25*f-10*m-10*h;if(!d||d>=CX_SOFT)k=Math.max(10*f,k);return Math.max(0,k)+(f>=4&&!m&&!h?20:0)};
 /* From KM_FROM (Héctor 2026-11-14) every game uses the same table: up to 100 points, +20 for a perfect game (not one
    mistake), and the daily's points are its km. Days before keep the km they had (the formulas above).
    Countries, Capitals keep their own points (hard squares, speed, lines): 1 km for every 15 points, up to 100, +20 for
@@ -232,11 +232,17 @@ const CL3=[20,15,10,5,3],clFlag=q=>q.st!=='right'?0:q.x3?CL3[q.k-1]||0:6-q.k;
 // to three times an easy one, no speed): their points ARE km. Days before it (Héctor 2026-11-17: fix the games already
 // played, their speed points gave odd km): 100 km for all the squares, shared evenly by the squares right; +20 perfect
 const KMSQ_FROM='2026-11-18';
+/* From MISS_FROM (Héctor 2026-12-13: "one rule for the nine games") every mistake costs MISS km (and a life where the game has
+   lives), never below 0: Countries, Capitals (w lives lost), Top 10, Silhouette (m wrong answers) and Connections (a mistake
+   or a category shown, no more 10 a group at least). Customs, Flag Pie, Compass, Impostor already cost 5 a step (20, 15, 10, 5, 3).
+   d: the puzzle's day; Practice with lives passes MISS_FROM itself (Practice Unlimited and With friends pass no day: no change) */
+const MISS_FROM='2026-12-14',MISS=5,missOn=d=>!!d&&d>=MISS_FROM;
+const less=(k,m,d)=>missOn(d)?Math.max(0,k-MISS*(+m||0)):k;
 const pf=(all,m)=>all&&!(+m)?20:0;
 const KM={
-  grid:(s,c,n,w,d)=>{n=(+n||4)*(+n||4);return Math.min(100,d&&d>=KMSQ_FROM?Math.round(+s||0):Math.round(Math.min(+c||0,n)/n*100))+pf((+c||0)>=n,w)},
-  top10:(f,m)=>{f=Math.min(+f||0,10);return 10*f+pf(f>=10,m)},
-  sil:(r,m)=>{r=Math.min(+r||0,9);return 10*r+(r>=9?10:0)+pf(r>=9,m)},
+  grid:(s,c,n,w,d)=>{n=(+n||4)*(+n||4);return less(Math.min(100,d&&d>=KMSQ_FROM?Math.round(+s||0):Math.round(Math.min(+c||0,n)/n*100)),w,d)+pf((+c||0)>=n,w)},
+  top10:(f,m,d)=>{f=Math.min(+f||0,10);return less(10*f,m,d)+pf(f>=10,m)},
+  sil:(r,m,d)=>{r=Math.min(+r||0,9);return less(10*r+(r>=9?10:0),m,d)+pf(r>=9,m)},
   clue:(r,p,n)=>{r=+r||0;p=+p||0;n=+n||5;return Math.round((15*r+p)*5/n)+(p>=5*n?20:0)},
   imp:(r,p,d,x,x5)=>{r=+r||0;p=+p||0;if(d?d>=IMP5_FROM:x5)return p+(p>=100?20:0);const n=impNew(d,x);return (n?p:10*r+p)+(r>=6?10:0)+(p>=(n?90:30)?20:0)},
   cl3:(r,p,d,x,n)=>{if(!clNew(d,x))return KM.clue(r,p,n);p=+p||0;return p+(p>=100?20:0)}};
@@ -245,10 +251,10 @@ function ledger(){const L={},add=(d,id,mi)=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d))(L
   [['bl-hist','borderline'],['cc-hist','citygrid']].forEach(([k,id])=>{const h=json(k)||{};
     for(const d in h){const e=h[d];if(e&&e.f!==0){const n=+e.n||3;add(d,id,newKm(d)?KM.grid(e.s,e.c,n,e.w,d):pts((+e.c||0)/(n*n)))}}});
   const cx=json('cx-hist')||{};for(const d in cx)if(cx[d])add(d,'connections',cxPts(cx[d].f!=null?cx[d].f:cx[d].w?4:0,cx[d].m,cx[d].h,d));
-  const t=json('t10-hist')||{};for(const d in t)if(t[d])add(d,'top10',newKm(d)?KM.top10(t[d].f,t[d].l!=null?5-t[d].l:null):pts((+t[d].f||0)/10));
+  const t=json('t10-hist')||{};for(const d in t)if(t[d])add(d,'top10',newKm(d)?KM.top10(t[d].f,t[d].l!=null?5-t[d].l:null,d):pts((+t[d].f||0)/10));
   const s=json('sil-hist')||{},sm=json('sil-miss')||{};for(const d in s){const day=s[d]||{},k=Object.keys(day).filter(x=>typeof day[x]==='number');
     if(!k.length)continue;if(!newKm(d)){add(d,'silhouette',pts(Math.max(...k.map(x=>day[x]))/9));continue}
-    add(d,'silhouette',Math.max(...k.map(x=>KM.sil(day[x],(sm[d]||{})[x]))))}
+    add(d,'silhouette',Math.max(...k.map(x=>KM.sil(day[x],(sm[d]||{})[x],d))))}
   const u=json('cu-hist')||{};for(const d in u)if(u[d])add(d,'customs',newKm(d)?KM.cl3(u[d].r,u[d].p,d,u[d].x3,5):clPts(u[d].r,u[d].p,5));
   const f=json('fp-hist')||{};for(const d in f)if(f[d])add(d,'flagpie',newKm(d)?KM.cl3(f[d].r,f[d].p,d,f[d].x3,+f[d].n||5):clPts(f[d].r,f[d].p,+f[d].n||5));
   const im=json('im-hist')||{};for(const d in im)if(im[d])add(d,'impostor',newKm(d)?KM.imp(im[d].r,im[d].p,d,im[d].x3):clPts(im[d].r,im[d].p,6));
@@ -281,8 +287,8 @@ const ARL={
 function rowKm(id,r,d){const N=newKm(d);
   if(id==='borderline'||id==='citygrid'){const n=+r.n||4;return N?KM.grid(r.s,r.c,n,r.w,d):pts((+r.c||0)/(n*n))}
   if(id==='connections')return cxPts(r.s,r.m,r.h,d);
-  if(id==='top10')return N?KM.top10(r.s,r.m):pts((+r.s||0)/10);
-  if(id==='silhouette')return N?KM.sil(r.s,r.m):pts((+r.s||0)/9);
+  if(id==='top10')return N?KM.top10(r.s,r.m,d):pts((+r.s||0)/10);
+  if(id==='silhouette')return N?KM.sil(r.s,r.m,d):pts((+r.s||0)/9);
   if(id==='impostor')return N?KM.imp(r.r,r.s,d,r.x3):clPts(r.r,r.s,6);
   return N?KM.cl3(r.r,r.s,d,r.x3,5):clPts(r.r,r.s,5)}
 const dayTotal=day=>{const v=Object.values(day||{});return v.reduce((a,b)=>a+b,0)+(v.length>=ALLN?ALL5:0)};
@@ -793,6 +799,6 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
 })();
 
 window.Geomingo={HOME,GAMES,live,game,dayKey,fairRows,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
-  days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,archListBtn,KM,KM_FROM,KMSQ_FROM,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
+  days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,archListBtn,KM,KM_FROM,KMSQ_FROM,MISS_FROM,MISS,missOn,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
   openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
 })();
