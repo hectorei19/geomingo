@@ -70,7 +70,11 @@
 .lives i.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule)}
 .cx-actions{display:flex;gap:8px}.cx-actions button{flex:1}
 .cx-actions .primary{padding:10px}
-.cx-hintbtn{align-self:center}
+.cx-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cx-hintbtn{min-height:44px;padding:10px 20px;border:1.5px solid var(--gold);border-radius:999px;background:transparent;color:var(--gold);font-weight:700;font-size:1rem}
+.cx-hint{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);margin-bottom:12px}
+.cx-hint div{display:flex;align-items:center;gap:10px;font-weight:700}
+.cx-hint .label{min-width:3.6em}
 .cx-cats ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .primary:disabled{opacity:.4;cursor:default}
 .modes{max-width:320px;width:100%;align-self:center}
@@ -580,7 +584,7 @@ function submit(){if(!S||S.over||turning||sel.length!==4)return;Geomingo.stat('s
     save();turnOver(picked,gcol(S.groups[g]),()=>{popped=S.groups[g];
       // last group (not in a room): show its title and the Stamped message for a moment before the summary (Héctor 2026-12-06)
       if(S.over&&S.mode!=='online'){const G=S;G.over=false;render();popped=null;
-        document.querySelectorAll('.cx-actions,.cx-cats,.cx-hintbtn').forEach(e=>e.remove());
+        document.querySelectorAll('.cx-actions,.cx-cats,.cx-hint,.cx-bar').forEach(e=>e.remove());
         setTimeout(()=>{if(S===G){G.over=true;render()}},1800);return}
       render();popped=null});return}
   S.mistakes++;
@@ -676,13 +680,12 @@ function render(keepShake){
   h+=`<div class="cx-board">`;
   S.found.forEach(g=>h+=groupHTML(S.groups[g]));
   if(S.over)S.groups.forEach((g,i)=>{if(!S.found.includes(i))h+=groupHTML(g,true)});
-  else h+=`<div class="cx-grid${keepShake?' shake':''}">${S.left.map(c=>tileHTML(c,'data-c')).join('')}</div>`;
+  else h+=`${on?'':catsHTML()}<div class="cx-grid${keepShake?' shake':''}">${S.left.map(c=>tileHTML(c,'data-c')).join('')}</div>`;
   h+=`</div>`;
   if(S.over&&!on&&S.mode==='daily')h+=rankingHTML();
   if(!S.over){
     if(on&&TT&&!myTurn())h+=`<div class="cx-actions"><button class="ghost" id="shuf">Shuffle</button></div>${rulesPanel(on,false)}`;else
-    h+=`<div class="cx-actions"><button class="ghost" id="shuf">Shuffle</button><button class="ghost" id="desel" ${sel.length?'':'disabled'}>Deselect all</button><button class="primary" id="submit" ${sel.length===4?'':'disabled'}>Submit</button></div>${on?'':giveUpHTML()}
-    ${on?friendCatsHTML():catsHTML()}${rulesPanel(on,S.mode==='free')}`}
+    h+=`<div class="cx-actions"><button class="ghost" id="shuf">Shuffle</button><button class="ghost" id="desel" ${sel.length?'':'disabled'}>Deselect all</button><button class="primary" id="submit" ${sel.length===4?'':'disabled'}>Submit</button></div>${on?friendCatsHTML():`<div class="cx-bar">${hintBtnHTML()}${giveUpHTML()}</div>`}${rulesPanel(on,S.mode==='free')}`}
   app.innerHTML=h;bind();
 }
 // optional help: the categories, one at a time, easiest (yellow) first. From HINT_COST_FROM each one costs 10 points
@@ -691,10 +694,12 @@ const HINT_COST_FROM='2026-11-18';
 const hintsShown=()=>S.hint===true?4:+S.hint||0;
 const hintCosts=()=>!(S.mode==='daily'||S.mode==='archive')||S.date>=HINT_COST_FROM;
 function hintOrder(G){G=G||S;return G.groups.map((g,i)=>i).sort((a,b)=>G.groups[a].t-G.groups[b].t)}
-function catsHTML(){const n=hintsShown(),shown=hintOrder().slice(0,n),left=hintOrder().filter(i=>!shown.includes(i)&&!S.found.includes(i));
-  const btn=left.length?`<button class="linkbtn cx-hintbtn" id="hint">${n?'Show another category':'Stuck? Show a category'}${hintCosts()?' (−'+cxCost()+cxUnit()+')':''}</button>`:'';
-  if(!n)return btn;
-  return `<section class="panel cx-cats"><span class="label">Categories shown</span><ul>${shown.map(i=>CATS[S.groups[i].k]).map(k=>`<li>${esc(EUT(k.label))} <button class="ib" data-info="${k.id}" aria-label="What this category means">i</button></li>`).join('')}</ul>${btn}</section>`}
+function hintBtnHTML(){const left=hintOrder().filter(i=>hintOrder().indexOf(i)>=hintsShown()&&!S.found.includes(i));
+  return left.length?`<button class="cx-hintbtn" id="hint">Hint${hintCosts()?' · −'+cxCost()+cxUnit():''}</button>`:''}
+// the hints already given: a plain grey card above the tiles (found groups are left out, they show as groups)
+function catsHTML(){const n=hintsShown(),shown=hintOrder().slice(0,n).filter(i=>!S.found.includes(i));
+  if(!shown.length)return '';
+  return `<section class="cx-hint">${shown.map(i=>{const k=CATS[S.groups[i].k];return `<div><span class="label">Hint ${hintOrder().indexOf(i)+1}</span>${esc(EUT(k.label))} <button class="ib" data-info="${k.id}" aria-label="What this category means">i</button></div>`}).join('')}</section>`}
 // with friends: the categories shown after three rounds with no group (not those found since)
 function friendCatsHTML(){const l=(TT&&S&&S.fh||[]).filter(i=>!S.found.includes(i));if(!l.length||S.over)return '';
   return `<section class="panel cx-cats"><span class="label">Clue: three rounds with no group</span><ul>${l.map(i=>CATS[S.groups[i].k]).map(k=>`<li>${esc(EUT(k.label))} <button class="ib" data-info="${k.id}" aria-label="What this category means">i</button></li>`).join('')}</ul></section>`}
@@ -746,7 +751,7 @@ function rulesHTML(){return `<h3>The idea</h3><ul>
   <h3>How to play</h3><ul>
   <li>Tap four countries, then <b>Submit</b>.</li>
   <li>Wrong: you lose one of your <b>${MAX_MISTAKES} lives</b> and 5 km. "One away" means three of the four belong together.</li>
-  <li><b>Shuffle</b> moves the countries. Stuck? <b>Show a category</b> gives one group name, easiest first. Each one costs 5 km (5 points in Practice).</li>
+  <li><b>Shuffle</b> moves the countries. Stuck? <b>Hint</b> gives one group name, easiest first. Each one costs 5 km (5 points in Practice).</li>
   <li>The game ends when you find all four groups or run out of lives. <b>Give up</b> ends it early.</li></ul>
   <h3>Points</h3><ul>
   <li>25 for every group: all four, 100.</li>
