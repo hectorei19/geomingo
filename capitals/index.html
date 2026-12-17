@@ -160,6 +160,13 @@ add('size','Under 500,000 people',c=>c.pop<5e5);
 add('lat','Northern hemisphere',c=>c.lat>0);
 add('lon','Eastern hemisphere',c=>c.lon>0);
 add('island','On an island',c=>!!c.cap&&(ISLAND.has(c.k3)||!CITY_OLD&&ISLAND2.has(c.k3)));
+// added 2026-12-17 (Héctor, ideas from a player). At the end of CATS, so saved games and the fixed daily grids stay as they were.
+// Capitals whose city stands up to 10 m above sea level (Wikipedia / Wikidata elevation of the city)
+const LOWCITY=new Set("Amsterdam, Baku, Malé, Majuro, South Tarawa, Funafuti, Banjul, Bissau, Georgetown, Paramaribo, Port of Spain, Bridgetown, Castries, Kingstown, St. John's, Suva, Apia, Nukuʻalofa, Colombo, Dhaka, Bangkok, Beirut, Doha, Tunis, Nouakchott, Luanda, Manama, Mogadishu, Nassau, Yaren".split(', ').map(N));
+add('alt','Up to 10 m above sea level',c=>!!c.cap&&LOWCITY.has(N(c.n)));
+// Capitals with a UNESCO World Heritage Site (or part of one) inside the city itself, not just in the same country or region
+const WHSCITY=new Set("Madrid, Lisbon, Paris, Rome, Vatican City, City of San Marino, Berlin, London, Amsterdam, Brussels, Luxembourg, Bern, Vienna, Stockholm, Helsinki, Warsaw, Prague, Budapest, Ljubljana, Athens, Sofia, Kyiv, Vilnius, Riga, Tallinn, Moscow, Valletta, Baku, Beijing, Tokyo, Seoul, Pyongyang, New Delhi, Kathmandu, Tehran, Damascus, Sana'a, Hanoi, Phnom Penh, Singapore, Manila, Cairo, Tunis, Algiers, Rabat, Asmara, Kampala, Kigali, Dakar, Port Louis, Pretoria, Mexico City, Panama City, Havana, Santo Domingo, Bridgetown, Lima, Quito, Sucre, Caracas, Brasília, Buenos Aires, Ottawa, Paramaribo".split(', ').map(N));
+add('unesco','UNESCO World Heritage Site in the city',c=>!!c.cap&&WHSCITY.has(N(c.n)));
 // Since ONLY_COUNTRIES_FROM Capitals has all 197 countries of the other Geomingo games: Jerusalem (Israel, Tel Aviv also accepted)
 // and Ramallah (Palestine) were added (nw). Daily grids before that day leave them out (setOld), so those days stay as they were.
 const POPWORD=', counting the whole urban area (suburbs included) for the 29 capitals listed in Wikipedia\'s "List of largest cities" and the city itself for the other capitals (Wikipedia\'s "List of national capitals by population")';
@@ -215,6 +222,8 @@ function describe(k){
     'Name has 5 letters or fewer':'The city name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The city name has 10 letters or more, not counting spaces. '+NAMEWORD,
     'Name contains Z':'The city name contains the letter Z anywhere. '+NAMEWORD,
+    'Up to 10 m above sea level':'The city stands at most 10 m above sea level (elevation of the city as given by Wikipedia). Includes cities below sea level, such as Baku and Amsterdam.',
+    'UNESCO World Heritage Site in the city':'A UNESCO World Heritage Site, or part of one, is inside the city itself (for example the Acropolis in Athens or the Old City of Bern). A site elsewhere in the same country does not count.',
     'Name ends in A':'The city name ends in the letter A. '+NAMEWORD,
     'Over 5 million people':'At least 5 million people live in the city'+POPWORD+'.',
     'Under 500,000 people':'Fewer than 500,000 people live in the city'+POPWORD+'.',
@@ -235,7 +244,7 @@ const SHORT={'In North or Central America':'In N. & Central America','West of Gr
   'Over 1 million people':'Over 1M people','Over 5 million people':'Over 5M people','Under 500,000 people':'Under 500K people','Under 100,000 people':'Under 100K people','Megacity (10 million+)':'Mega­city (10M+)','Not its country\'s biggest city':'Not its country\'s biggest city',
   'Hosted the Summer Olympics':'Summer Olympics host','Hosted a men\'s World Cup final':'World Cup final host','On the Mediterranean':'Medi­terranean',
   'Name has 5 letters or fewer':'5 letters or fewer','Name has 10+ letters':'10+ letters','Name of 2+ words':'2+ words','Same first letter as its country':'Same letter as country','100,000 to 1 million people':'100K to 1M people','On the Atlantic Ocean':'On the Atlantic','On the Pacific Ocean':'On the Pacific','On the Indian Ocean':'On the Indian Ocean',
-  'Another capital less than 100 km away':'Another capital within 100 km','A quarter of the country lives there':'¼ of the country lives here','Won the men\'s World Cup':'Won World Cup','Official language: Spanish':'Official: Spanish','Official language: French':'Official: French','Official language: Arabic':'Official: Arabic'};
+  'Another capital less than 100 km away':'Another capital within 100 km','UNESCO World Heritage Site in the city':'UNESCO site in the city','Up to 10 m above sea level':'Up to 10 m high','A quarter of the country lives there':'¼ of the country lives here','Won the men\'s World Cup':'Won World Cup','Official language: Spanish':'Official: Spanish','Official language: French':'Official: French','Official language: Arabic':'Official: Arabic'};
 CATS.forEach(k=>{k.desc=EUT(describe(k));k.short=EUT(SHORT[k.label]||k.label)});
 const POOL = CATS.filter(k=>k.count>=4);
 
