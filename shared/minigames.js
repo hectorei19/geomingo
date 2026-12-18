@@ -86,7 +86,7 @@ function dayofHTML(o,k){const p=String(o.played(k)||''),g=Geomingo.GAMES.find(x=
     date=new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const score=p.replace(/ pts$/,' points').replace(/^(\d+)\/(\d+)( groups)?$/,'$1 of $2');
   return Geomingo.archTicket({id:g?g.id:'',num:o.num(k),score,detail:'Played on its day',note:date,
-      body:`<p class="hint" style="margin:0">Each day can be played once, so this one is done.</p><p class="hint" style="margin:8px 0 0;font-size:11px;opacity:.7">Saved game: ${esc(Geomingo.account.dayWhy()||'not loaded')}</p>`})+
+      body:`<p class="hint" style="margin:0">Each day can be played once, so this one is done.</p>`})+
     `${Geomingo.archBar(false)}`}
 function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates(Geomingo.ARCH_FROM||o.first,o.played(todayKey())).map(k=>{const n=o.num(k),g=o.saved(k),p=o.played(k),
       date=new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
