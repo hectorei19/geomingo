@@ -99,7 +99,8 @@ function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates
     <p class="hint">Play the past ${o.label.toLowerCase()}s you missed. The ones you played on their day are already done. One try each, on this device. Their km count for their own day, in your GeoPass and the ranking, but not for your streak.</p>
     ${items?`<ul class="arch">${items}</ul>`:`<p class="hint">No past ${o.label.toLowerCase()}s yet. Come back tomorrow.</p>`}</section>`}
 // Menu → Archive on the home page opens a past day (?day=…): that day's archive game, or its result when it was played on its day
-function openDay(k){if(archDay(k)){DAYOF=k;openArchive();return}playArchive(k)}
+// (each page's playArchive shows the saved game of a day played on its day, or only its result)
+function openDay(k){playArchive(k)}
 // Back to archive (after an archive game): the calendar of all the games on the home page
 const toCalendar=()=>{location.href=Geomingo.HOME+'#archive'};
 const toArchive=()=>{if(Geomingo.archFromList()){DAYOF=null;openArchive()}else toCalendar()};
