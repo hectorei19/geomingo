@@ -277,11 +277,14 @@ function playArchive(k){const a=loadArch(),r=(ARCH_REMOTE||{})[k];
       if(!x.committed&&otherDevice(x.snapshot.val())&&S===mine){S=null;const b=loadArch();delete b[k];try{localStorage.setItem(GRID.key+'arch',JSON.stringify(b))}catch(e){}
         toast('You already played this grid with this account on another device.','bad');screen='archive';render()}}).catch(()=>{})}}
 // a grid you played on its day: show that game (kept on this device for yesterday, or in the account), never replay it
-function showOnDay(k){const e=onDay(k),open=g=>{if(!g||g.daily!==k){toast(e.f===0?'You started this grid on its day. One try per grid.':`You played this grid on its day: ${EU(e.s)} points.`);return}
+function showOnDay(k){const e=onDay(k),open=g=>{DAY_WAIT=null;if(!g||g.daily!==k){toast(e.f===0?'You started this grid on its day. One try per grid.':`You played this grid on its day: ${EU(e.s)} points.`);return}
     ui={sel:-1,query:'',reveal:-1,toast:null,fresh:-1};screen='home';S={...g,archive:true,dayof:true,over:true};render();window.scrollTo(0,0)};
   try{const d=JSON.parse(localStorage.getItem(GRID.key+'daily')||'null');if(d&&d.date===k&&d.S){open(d.S);return}}catch(x){}
+  DAY_WAIT=k; // while it loads, the screen waits instead of showing the list
   if(USER&&db)db.ref('users/'+USER.uid+GRID.fb+'/daily/'+k+'/j').once('value').then(v=>{let g=null;try{g=JSON.parse(v.val())}catch(x){}open(g)}).catch(()=>open(null));
+  else if(!AUTH_KNOWN&&FB_OK)PENDING_DAY=k; // sign-in not known yet (page just opened from the calendar): open it as soon as it is
   else open(null)}
+let PENDING_DAY=null,DAY_WAIT=null;
 function startGame(){
   // Practice has no setup screen (Héctor 2026-11-15): always a grid like the daily one (4 × 4, Easy), with the lives
   // chosen on the home page's Practice screen; a friend's shared grid (?grid=) is played as it was
@@ -486,7 +489,7 @@ function watchToday(){if(acctRef){acctRef.off();acctRef=null}ACCT_TODAY=null;ACC
     adoptDaily(ACCT_TODAY);
     if(!S||S.daily)render()},()=>{ACCT_READY=true;render()})}
 function initAuth(){if(!AUTH_OK||!initFB()){AUTH_KNOWN=true;return}
-  firebase.auth().onAuthStateChanged(u=>{USER=u||null;AUTH_KNOWN=true;PROFILE=null;NEEDNAME=false;watchToday();if(USER){loadProfile();syncHist();syncGames().then(publishSoon);syncArch()}else ARCH_REMOTE=null;render()});
+  firebase.auth().onAuthStateChanged(u=>{USER=u||null;AUTH_KNOWN=true;PROFILE=null;NEEDNAME=false;if(PENDING_DAY){const pk=PENDING_DAY;PENDING_DAY=null;if(!S)playArchive(pk)}watchToday();if(USER){loadProfile();syncHist();syncGames().then(publishSoon);syncArch()}else ARCH_REMOTE=null;render()});
   firebase.auth().getRedirectResult().catch(e=>authError(e))}
 function authError(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   toast(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed'?'Sign-in is not set up yet for this site.':'Could not sign in. Try again.','bad')}
@@ -745,7 +748,7 @@ function render(){
     if(S?S.daily===k&&!S.archive&&S.mode==='solo'&&!S.over:screen==='home'&&!(dd&&dd.S.over)&&!(hh&&hh.f===1))Geomingo.clock.start(GRID.id,k)}
   // Practice (?solo, Play Solo, a shared grid): no setup screen, a grid starts at once
   if(!S&&screen==='solo'&&!roomCode&&!editingUser&&!(USER&&NEEDNAME)){setup.mode='solo';if(startGame())return;screen='home';setup.code=''}
-  const body=screen==='stats'?statsView():screen==='archive'?archiveView():S?gameView():((editingUser||(USER&&NEEDNAME))?nameView():((Geomingo.party&&Geomingo.party.on())&&(screen==='friends'||roomCode)?'':homeView()));
+  const body=screen==='stats'?statsView():screen==='archive'?(DAY_WAIT&&!S?'<section class="panel"><p class="hint">Opening…</p></section>':archiveView()):S?gameView():((editingUser||(USER&&NEEDNAME))?nameView():((Geomingo.party&&Geomingo.party.on())&&(screen==='friends'||roomCode)?'':homeView()));
   watchResult();
   app.innerHTML=Geomingo.header({game:GAME_NAME,practice:!!(S&&S.mode==='solo'&&!S.daily),coord:S?(S.daily?'Daily '+Geomingo.archNo(S.day):S.code)+(S.mode==='online'?' · room '+roomCode:''):(roomCode?'Room '+roomCode:'')})+(newVersion?`<div class="status" style="border-color:var(--sea)"><span class="who" style="white-space:normal">A new version of the game is available.</span><button class="primary" id="reload" style="padding:8px 12px;font-size:.9rem">Reload</button></div>`:'')+body;
   bind();drawLayer();fitHeaders();saveDaily();recordGame();
@@ -990,7 +993,7 @@ function resultsView(body){
     // an archive grid (or one played on its day, opened from the archive): the coral ticket with the grid inside,
     // Back to archive (the calendar of all the games on the home page) and Share under it (Héctor 2026-11-16)
     return `${Geomingo.archTicket({id:GRID.id,num:S.day,day:S.dayof?'':S.daily,state:S,score:scoreTxt(S),detail:S.dayof?'Played on its day':p.cells+' of '+n*n+' squares',note:S.dayof?'':undefined,body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}${lbView(S.daily)}`}
+    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">${Geomingo.archBackLabel()}</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}${lbView(S.daily)}`}
   // a finished Solo game: the pink ticket with the grid inside, then New grid and Share (Héctor 2026-11-14)
   if(S.mode==='solo'){const p=S.players[0],n=S.n,best=Math.max(p.score||0,...loadGames().filter(g=>g.m==='s'&&g.n===n).map(g=>g.s||0));
     return `${Geomingo.soloTicket({id:GRID.id,what:S.nolives?'Unlimited':LIVES+' lives',code:S.code,score:EU(p.score)+' points',best:'Best: '+EU(best),detail:p.cells+' of '+n*n+' squares',body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
@@ -1114,8 +1117,8 @@ function bind(){
   else if($('gback'))$('gback').onclick=()=>{screen=screenFor(S);clearInterval(tick);S=null;setup.code='';render();window.scrollTo(0,0)};
   if($('playsolo'))$('playsolo').onclick=()=>{screen='solo';clearInterval(tick);S=null;setup.code='';render();window.scrollTo(0,0)};
   if($('reload'))$('reload').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};
-  if($('archback'))$('archback').onclick=()=>{location.href=Geomingo.HOME+'#archive'};
-  if($('archlist'))$('archlist').onclick=openArchive;
+  if($('archback'))$('archback').onclick=()=>{if(Geomingo.archFromList())openArchive();else location.href=Geomingo.HOME+'#archive'};
+  if($('archlist'))$('archlist').onclick=()=>{if(Geomingo.archFromList())location.href=Geomingo.HOME+'#archive';else openArchive()};
   if($('newg')&&S&&S.mode==='online')$('newg').onclick=leaveRoom;
   else if($('newg'))$('newg').onclick=()=>{screen=screenFor(S);clearInterval(tick);S=null;setup.code='';render()};
   if($('again'))$('again').onclick=()=>{if(S.mode==='online'){onlineAct('rematch');return}setup.code='';startGame()};

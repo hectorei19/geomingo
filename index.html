@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612092300">
-<script src="brand/mingo.js?v=202612131200"></script>
+<script src="brand/mingo.js?v=202612181400"></script>
 <script src="brand/account.js?v=202612131200"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
@@ -361,7 +361,9 @@ let AMON=null;
 function archDay(){const t=G.dayKey();if(!ADAY||!/^\d{4}-\d{2}-\d{2}$/.test(ADAY)||ADAY>=t||ADAY<A_FIRST())ADAY=addDay(t,-1);return ADAY}
 // an archive game's km are in the ledger too (on the puzzle's day, Héctor 2026-11-16), so a finished archive game is looked at first
 function archState(g,k,L,AR){if(!g.first||k<A_FROM(g))return 'no';const a=(AR[g.arch]=AR[g.arch]||json(g.arch)||{})[k],ag=a&&typeof a==='object';
-  if(ag&&a.over)return 'arch';if(L[k]&&L[k][g.id]!=null)return 'day';return ag?'prog':'play'}
+  if(ag&&a.over)return 'arch';if(L[k]&&L[k][g.id]!=null)return 'day';
+  if(g.id==='borderline'||g.id==='citygrid'){const e=(json(g.id==='borderline'?'bl-hist':'cc-hist')||{})[k];if(e&&e.f===0)return 'start'} // started on its day, not finished: one try, so it cannot be played again
+  return ag?'prog':'play'}
 function archCal(P){const t=G.dayKey(),first=A_FIRST(),k0=archDay(),L=P.L,AR={};
   const mon=AMON||k0.slice(0,7),[y,m]=mon.split('-').map(Number),days=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
   let c='M T W T F S S'.split(' ').map(x=>'<span class="wd" aria-hidden="true">'+x+'</span>').join('')+'<span></span>'.repeat(lead);
@@ -374,7 +376,7 @@ function archCal(P){const t=G.dayKey(),first=A_FIRST(),k0=archDay(),L=P.L,AR={};
   return '<div class="acal"><div class="mh"><button type="button" data-amon="-1" aria-label="Previous month"'+(mon<=first.slice(0,7)?' disabled':'')+'>‹</button><span>'+name+'</span>'+
     '<button type="button" data-amon="1" aria-label="Next month"'+(mon>=t.slice(0,7)?' disabled':'')+'>›</button></div><div class="g">'+c+'</div></div>'+
     '<p class="aday">'+esc(G.dateText(k0,{weekday:'long',day:'numeric',month:'short'}))+' · tap a game</p>'}
-const AST={no:['NOT YET',''],day:['✓ PLAYED','Played on the day'],arch:['✓ ARCHIVE',''],prog:['IN PROGRESS',''],play:['PLAY','']};
+const AST={no:['NOT YET',''],day:['✓ PLAYED','Played on the day'],arch:['✓ ARCHIVE',''],prog:['IN PROGRESS',''],start:['STARTED','Started on the day'],play:['PLAY','']};
 // the day an archive game was really played (saved since 2026-11-16; older ones show the puzzle's own day)
 const archOn=(g,k,AR)=>{const a=(AR[g.arch]||{})[k];return a&&/^\d{4}-\d\d-\d\d$/.test(a.pd||'')?a.pd:k};
 function archTile(g,P,AR){const k=archDay(),st=archState(g,k,P.L,AR),lk=look(g.id),[lab,h]=AST[st];
