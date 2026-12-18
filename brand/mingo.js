@@ -510,7 +510,11 @@ function dayDone(){const k=dayKey();if(store.get('gm-dayfull')===k||document.get
    Back to archive and Share go under it (Héctor 2026-11-16). archTicket({id:'top10', num:28, score:'7 of 10', detail:'3 mistakes', body:'…answers…'});
    day:'2026-11-13' adds "+86 km for 13 Nov" (the km of that day, archive games count since 2026-11-16); note:'' shows no line */
 // under an archive game's result: the list of every past day of this game (Héctor 2026-11-16: the calendar and the lists link both ways)
-function archListBtn(){const g=GAMES.find(x=>x.path===PAGE+'/');return '<button type="button" class="gm-text" id="archlist">All '+esc(g?g.name:'')+' days</button>'}
+// where the person came from: a day tapped in the game's own list goes back to that list; one opened from the calendar of all games goes back to the calendar (Héctor 2026-12-18)
+let archFromList=false;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-arch]'))archFromList=true},true);
+const archBackLabel=()=>archFromList?'Back to list':'Back to calendar';
+function archListBtn(){const g=GAMES.find(x=>x.path===PAGE+'/');return '<button type="button" class="gm-text" id="archlist">'+(archFromList?'Calendar of all games':'All '+esc(g?g.name:'')+' days')+'</button>'}
 function archTicket(o){o=o||{};const g=GAMES.find(x=>x.id===o.id);
   // its km count for the puzzle's own day (Héctor 2026-11-16): "+86 km for 13 Nov"; signed in, it joins that day's ranking too
   if(o.note===undefined&&o.day){let km=(ledger()[o.day]||{})[o.id];
@@ -800,5 +804,5 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
 
 window.Geomingo={HOME,GAMES,live,game,dayKey,fairRows,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
   days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,archListBtn,KM,KM_FROM,KMSQ_FROM,MISS_FROM,MISS,missOn,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
-  openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
+  archFromList:()=>archFromList,archBackLabel,openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
 })();

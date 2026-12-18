@@ -81,13 +81,13 @@ function archDates(first,playedToday){const out=[],end=Date.parse(todayKey()+'T1
 // a day you played on its day, opened from the calendar on the home page: its result on the coral archive ticket,
 // with Back to archive under it, instead of this game's old list of days (Héctor 2026-11-16)
 let DAYOF=null;
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#archlist')){DAYOF=null;openArchive()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#archlist')){if(Geomingo.archFromList())toCalendar();else{DAYOF=null;openArchive()}}});
 function dayofHTML(o,k){const p=String(o.played(k)||''),g=Geomingo.GAMES.find(x=>x.path===Geomingo.PAGE+'/'),
     date=new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const score=p.replace(/ pts$/,' points').replace(/^(\d+)\/(\d+)( groups)?$/,'$1 of $2');
   return Geomingo.archTicket({id:g?g.id:'',num:o.num(k),score,detail:'Played on its day',note:date,
       body:`<p class="hint" style="margin:0">Each day can be played once, so this one is done.</p>`})+
-    `<div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button></div>${Geomingo.archListBtn()}`}
+    `<div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">${Geomingo.archBackLabel()}</button></div>${Geomingo.archListBtn()}`}
 function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates(Geomingo.ARCH_FROM||o.first,o.played(todayKey())).map(k=>{const n=o.num(k),g=o.saved(k),p=o.played(k),
       date=new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
     let st,sq='';
@@ -101,7 +101,8 @@ function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates
 // Menu → Archive on the home page opens a past day (?day=…): that day's archive game, or its result when it was played on its day
 function openDay(k){if(archDay(k)){DAYOF=k;openArchive();return}playArchive(k)}
 // Back to archive (after an archive game): the calendar of all the games on the home page
-const toArchive=()=>{location.href=Geomingo.HOME+'#archive'};
+const toCalendar=()=>{location.href=Geomingo.HOME+'#archive'};
+const toArchive=()=>{if(Geomingo.archFromList()){DAYOF=null;openArchive()}else toCalendar()};
 // the game's title: in Practice and With friends you stay where you are (Practice has no first screen any more, and the
 // game you are playing is kept), else today's game (Héctor 2026-11-15). The "‹ geomingo" on top goes to the home page.
 function titleTap(){const m=Geomingo.mode?Geomingo.mode():'';

@@ -993,7 +993,7 @@ function resultsView(body){
     // an archive grid (or one played on its day, opened from the archive): the coral ticket with the grid inside,
     // Back to archive (the calendar of all the games on the home page) and Share under it (Héctor 2026-11-16)
     return `${Geomingo.archTicket({id:GRID.id,num:S.day,day:S.dayof?'':S.daily,state:S,score:scoreTxt(S),detail:S.dayof?'Played on its day':p.cells+' of '+n*n+' squares',note:S.dayof?'':undefined,body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}${lbView(S.daily)}`}
+    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">${Geomingo.archBackLabel()}</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}${lbView(S.daily)}`}
   // a finished Solo game: the pink ticket with the grid inside, then New grid and Share (Héctor 2026-11-14)
   if(S.mode==='solo'){const p=S.players[0],n=S.n,best=Math.max(p.score||0,...loadGames().filter(g=>g.m==='s'&&g.n===n).map(g=>g.s||0));
     return `${Geomingo.soloTicket({id:GRID.id,what:S.nolives?'Unlimited':LIVES+' lives',code:S.code,score:EU(p.score)+' points',best:'Best: '+EU(best),detail:p.cells+' of '+n*n+' squares',body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
@@ -1117,8 +1117,8 @@ function bind(){
   else if($('gback'))$('gback').onclick=()=>{screen=screenFor(S);clearInterval(tick);S=null;setup.code='';render();window.scrollTo(0,0)};
   if($('playsolo'))$('playsolo').onclick=()=>{screen='solo';clearInterval(tick);S=null;setup.code='';render();window.scrollTo(0,0)};
   if($('reload'))$('reload').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};
-  if($('archback'))$('archback').onclick=()=>{location.href=Geomingo.HOME+'#archive'};
-  if($('archlist'))$('archlist').onclick=openArchive;
+  if($('archback'))$('archback').onclick=()=>{if(Geomingo.archFromList())openArchive();else location.href=Geomingo.HOME+'#archive'};
+  if($('archlist'))$('archlist').onclick=()=>{if(Geomingo.archFromList())location.href=Geomingo.HOME+'#archive';else openArchive()};
   if($('newg')&&S&&S.mode==='online')$('newg').onclick=leaveRoom;
   else if($('newg'))$('newg').onclick=()=>{screen=screenFor(S);clearInterval(tick);S=null;setup.code='';render()};
   if($('again'))$('again').onclick=()=>{if(S.mode==='online'){onlineAct('rematch');return}setup.code='';startGame()};
