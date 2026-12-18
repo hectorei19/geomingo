@@ -178,10 +178,10 @@ const FLAGSYM=[['flag_star','a star'],['flag_moon','a crescent moon'],['flag_sun
 const SEAS=[['sea_med','the Mediterranean'],['sea_carib','the Caribbean Sea'],['sea_baltic','the Baltic Sea'],['sea_black','the Black Sea'],['sea_red','the Red Sea'],['sea_gulf','the Persian Gulf'],['sea_caspian','the Caspian Sea'],['sea_north','the North Sea']];
 // facts for group 3: [data key, what it says]
 const FACTS=[['ind_uk','Became independent from the United Kingdom'],['ind_es','Became independent from Spain'],['pol_eu','A member of the European Union'],['pol_nato','A member of NATO'],
-  ['pol_cw','A member of the Commonwealth'],['pol_g20','A member of the G20'],['pol_mon','A monarchy, with a king, queen, emir or similar'],['pol_opec','A member of OPEC, the oil exporters'],
-  ['pol_ussr','Was part of the Soviet Union'],['arab','A member of the Arab League'],['asean','A member of ASEAN, in Southeast Asia'],['nukes','Has nuclear weapons'],['noarmy','Has no army of its own'],
-  ['nuclear','Makes electricity in nuclear power plants'],['sp_summer','Has hosted the Summer Olympics'],['sp_winter','Has hosted the Winter Olympics'],['sp_wchost','Has hosted the men\'s football World Cup'],
-  ['sp_wcwin','Has won the men\'s football World Cup'],['sp_f1','Has a Formula 1 race'],['euro','Takes part in Eurovision'],['metro','Has a metro system'],['wc','Has played at the men\'s football World Cup']];
+  ['pol_cw','A member of the Commonwealth, mostly former British colonies'],['pol_g20','A member of the G20'],['pol_mon','A monarchy: it has a king, queen, emir or similar'],['pol_opec','A member of OPEC, the club of oil-exporting countries'],
+  ['pol_ussr','Was part of the Soviet Union'],['arab','A member of the Arab League (Arabic-speaking countries)'],['asean','A member of ASEAN, the union of Southeast Asian countries'],['nukes','Is a country with nuclear bombs'],['noarmy','Has no army of its own, only police'],
+  ['nuclear','Makes electricity in nuclear power plants'],['sp_summer','Has hosted the Summer Olympics'],['sp_winter','Has hosted the Winter Olympics'],['sp_wchost','Has hosted a men\'s football World Cup'],
+  ['sp_wcwin','Has won the men\'s football World Cup'],['sp_f1','Hosts a Formula 1 Grand Prix (car race)'],['euro','Sends a singer to the Eurovision song contest'],['metro','Has a metro (underground train) system'],['wc','Its men\'s football team has played at a World Cup']];
 const GROUPS1=[
   // 1 Curiosities
   ['Curiosity',c=>{const d=c.c,o=[],V=k=>DATA[k][d];
@@ -209,7 +209,7 @@ const GROUPS1=[
     for(let i=0;i+1<f.length;i+=2)o.push([f[i],f[i+1]]);if(f.length%2)o.push([f[f.length-1],'']);
     const col=FLAGCOL.filter(([k])=>isIn(k,d)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,d)).map(x=>x[1]);
     o.push(['Its flag is '+listText(col),sym.length?'With '+listText(sym):'']);
-    if(c.cu.includes('EUR'))o.push(['Pays with the euro','']);
+    if(c.cu.includes('EUR'))o.push(['Pays with the euro, the money of many European countries','']);
     return o}],
   // 4 The map
   ['On the map',c=>{const d=c.c,nb=nbOf(c),o=[],ct=contName[c.r];
@@ -357,11 +357,11 @@ function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][
   if(key==='map1')return R(conti(c)+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south'),(c.ll?'Landlocked':nb.length?'Coast':'Island')+' · '+popText(DATA.pop[c.c]||0)+' people');   // North America: one line (Central America and the Caribbean are part of it)
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
   if(key==='life'){const o=[];
-    if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Money: '+DATA.curname[c.cu[0]]);
-    if(DATA.tld[c.c])o.push('Web addresses end in '+DATA.tld[c.c]);
-    o.push('Drives on the '+(LEFT.has(c.c)?'left':'right'));
+    if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Its currency is called: '+DATA.curname[c.cu[0]]);
+    if(DATA.tld[c.c])o.push('Its internet domain ends in '+DATA.tld[c.c]);
+    o.push('Cars drive on the '+(LEFT.has(c.c)?'left':'right')+'-hand side of the road');
     const lg=c.lg.filter(l=>!giveaway(c,l));if(lg.length===c.lg.length&&lg.length)o.push((lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')));
-    if(c.cu.includes('EUR'))o.push('Pays with the euro');
+    if(c.cu.includes('EUR'))o.push('Pays with the euro, the money of many European countries');
     return R(pick(o))}
   if(key==='cap')return R('The capital starts with '+c.cap[0].toUpperCase(),c.cap.replace(/[ \-'.]/g,'').length+' letters');
   const n=nb.map(x=>cByCode[x]).filter(Boolean).map(x=>x.n).sort();   // obv
