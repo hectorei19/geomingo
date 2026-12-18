@@ -299,7 +299,7 @@ function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.red
    the map with the population (20), culture (15), a place (10), a person (5), the flag or the neighbours (3).
    A wrong answer or "Next clue" opens the next one. The clues that did not help (towns %, life expectancy, density,
    highest point, age, forest) are not used. A traveller: g4:1, cd: its five clues in order, k: clues open. */
-const LAD_LBL={cities:'Other cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
+const LAD_LBL={cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
 // five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
 const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
 const LAD_W={map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
