@@ -37,8 +37,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612181600"></script>
-<script src="../brand/account.js?v=202612131200"></script>
+<script src="../brand/mingo.js?v=202612181900"></script>
+<script src="../brand/account.js?v=202612181900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,7 @@ body.kbon .kbgu #src{align-self:center!important}
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="extra-data.js?v=202612151900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181700"></script>
+<script src="../shared/minigames.js?v=202612181900"></script>
 <script>
 /* ---- the rankings ----
    Numbers Countries already uses (DATA and the country data), plus a few figures only Top 10 uses (XDATA,
@@ -430,7 +430,7 @@ try{if(new URLSearchParams(location.search).has('solo')){view='solo';history.rep
 // Back from today's game, Solo or With friends goes to the Geomingo home page (in a room: leave it first)
 const toHub=()=>{if(typeof roomCode!=='undefined'&&roomCode){goHome();return}location.href='../'};
 const dailySaved=()=>{const d=load('t10-daily',null);return d&&d.date===todayKey()?d.S:null};
-function save(){if(!S||S.mode==='online')return;
+function save(){if(!S||S.mode==='online'||S.dayof)return;
   if(S.mode==='daily'){store('t10-daily',{date:S.date,over:S.over,S});
     if(S.over){const h=load('t10-hist',{});if(!h[S.date]){h[S.date]={f:S.found.length,l:S.lives};store('t10-hist',h);if(!TESTDAY){Geomingo.clock.stop('top10',S.date,S.found.length/10);Geomingo.account.done('top10')}}}}
   else if(S.mode==='archive'){const a=load('t10-arch',{});if(S.over&&!S.pd)S.pd=Geomingo.dayKey();a[S.date]=S;store('t10-arch',a)}
@@ -449,7 +449,10 @@ function openSolo(){const f=load('t10-free',null);openFree(null,!(f&&!f.over&&!f
 // the archive: past daily lists, one try each on this device
 const archDay=k=>{const e=load('t10-hist',{})[k];return e?e.f+'/10':null};
 function openArchive(){view='archive';query='';render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){DAYOF=k;openArchive();return}
+// a day played on its day: the whole game the account kept (list, answers), else only its result
+function playArchive(k){if(archDay(k)){Geomingo.account.dayGame('top10',k).then(j=>{const g=j&&j.S;
+      if(g&&g.list&&listById(g.list)){S={...g,mode:'archive',dayof:true,over:true,date:k,num:archNum(k,T10_FIRST)};mode='archive';view='game';query='';render();window.scrollTo(0,0)}
+      else{DAYOF=k;openArchive()}});return}
   const a=load('t10-arch',{});view='game';mode='archive';
   S=a[k]&&listById(a[k].list)?a[k]:newGame('archive',dailyList(k),k);query='';save();render();window.scrollTo(0,0)}
 const archiveView=()=>header('Top <span>10</span>','Archive')+archiveHTML({first:T10_FIRST,label:'List',num:k=>archNum(k,T10_FIRST),

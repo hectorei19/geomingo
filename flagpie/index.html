@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612181600"></script>
-<script src="../brand/account.js?v=202612131200"></script>
+<script src="../brand/mingo.js?v=202612181900"></script>
+<script src="../brand/account.js?v=202612181900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,7 +107,7 @@
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="pies.js?v=202612050010"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181700"></script>
+<script src="../shared/minigames.js?v=202612181900"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -256,7 +256,7 @@ const dailySaved=()=>{const d=load('fp-daily',null);return d&&d.date===todayKey(
 function toFp3(S){if(S.over||!Geomingo.cl3(S.date)||S.qs.every(q=>q.x3))return;S.qs.forEach(q=>q.x3=1);store('fp-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d){if(d.S&&d.S.over)d.S.left=null;toFp3(d.S);return d.S}
   return newGame(dailyCodes(todayKey()),{mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST)})}
-function dailySave(){if(!D)return;
+function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('fp-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('fp-arch',a);if(D.over)logHist(D);return}
   store('fp-daily',{date:D.date,over:D.over,S:D});
   if(D.over&&logHist(D)&&!TESTDAY){Geomingo.clock.stop('flagpie',D.date,rightOf(D)/PER);Geomingo.account.done('flagpie')}}
@@ -303,7 +303,10 @@ function dailyHTML(){const arch=D.mode==='archive';let h=header('Flag Pie',(arch
 /* ---- the archive: past days, one try each on this device ---- */
 const archDay=k=>{const e=load('fp-hist',{})[k];return e?Geomingo.KM.cl3(e.r,e.p,k,e.x3,+e.n||PER)+' pts':null};
 function openArchive(){view='archive';query='';typing=false;render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){DAYOF=k;openArchive();return}
+// a day played on its day: the whole game the account kept, else only its result
+function playArchive(k){if(archDay(k)){Geomingo.account.dayGame('flagpie',k).then(j=>{const g=j&&j.S;
+      if(g&&g.qs){D={...g,mode:'archive',dayof:true,over:true,date:k,num:archNum(k,FIRST)};query='';typing=false;view='daily';render();window.scrollTo(0,0)}
+      else{DAYOF=k;openArchive()}});return}
   const a=load('fp-arch',{});D=isGame(a[k])?a[k]:newGame(dailyCodes(k),{mode:'archive',date:k,num:archNum(k,FIRST)});
   query='';typing=false;view='daily';dailySave();render();window.scrollTo(0,0)}
 const archiveView=()=>header('Flag Pie','Archive')+archiveHTML({first:FIRST,label:'Day',num:k=>archNum(k,FIRST),

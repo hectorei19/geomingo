@@ -413,6 +413,12 @@ function record(g){const id=uid(),A=ADAPT[g],k=T(),t=A&&A.today();if(!id||!db||T
   const e=A.get(k),entry={e:e==null?null:e,j:JSON.stringify(t.j),r:t.r,d:k};
   db.ref('users/'+id+'/hist/'+g+'/'+k).transaction(cur=>cur?undefined:entry)
     .then(x=>{if(x.committed)submit(g,k,t.r);else syncGame(g)}).catch(()=>{})}
+// a past day's whole finished game, as the account kept it when it was played (users/<uid>/hist/<game>/<day>/j); null for a
+// guest, a day played before it was kept, or no answer in 8 s. The Archive shows it instead of only the result (Héctor 2026-12-18)
+function dayGame(g,k){return new Promise(res=>{let n=0;const go=()=>{if(user===undefined&&!failed&&n++<40){setTimeout(go,200);return}
+    const id=uid();if(!id||!db){res(null);return}
+    const t=setTimeout(()=>res(null),8000);
+    db.ref('users/'+id+'/hist/'+g+'/'+k+'/j').once('value').then(v=>{clearTimeout(t);let x=null;try{x=JSON.parse(v.val())}catch(e){}res(x)}).catch(()=>{clearTimeout(t);res(null)})};go()})}
 function done(g){G.stat('fin','daily');if(uid())record(g);else changed()}
 /* ---- archive games join the ranking of their own day (Héctor 2026-11-16: "suman puntos para el día que tocaba") ----
    every finished archive game on this device (G.ARL: its ranking path and row) goes once to lb/<game>/<day>/<uid>, marked
@@ -763,6 +769,6 @@ G.acctHTML=acctHTML;G.openMenu=openMenu;G.openFaq=openFaq;G.openCredits=openCred
 // ready/user: known for sure, or the last account seen on this device until Firebase answers (wasSignedIn: that last one)
 G.account={get ready(){return who()!==undefined},get user(){return who()||null},get name(){return name},
   wasSignedIn:!!(LAST&&LAST.u),get trial(){return trialState()},trialLine,google,
-  signIn,signOut,done,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,rankCard,curveHTML,withGuests,guestRowHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
+  signIn,signOut,done,dayGame,archRank,userHTML,changeName,nameOf,fmtName,backfill,firstName,nameProblem,nameFree,changeMyName,rankingHTML,rankCard,curveHTML,withGuests,guestRowHTML,rankLine,mine,statsPage,bestRun,onChange:f=>watchers.push(f)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

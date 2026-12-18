@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612181600">
-<script src="brand/mingo.js?v=202612181600"></script>
-<script src="brand/account.js?v=202612131200"></script>
+<script src="brand/mingo.js?v=202612181900"></script>
+<script src="brand/account.js?v=202612181900"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -442,12 +442,14 @@ function draw(){const P=geo();drawRules();
     pk.querySelectorAll('[data-lives]').forEach(b=>b.onclick=()=>{G.setLives(b.dataset.lives==='5');draw()})}
   // Archive: the calendar under the title (drawn again each time: what you played changes it)
   if(MODE==='archive'){let cal=document.getElementById('acal');if(!cal){cal=document.createElement('div');cal.id='acal';pk.appendChild(cal)}
-    const h=archCal(P);if(cal.innerHTML!==h){cal.innerHTML=h;
+    // the Archive is for signed-in players (Héctor 2026-12-18): a guest gets the sign-in, and no days
+    const acc=A(),guest=!!(acc&&acc.ready&&!acc.user&&!acc.wasSignedIn),gl=document.getElementById('games');if(gl)gl.hidden=guest;
+    const h=guest?'<div class="acal" style="text-align:center;padding:20px 16px"><p style="margin:0 0 14px;line-height:1.5">The Archive is for signed-in players. Sign in to play the days you missed and keep every result in your account.</p><button class="gbtn" data-gm-signin>Sign in</button></div>':archCal(P);if(cal.innerHTML!==h){cal.innerHTML=h;
       cal.querySelectorAll('[data-aday]').forEach(b=>b.onclick=()=>{const k=b.dataset.aday;if(k==='today'){setMode('today');return}
         ADAY=k;try{sessionStorage.setItem('gm-aday',k)}catch(e){}draw()});
       cal.querySelectorAll('[data-amon]').forEach(b=>b.onclick=()=>{const [y,m]=(AMON||archDay().slice(0,7)).split('-').map(Number),d=new Date(Date.UTC(y,m-1+(+b.dataset.amon),1));
         AMON=d.toISOString().slice(0,7);draw()})}}
-  else{const cal=document.getElementById('acal');if(cal)cal.remove()}
+  else{const cal=document.getElementById('acal');if(cal)cal.remove();const gl=document.getElementById('games');if(gl)gl.hidden=false}
   // the back is the "‹ geomingo" on top, as in every game (no separate ← Back line)
   document.getElementById('pkback').hidden=!on;document.getElementById('toplogo').hidden=on;document.getElementById('topbeta').hidden=on;
   ['todayhead','two','guest','pass','week'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=on?'none':''});
