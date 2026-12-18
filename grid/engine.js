@@ -277,13 +277,14 @@ function playArchive(k){const a=loadArch(),r=(ARCH_REMOTE||{})[k];
       if(!x.committed&&otherDevice(x.snapshot.val())&&S===mine){S=null;const b=loadArch();delete b[k];try{localStorage.setItem(GRID.key+'arch',JSON.stringify(b))}catch(e){}
         toast('You already played this grid with this account on another device.','bad');screen='archive';render()}}).catch(()=>{})}}
 // a grid you played on its day: show that game (kept on this device for yesterday, or in the account), never replay it
-function showOnDay(k){const e=onDay(k),open=g=>{if(!g||g.daily!==k){toast(e.f===0?'You started this grid on its day. One try per grid.':`You played this grid on its day: ${EU(e.s)} points.`);return}
+function showOnDay(k){const e=onDay(k),open=g=>{DAY_WAIT=null;if(!g||g.daily!==k){toast(e.f===0?'You started this grid on its day. One try per grid.':`You played this grid on its day: ${EU(e.s)} points.`);return}
     ui={sel:-1,query:'',reveal:-1,toast:null,fresh:-1};screen='home';S={...g,archive:true,dayof:true,over:true};render();window.scrollTo(0,0)};
   try{const d=JSON.parse(localStorage.getItem(GRID.key+'daily')||'null');if(d&&d.date===k&&d.S){open(d.S);return}}catch(x){}
+  DAY_WAIT=k; // while it loads, the screen waits instead of showing the list
   if(USER&&db)db.ref('users/'+USER.uid+GRID.fb+'/daily/'+k+'/j').once('value').then(v=>{let g=null;try{g=JSON.parse(v.val())}catch(x){}open(g)}).catch(()=>open(null));
   else if(!AUTH_KNOWN&&FB_OK)PENDING_DAY=k; // sign-in not known yet (page just opened from the calendar): open it as soon as it is
   else open(null)}
-let PENDING_DAY=null;
+let PENDING_DAY=null,DAY_WAIT=null;
 function startGame(){
   // Practice has no setup screen (Héctor 2026-11-15): always a grid like the daily one (4 × 4, Easy), with the lives
   // chosen on the home page's Practice screen; a friend's shared grid (?grid=) is played as it was
@@ -747,7 +748,7 @@ function render(){
     if(S?S.daily===k&&!S.archive&&S.mode==='solo'&&!S.over:screen==='home'&&!(dd&&dd.S.over)&&!(hh&&hh.f===1))Geomingo.clock.start(GRID.id,k)}
   // Practice (?solo, Play Solo, a shared grid): no setup screen, a grid starts at once
   if(!S&&screen==='solo'&&!roomCode&&!editingUser&&!(USER&&NEEDNAME)){setup.mode='solo';if(startGame())return;screen='home';setup.code=''}
-  const body=screen==='stats'?statsView():screen==='archive'?archiveView():S?gameView():((editingUser||(USER&&NEEDNAME))?nameView():((Geomingo.party&&Geomingo.party.on())&&(screen==='friends'||roomCode)?'':homeView()));
+  const body=screen==='stats'?statsView():screen==='archive'?(DAY_WAIT&&!S?'<section class="panel"><p class="hint">Opening…</p></section>':archiveView()):S?gameView():((editingUser||(USER&&NEEDNAME))?nameView():((Geomingo.party&&Geomingo.party.on())&&(screen==='friends'||roomCode)?'':homeView()));
   watchResult();
   app.innerHTML=Geomingo.header({game:GAME_NAME,practice:!!(S&&S.mode==='solo'&&!S.daily),coord:S?(S.daily?'Daily '+Geomingo.archNo(S.day):S.code)+(S.mode==='online'?' · room '+roomCode:''):(roomCode?'Room '+roomCode:'')})+(newVersion?`<div class="status" style="border-color:var(--sea)"><span class="who" style="white-space:normal">A new version of the game is available.</span><button class="primary" id="reload" style="padding:8px 12px;font-size:.9rem">Reload</button></div>`:'')+body;
   bind();drawLayer();fitHeaders();saveDaily();recordGame();
