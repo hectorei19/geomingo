@@ -160,6 +160,12 @@ add('size','Under 500,000 people',c=>c.pop<5e5);
 add('lat','Northern hemisphere',c=>c.lat>0);
 add('lon','Eastern hemisphere',c=>c.lon>0);
 add('island','On an island',c=>!!c.cap&&(ISLAND.has(c.k3)||!CITY_OLD&&ISLAND2.has(c.k3)));
+// added 2026-12-17 (Héctor, ideas from a player; at the end, so saved games and the fixed daily grids stay as they were: no fixed day uses them)
+const STPORT=/(^|[\s-])(saint|st\.?|san|santa|santo|são|sao|city|port)([\s-]|$)/i;
+add('name','Name with Saint, City or Port',c=>STPORT.test(c.n));
+['K','J','W','Y','V'].forEach(L=>add('name','Name contains '+L,c=>c.k.includes(L.toLowerCase())));
+[6,7,8].forEach(n=>add('name','Name has exactly '+n+' letters',c=>c.k.length===n));
+add('near','Another capital less than 200 km away',c=>!!c.cap&&CITIES.some(d=>d.cap&&d.k3!==c.k3&&KM(c,d)<200));
 // added 2026-12-17 (Héctor, ideas from a player). At the end of CATS, so saved games and the fixed daily grids stay as they were.
 // Capitals whose city stands up to 10 m above sea level (elevation of the city: Wikipedia and Wikidata agree)
 const LOWCITY=new Set("Amsterdam, Baku, Malé, Majuro, South Tarawa, Funafuti, Banjul, Bissau, Georgetown, Paramaribo, Port of Spain, Bridgetown, Castries, Kingstown, St. John's, Suva, Apia, Nukuʻalofa, Colombo, Dhaka, Bangkok, Beirut, Doha, Tunis, Nouakchott, Luanda, Manama, Mogadishu, Nassau, Yaren, Kingston, Lomé, Riga".split(', ').map(N));
@@ -222,6 +228,8 @@ function describe(k){
     'Name has 5 letters or fewer':'The city name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The city name has 10 letters or more, not counting spaces. '+NAMEWORD,
     'Name contains Z':'The city name contains the letter Z anywhere. '+NAMEWORD,
+    'Name with Saint, City or Port':'The city name has the word Saint (St., San, Santo, São) or City or Port in it, such as San José, Kuwait City or Port Louis. '+NAMEWORD,
+    'Another capital less than 200 km away':'The capital of another country is less than 200 km away in a straight line. Distance between the city centres (coordinates from GeoNames).',
     'Up to 10 m above sea level':'The city stands at most 10 m above sea level (elevation of the city as given by Wikipedia). Includes cities below sea level, such as Baku and Amsterdam.',
     'UNESCO World Heritage Site in the city':'A UNESCO World Heritage Site, or part of one, is inside the city itself (for example the Acropolis in Athens or the Old City of Bern). A site elsewhere in the same country does not count.',
     'Name ends in A':'The city name ends in the letter A. '+NAMEWORD,
@@ -237,6 +245,8 @@ function describe(k){
   };
   if(D[L])return D[L];
   if(m=/^Official language: (.+)$/.exec(L))return m[1]+' is one of the official national languages of the city\'s country. Widely spoken but unofficial languages do not count.';
+  if((m=/^Name contains ([A-Z])$/.exec(L))&&L!=='Name contains Z')return 'The city name contains the letter '+m[1]+' anywhere. '+NAMEWORD;
+  if(m=/^Name has exactly (\d+) letters$/.exec(L))return 'The city name has exactly '+m[1]+' letters, not counting spaces or hyphens. '+NAMEWORD;
   if(m=/^Name starts with (.)$/.exec(L))return 'The city name starts with the letter '+m[1]+'. '+NAMEWORD;
   return L+'.';
 }
@@ -244,7 +254,7 @@ const SHORT={'In North or Central America':'In N. & Central America','West of Gr
   'Over 1 million people':'Over 1M people','Over 5 million people':'Over 5M people','Under 500,000 people':'Under 500K people','Under 100,000 people':'Under 100K people','Megacity (10 million+)':'Mega­city (10M+)','Not its country\'s biggest city':'Not its country\'s biggest city',
   'Hosted the Summer Olympics':'Summer Olympics host','Hosted a men\'s World Cup final':'World Cup final host','On the Mediterranean':'Medi­terranean',
   'Name has 5 letters or fewer':'5 letters or fewer','Name has 10+ letters':'10+ letters','Name of 2+ words':'2+ words','Same first letter as its country':'Same letter as country','100,000 to 1 million people':'100K to 1M people','On the Atlantic Ocean':'On the Atlantic','On the Pacific Ocean':'On the Pacific','On the Indian Ocean':'On the Indian Ocean',
-  'Another capital less than 100 km away':'Another capital within 100 km','UNESCO World Heritage Site in the city':'UNESCO site in the city','Up to 10 m above sea level':'Up to 10 m high','A quarter of the country lives there':'¼ of the country lives here','Won the men\'s World Cup':'Won World Cup','Official language: Spanish':'Official: Spanish','Official language: French':'Official: French','Official language: Arabic':'Official: Arabic'};
+  'Another capital less than 100 km away':'Another capital within 100 km','Another capital less than 200 km away':'Another capital within 200 km','Name with Saint, City or Port':'Saint, City or Port in name','UNESCO World Heritage Site in the city':'UNESCO site in the city','Up to 10 m above sea level':'Up to 10 m high','A quarter of the country lives there':'¼ of the country lives here','Won the men\'s World Cup':'Won World Cup','Official language: Spanish':'Official: Spanish','Official language: French':'Official: French','Official language: Arabic':'Official: Arabic'};
 CATS.forEach(k=>{k.desc=EUT(describe(k));k.short=EUT(SHORT[k.label]||k.label)});
 const POOL = CATS.filter(k=>k.count>=4);
 
@@ -287,7 +297,7 @@ let FAMS=null;
 function famsFor(){if(!FAMS){const pool=POOL.filter(k=>!/^Name starts with/.test(k.label)&&!NOT_IN_GRIDS.has(k.label));const f={};pool.forEach(k=>(f[k.fam]=f[k.fam]||[]).push(k));FAMS={pool,fams:Object.values(f),rare:pool.filter(k=>RARE.has(k.fam))}}return FAMS}
 // CATW evens out the search: categories that fit with almost anything were kept far more often than narrow ones
 // (a border, a small sea), so each has a weight (the four categories added on 2026-11-12 and the six of 2026-11-21 were set by hand, from how often they came up) measured over 4,000 Normal 4 × 4 grids (labels missing here weigh 1).
-const CATW={"Northern hemisphere":0.2,"Eastern hemisphere":0.2,"Over 5 million people":1.5,"Under 500,000 people":0.25,"On an island":0.3,"Monarchy":0.2,"Official language: French":0.4,"Official language: Arabic":0.6,"Official language: Spanish":0.6,"Won the men's World Cup":2,"Has a metro":0.12,"A quarter of the country lives there":0.2,"Another capital less than 100 km away":0.3,"100,000 to 1 million people":0.2,"West of Greenwich":0.3,"East of 100°E":0.6,"South of 20°S":1.5,"In Africa":0.53,"In Europe":2.45,"In Asia":0.97,"In Oceania":6,"In North or Central America":2.78,"In South America":6,"On the coast":0.52,"Inland":0.62,"Over 1,000 m above sea level":0.87,"South of the Equator":0.46,"North of 50°N":6,"In the tropics":0.44,"Over 1 million people":0.38,"Under 100,000 people":0.99,"Megacity (10 million+)":4.29,"Not its country's biggest city":0.23,"Hosted the Summer Olympics":6,"On the Mediterranean":6,"Name of 2+ words":0.43,"Name has 5 letters or fewer":0.19,"Name has 10+ letters":0.19,"Name ends in A":0.11,"Same first letter as its country":0.21};
+const CATW={"Name contains K":0.4,"Name contains J":0.4,"Name contains W":0.4,"Name contains Y":0.4,"Name contains V":0.4,"Name has exactly 6 letters":0.4,"Name has exactly 7 letters":0.4,"Name has exactly 8 letters":0.4,"Name with Saint, City or Port":0.5,"Northern hemisphere":0.2,"Eastern hemisphere":0.2,"Over 5 million people":1.5,"Under 500,000 people":0.25,"On an island":0.3,"Monarchy":0.2,"Official language: French":0.4,"Official language: Arabic":0.6,"Official language: Spanish":0.6,"Won the men's World Cup":2,"Has a metro":0.12,"A quarter of the country lives there":0.2,"Another capital less than 100 km away":0.3,"100,000 to 1 million people":0.2,"West of Greenwich":0.3,"East of 100°E":0.6,"South of 20°S":1.5,"In Africa":0.53,"In Europe":2.45,"In Asia":0.97,"In Oceania":6,"In North or Central America":2.78,"In South America":6,"On the coast":0.52,"Inland":0.62,"Over 1,000 m above sea level":0.87,"South of the Equator":0.46,"North of 50°N":6,"In the tropics":0.44,"Over 1 million people":0.38,"Under 100,000 people":0.99,"Megacity (10 million+)":4.29,"Not its country's biggest city":0.23,"Hosted the Summer Olympics":6,"On the Mediterranean":6,"Name of 2+ words":0.43,"Name has 5 letters or fewer":0.19,"Name has 10+ letters":0.19,"Name ends in A":0.11,"Same first letter as its country":0.21};
 const catWeight=k=>AVOID&&AVOID.has(k.label)?0:(CATW[k.label]||1)*(WILD.has(k.label)?0.5:1);
 function pickCat(r){const P=famsFor().pool;let t=0;for(const k of P)t+=catWeight(k);let x=r()*t;
   for(const k of P){x-=catWeight(k);if(x<0)return k}return P[P.length-1]}
