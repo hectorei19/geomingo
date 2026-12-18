@@ -416,7 +416,11 @@ function record(g){const id=uid(),A=ADAPT[g],k=T(),t=A&&A.today();if(!id||!db||T
 // a past day's whole finished game, as the account kept it when it was played (users/<uid>/hist/<game>/<day>/j); null for a
 // guest, a day played before it was kept, or no answer in 8 s. The Archive shows it instead of only the result (Héctor 2026-12-18)
 let dayWhy='';
-function dayGame(g,k){dayWhy='';return new Promise(res=>{let n=0;const go=()=>{if(user===undefined&&!failed&&n++<40){setTimeout(go,200);return}
+// while a past day's game is fetched the page shows "Opening…" and not the screen that was there before (Héctor 2026-12-18)
+function dayWait(on){const h=document.documentElement;if(on&&!document.getElementById('gm-open-css')){const st=document.createElement('style');st.id='gm-open-css';
+    st.textContent='html.gm-open #app{position:relative}html.gm-open #app>:not(.gm-top):not(.gm-bar){visibility:hidden}html.gm-open #app::after{content:"Opening…";position:absolute;left:0;right:0;top:132px;text-align:center;color:var(--muted,#9aa3b8);font-size:15px}';document.head.appendChild(st)}
+  h.classList.toggle('gm-open',!!on)}
+function dayGame(g,k){dayWhy='';dayWait(true);return new Promise(r0=>{const res=x=>{dayWait(false);r0(x)};let n=0;const go=()=>{if(user===undefined&&!failed&&n++<40){setTimeout(go,200);return}
     const id=uid();if(!id||!db){dayWhy=id?'no connection':'not signed in';res(null);return}
     const t=setTimeout(()=>{dayWhy='no answer';res(null)},8000);
     db.ref('users/'+id+'/hist/'+g+'/'+k).once('value').then(v=>{clearTimeout(t);const r=v.val();let x=null;
