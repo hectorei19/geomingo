@@ -120,7 +120,7 @@
 <div id="layer"></div>
 
 <script src="../data/countries.js?v=202612120900"></script>
-<script src="../data/culture.js?v=202612181700"></script>
+<script src="../data/culture.js?v=202612181900"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202612181700"></script>
@@ -263,7 +263,7 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],sea:['⚓','Coast'],nat:['🏞️','Nature'],ani:['🐾','National animal'],ins:['🎵','Instrument'],dri:['🥤','Drink'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
+const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],sea:['⚓','Coast'],nat:['🏞️','Nature'],ani:['🐾','National animal'],spo:['🏅','Sport or dance'],nob:['🏆','Nobel Prize'],tea:['⚽','Famous club'],ins:['🎵','Instrument'],dri:['🥤','Drink'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
 // five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
 const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
   ['people','dens','age','health','urban','wealth'],                        // the people and the numbers
@@ -285,7 +285,7 @@ const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()||q.g4?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
 // the culture data (data/culture.js): cards that read a list of things of the country; an item that names the country or its capital is left out
-const CULT_KEYS={ani:'ani',ins:'ins',dri:'dri',sea:'sea',nat:'nat',cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
+const CULT_KEYS={spo:'spo',nob:'nob',tea:'tea',ani:'ani',ins:'ins',dri:'dri',sea:'sea',nat:'nat',cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function cultItems(c,key){const l=(CULTURE[c.c]||{})[CULT_KEYS[key]]||[],n=plain(c.n),cp=plain(c.cap||''),n5=n.length>=5?n.slice(0,5):n;
   return l.filter(x=>{const t=plain(x);return !t.includes(n5)&&!(cp&&t.includes(cp))})}
@@ -299,11 +299,11 @@ function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.red
    the map with the population (20), culture (15), a place (10), a person (5), the flag or the neighbours (3).
    A wrong answer or "Next clue" opens the next one. The clues that did not help (towns %, life expectancy, density,
    highest point, age, forest) are not used. A traveller: g4:1, cd: its five clues in order, k: clues open. */
-const LAD_LBL={sea:'Coast',nat:'Nature',ani:'National animal',ins:'Instrument',dri:'Drink',cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
+const LAD_LBL={sea:'Coast',nat:'Nature',ani:'National animal',spo:'Sport or dance',nob:'Nobel Prize',tea:'Famous club',ins:'Instrument',dri:'Drink',cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
 // five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
 const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
-const LADDER2=[['map1','life','fun','size1'],['food','fest','inv','cities','sea','dri'],['land','cities','hist','nat','ins'],['now','hist','land','ani'],['flag','obv','capn']];   // from CL9_FROM
-const LAD_W={sea:2,nat:2,ani:2,ins:2,dri:2,map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
+const LADDER2=[['map1','life','fun','size1'],['food','fest','inv','cities','sea','dri'],['land','cities','hist','nat','ins'],['now','hist','land','ani','spo','nob','tea'],['flag','obv','capn']];   // from CL9_FROM
+const LAD_W={spo:2,nob:2,tea:2,sea:2,nat:2,ani:2,ins:2,dri:2,map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
 const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='obv'?nbOf(c).length>0:k==='capn'?cardOk(c,'cap'):cardOk(c,k);   // no land neighbours: no Neighbours clue
 function pickLadder(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+LAD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=LAD_W[ok[i]])>=0)i++;return ok[i]};
   const spare=['cities','land','food','fest','inv','fun','life','hist'];
@@ -348,8 +348,8 @@ function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][
   if(NUMC[key])return R(cmpText(c,NUMC[key][0],NUMC[key][1],rng));
   if(key==='colours'){const col=FLAGCOL.filter(([k])=>isIn(k,c.c)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,c.c)).map(x=>x[1]);return R('Its flag is '+listText(col),sym.length?'With '+listText(sym):'')}
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
-  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'||key==='sea'||key==='nat'||key==='ani'||key==='ins'||key==='dri'?Math.min(p,key==='cities'?3:2):1);
-    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],sea:['Touches the ',''],nat:['Nature: ',''],ani:['National animal: ',''],ins:['Typical instrument: ',''],dri:['Typical drink: ',''],inv:['Gave the world: ','']}[key];
+  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'||key==='sea'||key==='nat'||key==='ani'||key==='ins'||key==='dri'||key==='spo'||key==='nob'||key==='tea'?Math.min(p,key==='cities'?3:2):1);
+    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],sea:['Touches the ',''],nat:['Nature: ',''],ani:['National animal: ',''],spo:['Typical sport or dance: ',''],nob:['Nobel Prize: ',''],tea:['Famous club: ',''],ins:['Typical instrument: ',''],dri:['Typical drink: ',''],inv:['Gave the world: ','']}[key];
     if(q.g4){w[0]='';w[1]='';if(x.length>1&&listText(x).length>46)x.length=1}   // two lines at most   // the ladder: the row's title already says what it is (Héctor 2026-12-09)
     return R(w[0]+listText(x),w[1])}
   if(key==='fun')return R(pick(funList(c)),q.g4?'':'A fun fact');
