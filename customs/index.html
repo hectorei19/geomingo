@@ -120,7 +120,7 @@
 <div id="layer"></div>
 
 <script src="../data/countries.js?v=202612120900"></script>
-<script src="../data/culture.js?v=202612072200"></script>
+<script src="../data/culture.js?v=202612181400"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
@@ -149,12 +149,12 @@ const ptsOf=q=>Geomingo.clFlag(q);
 const isNew=G=>G.qs.some(q=>q.x3);
 // v: which clue of each group this traveller gives (picked once, so a saved game keeps its clues)
 const newQ=(c,rand,day)=>{rand=rand||Math.random;   // day: a daily's day (none: Practice, With friends)
-  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL8_FROM?{g2:3,g3:1,g4:1,o:[]}:day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
+  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL8_FROM?Object.assign({g2:3,g3:1,g4:1,o:[]},!day||day>=CL9_FROM?{g5:1}:{}):day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
   if(q.g3)q.cd=q.g4?pickLadder(q,rand):pickCards(q,rand);return q};
 // new clue order from CL5_FROM (Héctor 2026-11-26): passport stamp, size, daily life, the map, the obvious. Travellers made before (g2 missing) keep GROUPS1.
 const NEW_UNTIL='2026-12-22',UPD_UNTIL='2026-12-18';   // title tag one week   // gold NEW tag on Quick rules while the card system is fresh
 {const h0=header;header=(...a)=>{const h=h0(...a);return todayKey()<UPD_UNTIL?h.replace('</h2>','<b class="newtag upd'+(view==='room'?' blue':view==='train'||view==='archive'?' coral':'')+'">Game updated</b></h2>'):h}}
-const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08',CL8_FROM='2026-12-10';   // CL8: the ladder (Héctor 2026-12-09)   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
+const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08',CL8_FROM='2026-12-10',CL9_FROM='2026-12-19';   // CL9: new clues Coast and Nature in the ladder (Héctor 2026-12-18);   // CL8: the ladder (Héctor 2026-12-09)   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
 //   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
 let query='',typing=false;
 
@@ -263,7 +263,7 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
+const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],sea:['⚓','Coast'],nat:['🏞️','Nature'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
 // five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
 const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
   ['people','dens','age','health','urban','wealth'],                        // the people and the numbers
@@ -285,7 +285,7 @@ const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()||q.g4?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
 // the culture data (data/culture.js): cards that read a list of things of the country; an item that names the country or its capital is left out
-const CULT_KEYS={cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
+const CULT_KEYS={sea:'sea',nat:'nat',cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function cultItems(c,key){const l=(CULTURE[c.c]||{})[CULT_KEYS[key]]||[],n=plain(c.n),cp=plain(c.cap||''),n5=n.length>=5?n.slice(0,5):n;
   return l.filter(x=>{const t=plain(x);return !t.includes(n5)&&!(cp&&t.includes(cp))})}
@@ -299,14 +299,15 @@ function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.red
    the map with the population (20), culture (15), a place (10), a person (5), the flag or the neighbours (3).
    A wrong answer or "Next clue" opens the next one. The clues that did not help (towns %, life expectancy, density,
    highest point, age, forest) are not used. A traveller: g4:1, cd: its five clues in order, k: clues open. */
-const LAD_LBL={cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
+const LAD_LBL={sea:'Coast',nat:'Nature',cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
 // five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
 const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
-const LAD_W={map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
+const LADDER2=[['map1','life','fun','size1'],['food','fest','inv','cities','sea'],['land','cities','hist','nat'],['now','hist','land'],['flag','obv','capn']];   // from CL9_FROM
+const LAD_W={sea:2,nat:2,map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
 const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='obv'?nbOf(c).length>0:k==='capn'?cardOk(c,'cap'):cardOk(c,k);   // no land neighbours: no Neighbours clue
 function pickLadder(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+LAD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=LAD_W[ok[i]])>=0)i++;return ok[i]};
   const spare=['cities','land','food','fest','inv','fun','life','hist'];
-  for(const t of LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
+  for(const t of q.g5?LADDER2:LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
   return pick}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
 function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
@@ -347,8 +348,8 @@ function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][
   if(NUMC[key])return R(cmpText(c,NUMC[key][0],NUMC[key][1],rng));
   if(key==='colours'){const col=FLAGCOL.filter(([k])=>isIn(k,c.c)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,c.c)).map(x=>x[1]);return R('Its flag is '+listText(col),sym.length?'With '+listText(sym):'')}
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
-  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'?Math.min(p,key==='cities'?3:2):1);
-    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],inv:['Gave the world: ','']}[key];
+  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'||key==='sea'||key==='nat'?Math.min(p,key==='cities'?3:2):1);
+    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],sea:['Touches the ',''],nat:['Nature: ',''],inv:['Gave the world: ','']}[key];
     if(q.g4){w[0]='';w[1]='';if(x.length>1&&listText(x).length>46)x.length=1}   // two lines at most   // the ladder: the row's title already says what it is (Héctor 2026-12-09)
     return R(w[0]+listText(x),w[1])}
   if(key==='fun')return R(pick(funList(c)),q.g4?'':'A fun fact');
