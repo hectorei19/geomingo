@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612181600"></script>
-<script src="../brand/account.js?v=202612131200"></script>
+<script src="../brand/mingo.js?v=202612181900"></script>
+<script src="../brand/account.js?v=202612181900"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,7 +112,7 @@
 <script src="../data/countries.js?v=202612120900"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181700"></script>
+<script src="../shared/minigames.js?v=202612181900"></script>
 <script src="daily.js?v=202612181200"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -349,7 +349,7 @@ try{if(new URLSearchParams(location.search).has('solo')){view='solo';history.rep
 // Back from today's game, Solo or With friends goes to the Geomingo home page (in a room: leave it first)
 const toHub=()=>{if(typeof roomCode!=='undefined'&&roomCode){goHome();return}location.href='../'};
 const dailySaved=()=>{const d=load('cx-daily',null);return d&&d.date===todayKey()?d.S:null};
-function save(){if(!S)return;
+function save(){if(!S||S.dayof)return;
   if(S.mode==='online'&&TT){pushProgress();return}
   if(S.mode==='online'){if(S.over&&S.ms==null)S.ms=Math.max(0,now()-((room&&room.startAt)||now()));
     keep('cx-online',{code:S.code,round:S.round,S});pushProgress();return}
@@ -367,7 +367,10 @@ function openSolo(){const f=load('cx-free',null);openFree(f&&!f.over&&!f.nolives
 // the archive: past daily puzzles, one try each on this device
 const archDay=k=>{const e=load('cx-hist',{})[k];return e?(e.w?'Solved':e.f!=null?e.f+'/4 groups':'Played'):null};
 function openArchive(){view='archive';render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){DAYOF=k;openArchive();return}
+// a day played on its day: the whole game the account kept, else only its result
+function playArchive(k){if(archDay(k)){Geomingo.account.dayGame('connections',k).then(j=>{const g=j&&j.S;
+      if(g&&g.groups){S={...g,mode:'archive',dayof:true,over:true,date:k,num:archNum(k,CX_FIRST)};mode='archive';view='game';sel=[];render();window.scrollTo(0,0)}
+      else{DAYOF=k;openArchive()}});return}
   const a=load('cx-arch',{});view='game';mode='archive';
   S=a[k]||newGame('archive',seedOf('connections-daily-'+k),k);sel=[];save();render();window.scrollTo(0,0)}
 const archSquares=g=>`<span class="dsq" style="grid-template-columns:repeat(4,1fr)" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${g.found.includes(i)?'g'+gcol(g.groups[i]):''}"></i>`).join('')}</span>`;
