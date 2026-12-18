@@ -91,21 +91,26 @@ const FIX5_DATA2={cap_notlargest:['GNQ']};
 // Days before FIX6_FROM keep the data as it was then (dataAsBefore).
 const FIX6_FROM='2026-12-13';
 const FIX6_DEL={flag_orange:['NIC']};
+// SEVENTH FIX from FIX7_FROM (Héctor, 18 Dec 2026): Bhutan's dragon is black and white (Wikipedia, "Flag of Bhutan"), so Bhutan has black
+// and 4 colours, as already in Flag Pie. Days before FIX7_FROM keep the data as it was then (dataAsBefore).
+const FIX7_FROM='2026-12-19';
+const FIX7_ADD={flag_black:['BTN']};
+const FIX7_DEL={flag_three:['BTN']};
 DATA.curname.SLE=DATA.curname.SLE||'leone';
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM (true = 6, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM, 7 = from FIX7_FROM (true = 7, false = 0)
 function fixData(level){
-  if(level===true)level=6;if(level===false)level=0;
+  if(level===true)level=7;if(level===false)level=0;
   C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c];if(FIX5_SET[c.c])Object.assign(c,level>=5?FIX5_SET[c.c]:FIX5_OLD_SET[c.c])});
   Object.keys(FIX5_COAST).forEach(k=>{const v=level>=5?FIX5_COAST[k]:FIX5_OLD_COAST[k];if(v===undefined)delete DATA.coast[k];else DATA.coast[k]=v});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
-  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);put(FIX6_DEL,level<6);
+  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);put(FIX6_DEL,level<6);put(FIX7_ADD,level>=7);put(FIX7_DEL,level<7);
   const putD=(m,add)=>Object.keys(m).forEach(k=>{const L=DATA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   putD(FIX5_DATA,level>=5);putD(FIX5_DATA2,level>=5)}
 // the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
 // before FIX4_FROM Bulgaria keeps the lev, before FIX5_FROM the fifth fix waits, so nothing changes mid-day
-let FIX_NOW=6;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:6}catch(e){}
+let FIX_NOW=7;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:t<FIX7_FROM?6:7}catch(e){}
 fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
 function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
@@ -115,3 +120,4 @@ const fixedDay3=key=>!key||key>=FIX3_FROM;
 const fixedDay4=key=>!key||key>=FIX4_FROM;
 const fixedDay5=key=>!key||key>=FIX5_FROM;
 const fixedDay6=key=>!key||key>=FIX6_FROM;
+const fixedDay7=key=>!key||key>=FIX7_FROM;
