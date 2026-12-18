@@ -281,7 +281,9 @@ function showOnDay(k){const e=onDay(k),open=g=>{if(!g||g.daily!==k){toast(e.f===
     ui={sel:-1,query:'',reveal:-1,toast:null,fresh:-1};screen='home';S={...g,archive:true,dayof:true,over:true};render();window.scrollTo(0,0)};
   try{const d=JSON.parse(localStorage.getItem(GRID.key+'daily')||'null');if(d&&d.date===k&&d.S){open(d.S);return}}catch(x){}
   if(USER&&db)db.ref('users/'+USER.uid+GRID.fb+'/daily/'+k+'/j').once('value').then(v=>{let g=null;try{g=JSON.parse(v.val())}catch(x){}open(g)}).catch(()=>open(null));
+  else if(!AUTH_KNOWN&&FB_OK)PENDING_DAY=k; // sign-in not known yet (page just opened from the calendar): open it as soon as it is
   else open(null)}
+let PENDING_DAY=null;
 function startGame(){
   // Practice has no setup screen (Héctor 2026-11-15): always a grid like the daily one (4 × 4, Easy), with the lives
   // chosen on the home page's Practice screen; a friend's shared grid (?grid=) is played as it was
@@ -486,7 +488,7 @@ function watchToday(){if(acctRef){acctRef.off();acctRef=null}ACCT_TODAY=null;ACC
     adoptDaily(ACCT_TODAY);
     if(!S||S.daily)render()},()=>{ACCT_READY=true;render()})}
 function initAuth(){if(!AUTH_OK||!initFB()){AUTH_KNOWN=true;return}
-  firebase.auth().onAuthStateChanged(u=>{USER=u||null;AUTH_KNOWN=true;PROFILE=null;NEEDNAME=false;watchToday();if(USER){loadProfile();syncHist();syncGames().then(publishSoon);syncArch()}else ARCH_REMOTE=null;render()});
+  firebase.auth().onAuthStateChanged(u=>{USER=u||null;AUTH_KNOWN=true;PROFILE=null;NEEDNAME=false;if(PENDING_DAY){const pk=PENDING_DAY;PENDING_DAY=null;if(!S)playArchive(pk)}watchToday();if(USER){loadProfile();syncHist();syncGames().then(publishSoon);syncArch()}else ARCH_REMOTE=null;render()});
   firebase.auth().getRedirectResult().catch(e=>authError(e))}
 function authError(e){const c=(e&&e.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
   toast(c==='auth/unauthorized-domain'||c==='auth/operation-not-allowed'?'Sign-in is not set up yet for this site.':'Could not sign in. Try again.','bad')}
