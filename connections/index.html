@@ -22,7 +22,7 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612181400"></script>
+<script src="../brand/mingo.js?v=202612181600"></script>
 <script src="../brand/account.js?v=202612131200"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,7 +102,7 @@
 .lp.me{border-color:var(--sea)}
 .primary[disabled]{opacity:.5;cursor:default}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612092300">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612181600">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -112,7 +112,7 @@
 <script src="../data/countries.js?v=202612120900"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181400"></script>
+<script src="../shared/minigames.js?v=202612181700"></script>
 <script src="daily.js?v=202612181200"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -367,7 +367,7 @@ function openSolo(){const f=load('cx-free',null);openFree(f&&!f.over&&!f.nolives
 // the archive: past daily puzzles, one try each on this device
 const archDay=k=>{const e=load('cx-hist',{})[k];return e?(e.w?'Solved':e.f!=null?e.f+'/4 groups':'Played'):null};
 function openArchive(){view='archive';render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){toast('You played this puzzle on its day.');return}
+function playArchive(k){if(archDay(k)){DAYOF=k;openArchive();return}
   const a=load('cx-arch',{});view='game';mode='archive';
   S=a[k]||newGame('archive',seedOf('connections-daily-'+k),k);sel=[];save();render();window.scrollTo(0,0)}
 const archSquares=g=>`<span class="dsq" style="grid-template-columns:repeat(4,1fr)" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${g.found.includes(i)?'g'+gcol(g.groups[i]):''}"></i>`).join('')}</span>`;
@@ -725,7 +725,7 @@ function resultHTML(body){const v=verdict(),dated=S.mode==='daily'||S.mode==='ar
     <div class="gm-done-btns">${nextGameBtn('connections')}${SHARE_BTN.replace('Share result','Share')}</div>`;
   // an archive game: the coral ticket with the answers inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(S.mode==='archive'&&body!==undefined)return `${Geomingo.archTicket({id:'connections',num:S.num,day:S.date,state:S,score:S.found.length+' of 4',detail:S.mistakes+' mistake'+(S.mistakes===1?'':'s'),body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">${Geomingo.archBackLabel()}</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
+    ${Geomingo.archBar(true)}`;
   // a finished Solo puzzle: the pink ticket with the four groups inside, then New puzzle and Share (Héctor 2026-11-14)
   if(S.mode==='free'){const st=load('cx-solo',{n:0}),m=S.mistakes;
     return `${Geomingo.soloTicket({id:'connections',what:S.nolives?'Unlimited':MAX_MISTAKES+' lives',score:S.found.length+' of 4',best:'Solved '+(st.w||0)+' of '+(st.n||0),detail:m+' mistake'+(m===1?'':'s'),body})}<pre class="sharebox" id="share" hidden>${esc(shareText())}</pre>

@@ -22,7 +22,7 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612181400"></script>
+<script src="../brand/mingo.js?v=202612181600"></script>
 <script src="../brand/account.js?v=202612131200"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +83,7 @@
 .ready{display:flex}
 @media (prefers-reduced-motion:no-preference){.silbox.pop{animation:pop .35s cubic-bezier(.3,1.6,.6,1)}}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612092300">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612181600">
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -93,7 +93,7 @@
 <script src="countries.js?v=202612091800"></script>
 <script src="silhouette.js?v=202612060900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181400"></script>
+<script src="../shared/minigames.js?v=202612181700"></script>
 <!-- online rooms (With friends): Firebase, loaded after the page so today's board shows at once -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -249,7 +249,7 @@ const soloShare=()=>`${Geomingo.share('Silhouette')} (practice) — ${rightOf(T)
 // the archive: past daily boards, one try each on this device
 const archDay=k=>{const e=load('sil-hist',{})[k];if(!e)return null;const n=Math.max(0,...Object.values(e).filter(x=>typeof x==='number'));return n+'/9'};
 function openArchive(){view='archive';query='';typing=false;render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){toast('You played this board on its day.');return}
+function playArchive(k){if(archDay(k)){DAYOF=k;openArchive();return}
   const a=load('sil-arch',{});D=noLives(a[k]||{diff:DAILY_LV,date:k,num:archNum(k,DAILY_FIRST),qs:dailyBoard(k,DAILY_LV),sel:0,over:false,arch:true});
   query='';typing=false;view='daily';dailySave();render();window.scrollTo(0,0)}
 const archSq=G=>`<span class="dsq" aria-hidden="true">${G.qs.map(q=>`<i class="${q.st==='right'?(q.tries.length?'mid':'on'):q.st==='wrong'?'bad':''}"></i>`).join('')}</span>`;
@@ -271,7 +271,7 @@ function verdict(G){const r=rightOf(G),first=G.qs.filter(q=>q.st==='right'&&!q.t
 function dailyResultHTML(G){const r=rightOf(G),v=verdict(G);
   // an archive game: the coral ticket with the nine shapes inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(G.arch)return `${Geomingo.archTicket({id:'silhouette',num:G.num,day:G.date,state:G,score:r+' of 9',body:`<section class="panel play">${boardHTML(G)}</section>`})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">${Geomingo.archBackLabel()}</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
+    ${Geomingo.archBar(true)}`;
   return `${Geomingo.doneTicket('silhouette',G.num,r+' of 9','next in '+nextIn(),`<section class="panel play">${boardHTML(G)}</section>`)}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('silhouette')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): shapes named, then fewer wrong tries, then who finished first
