@@ -113,7 +113,7 @@
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202611262330"></script>
-<script src="daily.js?v=202612120900"></script>
+<script src="daily.js?v=202612181200"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -239,11 +239,20 @@ addV7('name7','Name has North, South or Central',c=>/\b(North|South|East|West|Ce
   'The country name contains a direction word: North, South, East, West or Central.');
 addV7('name7','Name contains "Guinea"',c=>/Guinea/.test(c.n),'The country name contains the word "Guinea".');
 addV7('name7','Name starts with Saint or San',c=>/^(Saint|San|São) /.test(c.n),'The country name starts with Saint, San or São.');
+// 18 Dec 2026 (Héctor: Connections repeats the same categories, add more): more categories made from lists the database already has
+const wl=(c,l)=>c.lg.includes(l);
+addV7('lang','Official language: German',c=>wl(c,'German'),'German is an official language of the country, like Germany, Austria or Switzerland.');
+addV7('lang','Official language: Russian',c=>wl(c,'Russian'),'Russian is an official language of the country, like Russia, Belarus or Kazakhstan.');
+addV7('money','Uses the CFA franc',c=>c.cu.includes('XOF')||c.cu.includes('XAF'),'The country uses the West or Central African CFA franc.');
+addV7('name7','Name starts with a vowel',c=>/^[AEIOU]/.test(c.n),'The country name starts with A, E, I, O or U.');
+addV7('name7','Name ends in "-y"',c=>/y$/.test(c.n),'The country name ends in the letter Y, like Italy or Norway.');
+addV7('name7','Name ends in "-o"',c=>/o$/.test(c.n),'The country name ends in the letter O, like Mexico or Togo.');
+['A','C','D','K','L','N','T','V'].forEach(L=>addV7('cap','Capital starts with '+L,c=>c.cap[0]===L,'The name of the capital city starts with the letter '+L+'.'));
 // the categories version 7 uses: yellow (the easiest) and the rest, by label
 const EASY0=new Set(['In Europe','In Africa','In Asia','In South America','In Oceania','In North America','In Central America',
   'Flag is only red and white','Name contains "Guinea"','Name has North, South or Central','Name ends in "-stan"',
   'Uses the euro','Island nation (no land borders)','Landlocked','Flag has the Union Jack',
-  'Official language: Spanish','Official language: French','Official language: Portuguese']);
+  'Official language: Spanish','Official language: French','Official language: Portuguese','Official language: German','Official language: Russian']);
 const EASY=new Set([...EASY0,
   ...CATS.filter(k=>/^Borders |^Coast on /.test(k.label)).map(k=>k.label),
   'EU member','NATO member','Arab League member','ASEAN member','Former Soviet republic','OPEC member','G20 member',
@@ -255,9 +264,13 @@ const EASY=new Set([...EASY0,
   'Population under 100,000','Area over 2 million km²','Area over 1 million km²','Area under 1,000 km²',
   'Crossed by the Equator',...CATS.filter(k=>/^Name starts with [A-Z]$/.test(k.label)).map(k=>k.label),
   'Name ends in "-ia"','Name ends in "-land"','Name starts with Saint or San','Name of 2+ words','Name contains Z',
-  'Name has 5 letters or fewer','Starts and ends with the same letter','Capital starts like its country','Capital name has 2+ words']);
+  'Name has 5 letters or fewer','Starts and ends with the same letter','Capital starts like its country','Capital name has 2+ words',
+  'Uses the CFA franc','Name starts with a vowel','Name ends in "-y"','Name ends in "-o"','Name has 10+ letters',
+  ...['A','C','D','K','L','N','T','V','B','M','P','S'].map(L=>'Capital starts with '+L),
+  'Flag has black','Flag of exactly 3 colours','No red on the flag','Exactly 1 land neighbour','Exactly 2 land neighbours','Centre north of 45°N',
+  'Has a peak over 5,000 m','Population under 1 million','Capital under 100,000 people','Capital is not the largest city','Independence from Spain','Took part in Eurovision']);
 // colours: yellow = EASY0; green = flags, seas, borders, languages; blue = politics, size, people, sport; purple = names, capitals
-const TIER7={flagc:1,flags:1,flag7:1,sea:1,border:1,lang:1,money:1,region:1,geo:2,geo2:2,pol:2,pol2:2,mon7:2,cw7:2,people:2,sport:2,sport2:2,name:3,name7:3,cap:3};
+const TIER7={flagc:1,flags:1,flag7:1,sea:1,border:1,lang:1,money:1,region:1,geo:2,geo2:2,pol:2,pol2:2,mon7:2,cw7:2,people:2,hist:2,sport:2,sport2:2,name:3,name7:3,cap:3};
 // the categories checked for "no other four share one": everything the game knows (old GAME) plus the new ones and "Flag has a star" (from 2026-11-24 the star makes no hidden second four; 23 Nov players found one)
 // 1 Dec 2026 (player report: Guyana, Jamaica, Trinidad and Tobago and Uganda are all English-speaking): the broad categories players
 // reach for first are checked too: exactly four of the 16 may not share them unless a real group is that category (more or fewer is fine; see pickClean, SUPER)
