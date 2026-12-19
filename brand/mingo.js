@@ -451,7 +451,12 @@ function doneTicket(id,num,score,next,body){setTimeout(refreshPass,0);setTimeout
   const g=GAMES.find(x=>x.id===id);
   return '<section class="ticket gm-done"><div class="tk-mode daily"><span>★ '+(g?'Trip '+g.gate+' · ':'')+'Daily #'+esc(String(num))+'</span><span>Done</span></div>'+
     '<div class="gm-done-c"><p class="big">'+esc(String(score))+'</p></div>'+doneFields(next)+
-    (body?'<div class="tk-tear"></div><div class="gm-done-a">'+body+'</div>':'')+progressHTML()+'</section>'}
+    (body?'<div class="tk-tear"></div><div class="gm-done-a">'+body+'</div>':'')+progressHTML()+'</section>'+bragHTML(km)}
+// under the done ticket, right above Share: a gold line at the moments people like to show (Héctor 2026-12-19, to get more shares):
+// a perfect game (120 km) or a streak of 7, 30, 100 or 365 days. Tapping it opens the game's own Share (#copy).
+function bragHTML(km){let n=0;try{n=streak()}catch(e){}
+  const t=km!=null&&km>=120?['🏆','Perfect trip!','120 km, no mistakes. Show your friends.']:[7,30,100,365].includes(n)?['🔥',n+' days in a row!','Show your friends.']:null;
+  return t?'<button type="button" class="gm-brag" onclick="var b=document.getElementById(\'copy\');if(b)b.click()"><span aria-hidden="true">'+t[0]+'</span><span><b>'+t[1]+'</b> '+t[2]+'</span></button>':''}
 // under the done ticket's answers: the nine trips of today as small squares in their colours (played ones filled) and "N OF 9 TODAY";
 // a guest who has just played the first one also gets one line about keeping the km (Héctor 2026-11-27)
 function progressHTML(){let D;try{D=dayInfo()}catch(e){return ''}const n=D.games.filter(x=>x.km!=null).length,N=D.games.length;if(!N)return '';

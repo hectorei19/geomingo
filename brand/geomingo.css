@@ -747,3 +747,8 @@ body:has(.ticket.gm-done) .foot{display:none}
 .pn-t{margin:0 0 6px;font:900 20px var(--display);line-height:1.2}.pn-t b{color:var(--gold)}.pn-s{margin:0;font:600 14px var(--type);color:var(--muted)}
 .pn-km{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.pn-km big{font:900 34px var(--display);color:var(--gold)}.pn-km span{font:400 12px var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .cvcard .primary{margin-top:14px;width:100%}
+
+/* done screen: gold line after a perfect game or a streak milestone (mingo.js bragHTML), taps Share */
+.gm-brag{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--gold);border-radius:12px;background:rgba(212,173,75,.12);color:var(--ink);font:inherit;font-size:15px;line-height:1.35;text-align:left;cursor:pointer}
+.gm-brag>span:first-child{font-size:22px}
+.gm-brag b{color:var(--gold)}
