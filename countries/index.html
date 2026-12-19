@@ -52,7 +52,7 @@
 <div id="layer"></div>
 
 <script src="../data/countries.js?v=202612181800"></script>
-<script src="daily.js?v=202612181800"></script>
+<script src="daily.js?v=202612190900"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
@@ -431,6 +431,13 @@ function evalGrid(rows,cols){
   let u=0;for(let c=0;c<answers.length;c++)if(canBlock(answers,c))u++;
   return{answers,score:u};
 }
+// two squares of the same subject in one grid (Won Eurovision + Took part in Eurovision, 100+ and 500+ Olympic medals...) are boring: never used together
+const TOPICS=[[/Eurovision/,'eurovision'],[/Olympic medal/,'olympic-medals'],[/UNESCO/,'unesco'],[/men's World Cup/,'world-cup'],[/^Area /,'area'],[/^Population /,'population'],
+  [/HDI|development/,'hdi'],[/^GDP/,'gdp'],[/land neighbour|^Landlocked|^Land borders|^Island nation/,'neighbours'],[/^Coastline/,'coastline'],[/^Forest/,'forest'],[/^Life expectancy/,'life'],[/^Median age/,'age'],
+  [/corrupt|CPI/,'cpi'],[/^Capital (over|under)/,'cap-pop'],[/urban population/,'urban'],[/^Centre /,'latitude'],[/^Highest point|^Has a peak/,'altitude'],[/dollar/,'dollar'],[/exactly \d colours/,'flag-count'],
+  [/^(Flag has|No) blue/,'flag-blue'],[/^(Flag has|No) green/,'flag-green'],[/^(Flag has|No) white/,'flag-white'],[/^(Flag has|No) red/,'flag-red']];
+const topicOf=k=>{for(const[r,t]of TOPICS)if(r.test(k.label))return t;return null};
+function topicOK(rows,cols){const s=new Set();for(const k of [...rows,...cols]){const t=topicOf(k);if(!t)continue;if(s.has(t))return false;s.add(t)}return true}
 function famOK(list){const f={};for(const k of list){f[k.fam]=(f[k.fam]||0)+1;if(f[k.fam]>2)return false}return true}
 // every category has the same chance of being picked (a family of 1 no longer means that category shows up all the time);
 // WILD categories fit almost anything, so the search kept choosing them: they get half the chance.
@@ -454,18 +461,18 @@ function pickCat(r){const P=famsFor().pool;let t=0;for(const k of P)t+=catWeight
 function searchGrid(n,r,restarts){
   for(let rs=0;rs<restarts;rs++){
     const cand=[];const seen=new Set();for(let i=0;i<400&&cand.length<4*n;i++){const k=pickCat(r);if(!seen.has(k)){seen.add(k);cand.push(k)}}let rows=[],cols=[];
-    for(const k of cand){if(rows.length<n&&famOK([...rows,k]))rows.push(k);else if(cols.length<n&&!rows.includes(k)&&famOK([...cols,k]))cols.push(k);if(rows.length===n&&cols.length===n)break}
+    for(const k of cand){if(!topicOK([...rows,...cols],[k]))continue;if(rows.length<n&&famOK([...rows,k]))rows.push(k);else if(cols.length<n&&!rows.includes(k)&&famOK([...cols,k]))cols.push(k);if(rows.length===n&&cols.length===n)break}
     // anchor one category from a theme that rarely fits (seas, borders, sport...) so those show up too
     let anchor=null;const rare=famsFor().rare;
     if(rare.length&&r()<0.5){anchor=rare[Math.floor(r()*rare.length)];if(!catWeight(anchor))anchor=null;else
-      if(!cols.includes(anchor)&&!rows.includes(anchor))rows[0]=anchor;else anchor=null}
+      if(!cols.includes(anchor)&&!rows.includes(anchor)&&topicOK([anchor,...rows.slice(1)],cols))rows[0]=anchor;else anchor=null}
     let cur=evalGrid(rows,cols);
     for(let it=0;it<1500&&cur.score>0;it++){
       const axis=r()<.5?'r':'c';const arr=axis==='r'?rows:cols;const i=Math.floor(r()*n);
       if(anchor&&axis==='r'&&i===0)continue;
       const k=pickCat(r);if(rows.includes(k)||cols.includes(k))continue;
       const na=arr.slice();na[i]=k;if(!famOK(na))continue;
-      const nr=axis==='r'?na:rows,nc=axis==='c'?na:cols;const nx=evalGrid(nr,nc);
+      const nr=axis==='r'?na:rows,nc=axis==='c'?na:cols;if(!topicOK(nr,nc))continue;const nx=evalGrid(nr,nc);
       if(nx.score<=cur.score||r()<0.03){rows=nr;cols=nc;cur=nx}
     }
     if(cur.score===0)return{rows:rows.map(k=>k.id),cols:cols.map(k=>k.id),answers:cur.answers};
