@@ -135,8 +135,9 @@ function signOut(){if(ok)firebase.auth().signOut().catch(()=>{})}
    Until launch nothing changes: every game is free without an account (the 3-day wall of November was taken away
    on 17 Nov) and guests only see a friendly line. From launch, gm-trial keeps the days (dayKey) a guest opened a
    game page; only days from launch on count, so beta guests start at 0. Days 1-7: a line counts down the days left.
-   Day 8 (an 8th different day): the sign-in screen covers every page (home and games) and can't be closed; signing
-   in (Google or a link by email) takes it away. The home page alone doesn't use up a day. An invite link (?room=,
+   Day 8 (an 8th different day) and after: the sign-in screen covers the page; signing in (Google or a link by
+   email) takes it away. Soft wall (Héctor 2026-12-18): "Not now" closes it for the rest of that day (gm-wallskip =
+   today's dayKey) and the guest keeps playing; it comes back the next day. The home page alone doesn't use up a day. An invite link (?room=,
    ?party=), test mode (?test), a Firebase failure and an email sign-in link being opened never show it.
    Signing out keeps gm-trial (it is not in DEVICE_KEYS), so the days are not given again.
    ?launchtest (remembered on this device; ?launchtest=0 takes it away) shows everything as from launch, to try it now. */
@@ -158,20 +159,22 @@ function trialState(){const d=trialDays(),k=T(),i=d.indexOf(k);
 function trialCheck(){const u=who(),free=u!==null||ROOM_LINK||TEST||failed||EMAIL_LINK;
   if(free||!LAUNCHED()){wall(false);return}
   const all=allDays(),k=T();if(GAME_PAGE&&!all.includes(k)&&trialDays().length<TRIAL){all.push(k);put('gm-trial',all)}
-  wall(trialState().over)}
+  wall(trialState().over&&ls.get('gm-wallskip')!==k)}
 function wall(on){let w=document.getElementById('gm-wall');
   if(!on){if(w){w.remove();document.documentElement.classList.remove('gm-walled')}return}
   if(w||!document.body)return;
   let km=0;try{km=G.geo().km}catch(e){}
-  const have=km>0?'<p>You\'ve travelled <b>'+EU(Math.round(km))+' km</b>. Sign in to keep them and keep playing. Geomingo is free, always.</p>'
-    :'<p>Sign in to keep playing every day. Geomingo is free, always.</p>';
+  const have=km>0?'<p>You\'ve travelled <b>'+EU(Math.round(km))+' km</b>. Sign in to keep them safe on any phone. Geomingo is free, always.</p>'
+    :'<p>Sign in to save your trips. Geomingo is free, always.</p>';
   w=document.createElement('div');w.id='gm-wall';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','gm-wall-t');
   w.innerHTML='<div class="gm-wallcard">'+G.mingo('head',44)+'<h2 id="gm-wall-t">You\'ve played '+TRIAL+' days as a guest</h2>'+
     '<div class="gm-walldots" aria-hidden="true">'+'<i></i>'.repeat(TRIAL)+'</div>'+have+
-    '<ul><li>Your GeoPass, km and streak, on any phone</li><li>Your name in the daily rankings</li><li>Every game, every day</li></ul>'+
+    '<ul><li>Your GeoPass, km and streak, on any phone</li><li>Your name in the daily rankings</li><li>Play with friends</li></ul>'+
     '<div class="gm-auth">'+authButtons()+'</div>'+
+    '<button type="button" class="gm-wallno" id="gm-wallno">Not now</button>'+
     '<p class="gm-wallnote">Got an invite link from a friend? Open it to join their room.</p></div>';
-  document.body.appendChild(w);document.documentElement.classList.add('gm-walled')}
+  document.body.appendChild(w);document.documentElement.classList.add('gm-walled');
+  document.getElementById('gm-wallno').onclick=()=>{ls.set('gm-wallskip',T());wall(false)}}
 
 /* ---- signing in: Google, or a link by email, no password (Firebase "Email link") ----
    The address waits in gm-email on this device until the link is opened. Opened on another phone or browser,
@@ -651,8 +654,8 @@ const noBanner=()=>ls.get('gm-nobanner')==='1';
 // under Mingo on a game's home screen: who's playing, and the sign-in banner for guests (as in Countries).
 // A guest plays with the name typed in any game (bl-user, the same everywhere) and can change it here.
 function trialLine(){const t=trialState();if(!t.on)return 'Free, no account needed. Sign in to keep your GeoPass on any phone and join the ranking.';
-  return t.over?'Sign in to keep playing. Geomingo is free.':t.left===0?'Last day as a guest. From tomorrow, sign in to keep playing. Geomingo is free.'
-    :'Guest day '+t.day+' of '+t.max+'. After that, sign in to keep playing. Geomingo is free.'}
+  return t.over?'Sign in to save your trips. Geomingo is free.':t.left===0?'Last day as a guest. From tomorrow, we\'ll ask you to sign in. Geomingo is free.'
+    :'Guest day '+t.day+' of '+t.max+'. After that, we\'ll ask you to sign in. Geomingo is free.'}
 function userHTML(){const u=who();
   if(u)return '<div class="userline"><span class="pin" style="background:var(--sea)"></span>Playing as '+esc(name||'…')+'</div>';
   const signin=u===null;
