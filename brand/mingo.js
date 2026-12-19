@@ -515,7 +515,13 @@ function dayDone(){const k=dayKey();if(store.get('gm-dayfull')===k||document.get
    Back to archive and Share go under it (Héctor 2026-11-16). archTicket({id:'top10', num:28, score:'7 of 10', detail:'3 mistakes', body:'…answers…'});
    day:'2026-11-13' adds "+86 km for 13 Nov" (the km of that day, archive games count since 2026-11-16); note:'' shows no line */
 // under an archive game's result: the list of every past day of this game (Héctor 2026-11-16: the calendar and the lists link both ways)
-function archListBtn(){const g=GAMES.find(x=>x.path===PAGE+'/');return '<button type="button" class="gm-text" id="archlist">All '+esc(g?g.name:'')+' days</button>'}
+// where the person came from: a day tapped in the game's own list goes back to that list; one opened from the calendar of all games goes back to the calendar (Héctor 2026-12-18)
+let archFromList=false;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-arch]'))archFromList=true},true);
+// the three buttons under a day opened from the Archive: the calendar of all games, this game's days, Share (Héctor 2026-12-18)
+const ABAR_ICO={c:'<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"/>',l:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',s:'<path d="M12 15V3M8 7l4-4 4 4M5 12v7h14v-7"/>'};
+function archBar(share){const g=GAMES.find(x=>x.path===PAGE+'/'),seg=(id,k,t)=>'<button type="button" id="'+id+'">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+ABAR_ICO[k]+'</svg>'+t+'</button>';
+  return '<div class="gm-abar'+(share?'':' two')+'">'+seg('archback','c','Calendar')+seg('archlist','l',esc(g?g.name:'')+' days')+(share?seg('copy','s','Share'):'')+'</div>'}
 function archTicket(o){o=o||{};const g=GAMES.find(x=>x.id===o.id);
   // its km count for the puzzle's own day (Héctor 2026-11-16): "+86 km for 13 Nov"; signed in, it joins that day's ranking too
   if(o.note===undefined&&o.day){let km=(ledger()[o.day]||{})[o.id];
@@ -804,6 +810,6 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
 })();
 
 window.Geomingo={HOME,GAMES,live,game,dayKey,fairRows,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
-  days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,archListBtn,KM,KM_FROM,KMSQ_FROM,MISS_FROM,MISS,missOn,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
-  openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
+  days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,KM,KM_FROM,KMSQ_FROM,MISS_FROM,MISS,missOn,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
+  archFromList:()=>archFromList,archBar,openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
 })();

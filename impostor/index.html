@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612191200"></script>
-<script src="../brand/account.js?v=202612182330"></script>
+<script src="../brand/mingo.js?v=202612191150"></script>
+<script src="../brand/account.js?v=202612191150"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,18 +102,18 @@
 .claim:disabled{cursor:default}
 .frow .rpts{margin-left:auto;font-family:var(--mono);color:var(--gold);white-space:nowrap}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612191200">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612191150">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612120900"></script>
+<script src="../data/countries.js?v=202612181800"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../top10/extra-data.js?v=202612151900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202611262330"></script>
+<script src="../shared/minigames.js?v=202612181900"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -233,7 +233,7 @@ const dailySaved=()=>{const d=load('im-daily',null);return d&&d.date===todayKey(
 function toImp3(S){if(S.over||!Geomingo.imp3(S.date)||S.qs.every(q=>q.x3)||S.qs.some(q=>q.x5))return;S.qs.forEach(q=>q.x3=1);store('im-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d){if(d.S&&d.S.over)d.S.left=null;toImp3(d.S);return d.S}
   return newGame(dailyDeal(todayKey()),{mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST)})}
-function dailySave(){if(!D)return;
+function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('im-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('im-arch',a);if(D.over)logHist(D);return}
   store('im-daily',{date:D.date,over:D.over,S:D});
   if(D.over&&logHist(D)&&!TESTDAY){Geomingo.clock.stop('impostor',D.date,rightOf(D)/nOf(D));Geomingo.account.done('impostor')}}
@@ -256,7 +256,7 @@ const imAverage=()=>{const v=Object.entries(load('im-hist',{}));return v.length?
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(G.mode==='archive')return `${Geomingo.archTicket({id:'impostor',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of '+nOf(G)+' caught',body:summaryHTML(G).replace("Today's impostors",'The impostors')})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
+    ${Geomingo.archBar(true)}`;
   return `${Geomingo.doneTicket('impostor',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('impostor')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // today's ranking (signed-in players, first try of the day): points, then fewer wrong picks, then who finished first
@@ -279,7 +279,10 @@ function dailyHTML(){const arch=D.mode==='archive';let h=header('Impostor',(arch
 /* ---- the archive: past days, one try each on this device ---- */
 const archDay=k=>{const e=load('im-hist',{})[k];return e?Geomingo.KM.imp(e.r,e.p,k,e.x3)+' pts':null};
 function openArchive(){view='archive';chosen=null;render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){toast('You played this day already.');return}
+// a day played on its day: the whole game the account kept, else only its result
+function playArchive(k){if(archDay(k)){Geomingo.account.dayGame('impostor',k).then(j=>{const g=j&&j.S;
+      if(g&&g.qs){D={...g,mode:'archive',dayof:true,over:true,date:k,num:archNum(k,FIRST)};chosen=null;view='daily';render();window.scrollTo(0,0)}
+      else{DAYOF=k;openArchive()}});return}
   const a=load('im-arch',{});D=isGame(a[k])?a[k]:newGame(dailyDeal(k),{mode:'archive',date:k,num:archNum(k,FIRST)});
   chosen=null;view='daily';dailySave();render();window.scrollTo(0,0)}
 const archiveView=()=>header('Impostor','Archive')+archiveHTML({first:FIRST,label:'Day',num:k=>archNum(k,FIRST),

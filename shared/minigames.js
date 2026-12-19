@@ -87,7 +87,7 @@ function dayofHTML(o,k){const p=String(o.played(k)||''),g=Geomingo.GAMES.find(x=
   const score=p.replace(/ pts$/,' points').replace(/^(\d+)\/(\d+)( groups)?$/,'$1 of $2');
   return Geomingo.archTicket({id:g?g.id:'',num:o.num(k),score,detail:'Played on its day',note:date,
       body:`<p class="hint" style="margin:0">Each day can be played once, so this one is done.</p>`})+
-    `<div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button></div>${Geomingo.archListBtn()}`}
+    `${Geomingo.archBar(false)}`}
 function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates(Geomingo.ARCH_FROM||o.first,o.played(todayKey())).map(k=>{const n=o.num(k),g=o.saved(k),p=o.played(k),
       date=new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
     let st,sq='';
@@ -99,9 +99,11 @@ function archiveHTML(o){if(DAYOF)return dayofHTML(o,DAYOF);const items=archDates
     <p class="hint">Play the past ${o.label.toLowerCase()}s you missed. The ones you played on their day are already done. One try each, on this device. Their km count for their own day, in your GeoPass and the ranking, but not for your streak.</p>
     ${items?`<ul class="arch">${items}</ul>`:`<p class="hint">No past ${o.label.toLowerCase()}s yet. Come back tomorrow.</p>`}</section>`}
 // Menu → Archive on the home page opens a past day (?day=…): that day's archive game, or its result when it was played on its day
-function openDay(k){if(archDay(k)){DAYOF=k;openArchive();return}playArchive(k)}
+// (each page's playArchive shows the saved game of a day played on its day, or only its result)
+function openDay(k){playArchive(k)}
 // Back to archive (after an archive game): the calendar of all the games on the home page
-const toArchive=()=>{location.href=Geomingo.HOME+'#archive'};
+const toCalendar=()=>{location.href=Geomingo.HOME+'#archive'};
+const toArchive=()=>{if(Geomingo.archFromList()){DAYOF=null;openArchive()}else toCalendar()};
 // the game's title: in Practice and With friends you stay where you are (Practice has no first screen any more, and the
 // game you are playing is kept), else today's game (Héctor 2026-11-15). The "‹ geomingo" on top goes to the home page.
 function titleTap(){const m=Geomingo.mode?Geomingo.mode():'';

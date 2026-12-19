@@ -22,8 +22,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612191200"></script>
-<script src="../brand/account.js?v=202612182330"></script>
+<script src="../brand/mingo.js?v=202612191150"></script>
+<script src="../brand/account.js?v=202612191150"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,15 +44,15 @@
 .cell.flag .cc{position:absolute;left:0;bottom:0;z-index:1;background:#0F1626;color:#fff;font-family:var(--display);font-weight:800;font-stretch:75%;font-size:clamp(.66rem,2.8vw,.85rem);letter-spacing:0;padding:2px 5px 1px 4px;border-radius:0 7px 0 0;line-height:1.15}
 .b5 .cell.flag .cc{font-size:.6rem;padding:1px 4px 0 3px;border-radius:0 5px 0 0}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612191200">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612191150">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612120900"></script>
-<script src="daily.js?v=202612120900"></script>
+<script src="../data/countries.js?v=202612181800"></script>
+<script src="daily.js?v=202612190900"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
@@ -203,12 +203,13 @@ CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=
   dataAsBefore(()=>{k.setF3=C.map(c=>!c.t&&!!k.test(c))},3);
   dataAsBefore(()=>{k.setF4=C.map(c=>!c.t&&!!k.test(c))},4);
   dataAsBefore(()=>{k.setF5=C.map(c=>!c.t&&!!k.test(c))},5);
+  dataAsBefore(()=>{k.setF6=C.map(c=>!c.t&&!!k.test(c))},6);
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
   // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
   OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
   try{dataAsBefore(()=>{Object.keys(FIX2_OLD_CAP).forEach(x=>{DATA.cappop[x]=FIX2_OLD_CAP[x]});k.setCap=C.map(c=>!c.t&&!!k.test(c))},2)}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay6(key)?'set':fixedDay5(key)?'setF5':fixedDay4(key)?'setF4':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
+const setMode=key=>oldDay(key)?'setAll':fixedDay7(key)?'set':fixedDay6(key)?'setF6':fixedDay5(key)?'setF5':fixedDay4(key)?'setF4':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game. Everything inside a coat of arms counts too: its colours, suns, stars, moons and animals.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
@@ -430,6 +431,13 @@ function evalGrid(rows,cols){
   let u=0;for(let c=0;c<answers.length;c++)if(canBlock(answers,c))u++;
   return{answers,score:u};
 }
+// two squares of the same subject in one grid (Won Eurovision + Took part in Eurovision, 100+ and 500+ Olympic medals...) are boring: never used together
+const TOPICS=[[/Eurovision/,'eurovision'],[/Olympic medal/,'olympic-medals'],[/UNESCO/,'unesco'],[/men's World Cup/,'world-cup'],[/^Area /,'area'],[/^Population /,'population'],
+  [/HDI|development/,'hdi'],[/^GDP/,'gdp'],[/land neighbour|^Landlocked|^Land borders|^Island nation/,'neighbours'],[/^Coastline/,'coastline'],[/^Forest/,'forest'],[/^Life expectancy/,'life'],[/^Median age/,'age'],
+  [/corrupt|CPI/,'cpi'],[/^Capital (over|under)/,'cap-pop'],[/urban population/,'urban'],[/^Centre /,'latitude'],[/^Highest point|^Has a peak/,'altitude'],[/dollar/,'dollar'],[/exactly \d colours/,'flag-count'],
+  [/^(Flag has|No) blue/,'flag-blue'],[/^(Flag has|No) green/,'flag-green'],[/^(Flag has|No) white/,'flag-white'],[/^(Flag has|No) red/,'flag-red']];
+const topicOf=k=>{for(const[r,t]of TOPICS)if(r.test(k.label))return t;return null};
+function topicOK(rows,cols){const s=new Set();for(const k of [...rows,...cols]){const t=topicOf(k);if(!t)continue;if(s.has(t))return false;s.add(t)}return true}
 function famOK(list){const f={};for(const k of list){f[k.fam]=(f[k.fam]||0)+1;if(f[k.fam]>2)return false}return true}
 // every category has the same chance of being picked (a family of 1 no longer means that category shows up all the time);
 // WILD categories fit almost anything, so the search kept choosing them: they get half the chance.
@@ -453,18 +461,18 @@ function pickCat(r){const P=famsFor().pool;let t=0;for(const k of P)t+=catWeight
 function searchGrid(n,r,restarts){
   for(let rs=0;rs<restarts;rs++){
     const cand=[];const seen=new Set();for(let i=0;i<400&&cand.length<4*n;i++){const k=pickCat(r);if(!seen.has(k)){seen.add(k);cand.push(k)}}let rows=[],cols=[];
-    for(const k of cand){if(rows.length<n&&famOK([...rows,k]))rows.push(k);else if(cols.length<n&&!rows.includes(k)&&famOK([...cols,k]))cols.push(k);if(rows.length===n&&cols.length===n)break}
+    for(const k of cand){if(!topicOK([...rows,...cols],[k]))continue;if(rows.length<n&&famOK([...rows,k]))rows.push(k);else if(cols.length<n&&!rows.includes(k)&&famOK([...cols,k]))cols.push(k);if(rows.length===n&&cols.length===n)break}
     // anchor one category from a theme that rarely fits (seas, borders, sport...) so those show up too
     let anchor=null;const rare=famsFor().rare;
     if(rare.length&&r()<0.5){anchor=rare[Math.floor(r()*rare.length)];if(!catWeight(anchor))anchor=null;else
-      if(!cols.includes(anchor)&&!rows.includes(anchor))rows[0]=anchor;else anchor=null}
+      if(!cols.includes(anchor)&&!rows.includes(anchor)&&topicOK([anchor,...rows.slice(1)],cols))rows[0]=anchor;else anchor=null}
     let cur=evalGrid(rows,cols);
     for(let it=0;it<1500&&cur.score>0;it++){
       const axis=r()<.5?'r':'c';const arr=axis==='r'?rows:cols;const i=Math.floor(r()*n);
       if(anchor&&axis==='r'&&i===0)continue;
       const k=pickCat(r);if(rows.includes(k)||cols.includes(k))continue;
       const na=arr.slice();na[i]=k;if(!famOK(na))continue;
-      const nr=axis==='r'?na:rows,nc=axis==='c'?na:cols;const nx=evalGrid(nr,nc);
+      const nr=axis==='r'?na:rows,nc=axis==='c'?na:cols;if(!topicOK(nr,nc))continue;const nx=evalGrid(nr,nc);
       if(nx.score<=cur.score||r()<0.03){rows=nr;cols=nc;cur=nx}
     }
     if(cur.score===0)return{rows:rows.map(k=>k.id),cols:cols.map(k=>k.id),answers:cur.answers};
@@ -553,7 +561,7 @@ const GRID={id:'borderline',name:'Countries',key:'bl-',userKeys:['bl-user'],dail
       <p class="hint">Where the data comes from: <b>Menu</b>, Countries data sources.</p>
       </div>`}};
 </script>
-<script src="../grid/engine.js?v=202612131200"></script>
+<script src="../grid/engine.js?v=202612181600"></script>
 <script>
 // the days built at random (not in DAILY_FIXED) before FIX2_FROM use the old city populations of the capitals (setCap), so they stay as they were; the days in DAILY_FIXED use setMode()
 {const build=dailyGrid,swap=()=>CATS.forEach(k=>{[k.set,k.setCap]=[k.setCap,k.set];[k.count,k.countCap]=[k.countCap,k.count]});

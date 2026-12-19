@@ -25,8 +25,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612191200"></script>
-<script src="../brand/account.js?v=202612182330"></script>
+<script src="../brand/mingo.js?v=202612191150"></script>
+<script src="../brand/account.js?v=202612191150"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,18 +112,18 @@
 .cpre{display:flex;gap:6px;width:100%}
 .cpre i{flex:1;aspect-ratio:3/4;border-radius:8px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ink-2)}
 </style>
-<link rel="stylesheet" href="../brand/geomingo.css?v=202612191200">
+<link rel="stylesheet" href="../brand/geomingo.css?v=202612191150">
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612120900"></script>
-<script src="../data/culture.js?v=202612072200"></script>
+<script src="../data/countries.js?v=202612181800"></script>
+<script src="../data/culture.js?v=202612181900"></script>
 <script src="../shared/data.js?v=202612081800"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202611262330"></script>
+<script src="../shared/minigames.js?v=202612181900"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -149,12 +149,12 @@ const ptsOf=q=>Geomingo.clFlag(q);
 const isNew=G=>G.qs.some(q=>q.x3);
 // v: which clue of each group this traveller gives (picked once, so a saved game keeps its clues)
 const newQ=(c,rand,day)=>{rand=rand||Math.random;   // day: a daily's day (none: Practice, With friends)
-  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL8_FROM?{g2:3,g3:1,g4:1,o:[]}:day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
+  const q=Object.assign({c,k:1,tries:[],st:'play',v:GROUPS1.map(()=>Math.floor(rand()*1e6))},Geomingo.cl3(day)?{x3:1}:{},!day||day>=CL8_FROM?Object.assign({g2:3,g3:1,g4:1,o:[]},!day||day>=CL9_FROM?{g5:1}:{}):day>=CL7_FROM?{g2:3,g3:1,o:[]}:day>=CL6_FROM?{g2:2}:day>=CL5_FROM?{g2:1}:{});
   if(q.g3)q.cd=q.g4?pickLadder(q,rand):pickCards(q,rand);return q};
 // new clue order from CL5_FROM (Héctor 2026-11-26): passport stamp, size, daily life, the map, the obvious. Travellers made before (g2 missing) keep GROUPS1.
 const NEW_UNTIL='2026-12-22',UPD_UNTIL='2026-12-18';   // title tag one week   // gold NEW tag on Quick rules while the card system is fresh
 {const h0=header;header=(...a)=>{const h=h0(...a);return todayKey()<UPD_UNTIL?h.replace('</h2>','<b class="newtag upd'+(view==='room'?' blue':view==='train'||view==='archive'?' coral':'')+'">Game updated</b></h2>'):h}}
-const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08',CL8_FROM='2026-12-10';   // CL8: the ladder (Héctor 2026-12-09)   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
+const CL5_FROM='2026-11-27',CL6_FROM='2026-12-03',CL7_FROM='2026-12-08',CL8_FROM='2026-12-10',CL9_FROM='2026-12-19';   // CL9: new clues Coast and Nature in the ladder (Héctor 2026-12-18);   // CL8: the ladder (Héctor 2026-12-09)   // g2 3: no calling code in step 1 (Héctor 2026-12-07)
 //   // g2 2: step 1 without life expectancy, median age and forest (Héctor 2026-11-27)
 let query='',typing=false;
 
@@ -178,10 +178,10 @@ const FLAGSYM=[['flag_star','a star'],['flag_moon','a crescent moon'],['flag_sun
 const SEAS=[['sea_med','the Mediterranean'],['sea_carib','the Caribbean Sea'],['sea_baltic','the Baltic Sea'],['sea_black','the Black Sea'],['sea_red','the Red Sea'],['sea_gulf','the Persian Gulf'],['sea_caspian','the Caspian Sea'],['sea_north','the North Sea']];
 // facts for group 3: [data key, what it says]
 const FACTS=[['ind_uk','Became independent from the United Kingdom'],['ind_es','Became independent from Spain'],['pol_eu','A member of the European Union'],['pol_nato','A member of NATO'],
-  ['pol_cw','A member of the Commonwealth'],['pol_g20','A member of the G20'],['pol_mon','A monarchy, with a king, queen, emir or similar'],['pol_opec','A member of OPEC, the oil exporters'],
-  ['pol_ussr','Was part of the Soviet Union'],['arab','A member of the Arab League'],['asean','A member of ASEAN, in Southeast Asia'],['nukes','Has nuclear weapons'],['noarmy','Has no army of its own'],
-  ['nuclear','Makes electricity in nuclear power plants'],['sp_summer','Has hosted the Summer Olympics'],['sp_winter','Has hosted the Winter Olympics'],['sp_wchost','Has hosted the men\'s football World Cup'],
-  ['sp_wcwin','Has won the men\'s football World Cup'],['sp_f1','Has a Formula 1 race'],['euro','Takes part in Eurovision'],['metro','Has a metro system'],['wc','Has played at the men\'s football World Cup']];
+  ['pol_cw','A member of the Commonwealth, mostly former British colonies'],['pol_g20','A member of the G20'],['pol_mon','A monarchy: it has a king, queen, emir or similar'],['pol_opec','A member of OPEC, the club of oil-exporting countries'],
+  ['pol_ussr','Was part of the Soviet Union'],['arab','A member of the Arab League (Arabic-speaking countries)'],['asean','A member of ASEAN, the union of Southeast Asian countries'],['nukes','Is a country with nuclear bombs'],['noarmy','Has no army of its own, only police'],
+  ['nuclear','Makes electricity in nuclear power plants'],['sp_summer','Has hosted the Summer Olympics'],['sp_winter','Has hosted the Winter Olympics'],['sp_wchost','Has hosted a men\'s football World Cup'],
+  ['sp_wcwin','Has won the men\'s football World Cup'],['sp_f1','Hosts a Formula 1 Grand Prix (car race)'],['euro','Sends a singer to the Eurovision song contest'],['metro','Has a metro (underground train) system'],['wc','Its men\'s football team has played at a World Cup']];
 const GROUPS1=[
   // 1 Curiosities
   ['Curiosity',c=>{const d=c.c,o=[],V=k=>DATA[k][d];
@@ -209,7 +209,7 @@ const GROUPS1=[
     for(let i=0;i+1<f.length;i+=2)o.push([f[i],f[i+1]]);if(f.length%2)o.push([f[f.length-1],'']);
     const col=FLAGCOL.filter(([k])=>isIn(k,d)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,d)).map(x=>x[1]);
     o.push(['Its flag is '+listText(col),sym.length?'With '+listText(sym):'']);
-    if(c.cu.includes('EUR'))o.push(['Pays with the euro','']);
+    if(c.cu.includes('EUR'))o.push(['Pays with the euro, the money of many European countries','']);
     return o}],
   // 4 The map
   ['On the map',c=>{const d=c.c,nb=nbOf(c),o=[],ct=contName[c.r];
@@ -263,7 +263,7 @@ const GROUPS2=[
    A traveller: g3:1, cd: its six cards, o: the cards opened (Practice and the daily), k: steps used, tries: wrong answers.
    With friends (turns) the cards open in order: a pass or a wrong answer opens the next one. */
 const FAM=SOV.filter(c=>(DATA.pop[c.c]||0)>=4e6);
-const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
+const CARDS={map1:['🗺️','Map'],size1:['📏','Size'],capn:['🏛️','Capital'],neigh:['👥','Neighbour'],size:['📏','Size'],people:['🧑‍🤝‍🧑','People'],lat:['🧭','Latitude'],border:['🌍','Borders'],fun:['🎲','Fun fact'],map:['🗺️','Map'],life:['🛂','Daily life'],cap:['🔤','Capital'],obv:['🔒','Obvious'],flag:['🚩','Flag'],wealth:['💰','Wealth'],dens:['🏙️','Crowds'],age:['🎂','Age'],coast:['🌊','Coast'],high:['⛰️','Peak'],capsz:['🏙️','Capital size'],colours:['🎨','Colours'],health:['❤️','Health'],urban:['🏘️','Towns'],forest:['🌳','Forest'],sea:['⚓','Coast'],nat:['🏞️','Nature'],ani:['🐾','National animal'],spo:['🏅','Sport or dance'],nob:['🏆','Nobel Prize'],tea:['⚽','Famous club'],ins:['🎵','Instrument'],dri:['🥤','Drink'],cities:['🌆','Cities'],food:['🍽️','Food'],hist:['🏺','History'],now:['⭐','Famous today'],land:['🏰','Landmarks'],fest:['🎉','Celebrations'],inv:['💡','Gave the world']};
 // five themes, in the order of the cards on screen: every traveller gets one card of each theme, and the easy card last
 const THEMES=[['map','lat','size','border','neigh','coast','high','forest'],   // the map
   ['people','dens','age','health','urban','wealth'],                        // the people and the numbers
@@ -285,7 +285,7 @@ const AUTO=()=>view==='room';
 const openKeys=q=>q.g3?(AUTO()||q.g4?q.cd.slice(0,q.k):q.o):null;
 const nOpen=q=>q.g3?openKeys(q).length:q.k;
 // the culture data (data/culture.js): cards that read a list of things of the country; an item that names the country or its capital is left out
-const CULT_KEYS={cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
+const CULT_KEYS={spo:'spo',nob:'nob',tea:'tea',ani:'ani',ins:'ins',dri:'dri',sea:'sea',nat:'nat',cities:'cities',food:'food',hist:'hist',now:'now',land:'land',fest:'fest',inv:'inv'};
 const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function cultItems(c,key){const l=(CULTURE[c.c]||{})[CULT_KEYS[key]]||[],n=plain(c.n),cp=plain(c.cap||''),n5=n.length>=5?n.slice(0,5):n;
   return l.filter(x=>{const t=plain(x);return !t.includes(n5)&&!(cp&&t.includes(cp))})}
@@ -299,14 +299,15 @@ function pickCards(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.red
    the map with the population (20), culture (15), a place (10), a person (5), the flag or the neighbours (3).
    A wrong answer or "Next clue" opens the next one. The clues that did not help (towns %, life expectancy, density,
    highest point, age, forest) are not used. A traveller: g4:1, cd: its five clues in order, k: clues open. */
-const LAD_LBL={cities:'Other cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
+const LAD_LBL={sea:'Coast',nat:'Nature',ani:'National animal',spo:'Sport or dance',nob:'Nobel Prize',tea:'Famous club',ins:'Instrument',dri:'Drink',cities:'Important cities',obv:'Neighbours',size1:'Size',capn:'Capital'};   // the ladder's row titles where they differ
 // five groups, hard to easy; each traveller gets one category of each group, so the clues change with every country (Héctor 2026-12-09)
 const LADDER=[['map1','life','fun','size1'],['food','fest','inv','cities'],['land','cities','hist'],['now','hist','land'],['flag','obv','capn']];
-const LAD_W={map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
+const LADDER2=[['map1','life','fun','size1'],['food','fest','inv','cities','sea','dri'],['land','cities','hist','nat','ins'],['now','hist','land','ani','spo','nob','tea'],['flag','obv','capn']];   // from CL9_FROM
+const LAD_W={spo:2,nob:2,tea:2,sea:2,nat:2,ani:2,ins:2,dri:2,map1:3,life:2,fun:2,size1:1,food:3,fest:2,inv:2,cities:2,land:2,hist:2,now:3,flag:1,obv:1,capn:1};
 const ladOk=(c,k)=>k==='map1'||k==='size1'||k==='flag'?true:k==='obv'?nbOf(c).length>0:k==='capn'?cardOk(c,'cap'):cardOk(c,k);   // no land neighbours: no Neighbours clue
 function pickLadder(q,rand){const c=cByCode[q.c],pick=[],draw=ok=>{const t=ok.reduce((n,k)=>n+LAD_W[k],0);let r=rand()*t,i=0;while(i<ok.length-1&&(r-=LAD_W[ok[i]])>=0)i++;return ok[i]};
   const spare=['cities','land','food','fest','inv','fun','life','hist'];
-  for(const t of LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
+  for(const t of q.g5?LADDER2:LADDER){let ok=t.filter(k=>!pick.includes(k)&&ladOk(c,k));if(!ok.length)ok=spare.filter(k=>!pick.includes(k)&&ladOk(c,k));pick.push(ok.length?draw(ok):'flag')}
   return pick}
 // "About as big as X" / "Bigger than X, smaller than Y": X and Y are well-known countries
 function cmpText(c,val,w,rng){const v=val(c),o=FAM.filter(x=>x.c!==c.c&&val(x)>0).sort((a,b)=>val(a)-val(b));
@@ -347,8 +348,8 @@ function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][
   if(NUMC[key])return R(cmpText(c,NUMC[key][0],NUMC[key][1],rng));
   if(key==='colours'){const col=FLAGCOL.filter(([k])=>isIn(k,c.c)).map(x=>x[1]),sym=FLAGSYM.filter(([k])=>isIn(k,c.c)).map(x=>x[1]);return R('Its flag is '+listText(col),sym.length?'With '+listText(sym):'')}
   if(key==='border'){const o=FAM.filter(x=>x.c!==c.c&&nbOf(x).length===nb.length);return R(o.length?'Same number of land neighbours as '+pick(o).n:nb.length+' land neighbours')}
-  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'?Math.min(p,key==='cities'?3:2):1);
-    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],inv:['Gave the world: ','']}[key];
+  if(CULT_KEYS[key]){const l=cultItems(c,key).slice(),p=l.length>3?3:l.length;for(let i=l.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[l[i],l[j]]=[l[j],l[i]]}const x=l.slice(0,key==='cities'||key==='food'||key==='land'||key==='inv'||key==='sea'||key==='nat'||key==='ani'||key==='ins'||key==='dri'||key==='spo'||key==='nob'||key==='tea'?Math.min(p,key==='cities'?3:2):1);
+    const w={cities:['Known cities: ','Not the capital'],food:['Typical food: ',''],hist:['A figure from the past: ',''],now:['Famous today: ',''],land:[x.length>1?'Landmarks: ':'Landmark: ',''],fest:['Celebrates: ',''],sea:['Touches the ',''],nat:['Nature: ',''],ani:['National animal: ',''],spo:['Typical sport or dance: ',''],nob:['Nobel Prize: ',''],tea:['Famous club: ',''],ins:['Typical instrument: ',''],dri:['Typical drink: ',''],inv:['Gave the world: ','']}[key];
     if(q.g4){w[0]='';w[1]='';if(x.length>1&&listText(x).length>46)x.length=1}   // two lines at most   // the ladder: the row's title already says what it is (Héctor 2026-12-09)
     return R(w[0]+listText(x),w[1])}
   if(key==='fun')return R(pick(funList(c)),q.g4?'':'A fun fact');
@@ -357,11 +358,11 @@ function cardClue0(q,key){const c=cByCode[q.c],ico=CARDS[key][0],lab=CARDS[key][
   if(key==='map1')return R(conti(c)+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south'),(c.ll?'Landlocked':nb.length?'Coast':'Island')+' · '+popText(DATA.pop[c.c]||0)+' people');   // North America: one line (Central America and the Caribbean are part of it)
   if(key==='map')return R(contName[c.r]+', '+Math.round(Math.abs(c.lat))+'° '+(c.lat>=0?'north':'south')+' of the Equator',c.ll?'Landlocked: no coast':nb.length?'With a coast':'An island country');
   if(key==='life'){const o=[];
-    if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Money: '+DATA.curname[c.cu[0]]);
-    if(DATA.tld[c.c])o.push('Web addresses end in '+DATA.tld[c.c]);
-    o.push('Drives on the '+(LEFT.has(c.c)?'left':'right'));
+    if(c.cu.length===1&&DATA.curname[c.cu[0]])o.push('Its currency is called: '+DATA.curname[c.cu[0]]);
+    if(DATA.tld[c.c])o.push('Its internet domain ends in '+DATA.tld[c.c]);
+    o.push('Cars drive on the '+(LEFT.has(c.c)?'left':'right')+'-hand side of the road');
     const lg=c.lg.filter(l=>!giveaway(c,l));if(lg.length===c.lg.length&&lg.length)o.push((lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')));
-    if(c.cu.includes('EUR'))o.push('Pays with the euro');
+    if(c.cu.includes('EUR'))o.push('Pays with the euro, the money of many European countries');
     return R(pick(o))}
   if(key==='cap')return R('The capital starts with '+c.cap[0].toUpperCase(),c.cap.replace(/[ \-'.]/g,'').length+' letters');
   const n=nb.map(x=>cByCode[x]).filter(Boolean).map(x=>x.n).sort();   // obv
@@ -380,7 +381,7 @@ function cardsHTML(q){const open=openKeys(q),auto=AUTO(),last=open[open.length-1
     :'<p class="locked">Open your first card to get a clue.</p>';
   return grid+list}
 // daily and archive games before FIX_FROM (data/countries.js) use the data as it was then, so their clues stay the same
-function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay6(D.date)?dataAsBefore(()=>f(c,q.g2),fixedDay5(D.date)?5:fixedDay4(D.date)?4:fixedDay3(D.date)?3:fixedDay2(D.date)?2:fixedDay(D.date)?1:0):f(c,q.g2),v=(q.v||[])[i];
+function clue(q,i){const c=cByCode[q.c],[lab,f]=(q.g2?GROUPS2:GROUPS1)[i],o=D&&D.date&&!fixedDay7(D.date)?dataAsBefore(()=>f(c,q.g2),fixedDay6(D.date)?6:fixedDay5(D.date)?5:fixedDay4(D.date)?4:fixedDay3(D.date)?3:fixedDay2(D.date)?2:fixedDay(D.date)?1:0):f(c,q.g2),v=(q.v||[])[i];
   // old saves without v: always the same pick for the country
   const x=o[(v!=null?v:seedOf(q.c+i))%o.length];
   return x[2]?{ico:i+1,lab:'Flag',main:'',sub:'',flag:q.c}:{ico:i+1,lab,main:x[0],sub:x[1]}}
@@ -478,7 +479,7 @@ const dailySaved=()=>{const d=load('cu-daily',null);return d&&d.date===todayKey(
 function toCl3(S){if(S.over||!Geomingo.cl3(S.date)||S.qs.every(q=>q.x3))return;S.qs.forEach(q=>q.x3=1);store('cu-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d&&d.S){if(d.S.over)d.S.left=null;toCl3(d.S);return d.S}
   return {mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST),qs:dailyQs(todayKey()),sel:0,over:false}}
-function dailySave(){if(!D)return;
+function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('cu-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('cu-arch',a);if(D.over)logHist(D);return}
   store('cu-daily',{date:D.date,over:D.over,S:D});
   if(D.over&&logHist(D)&&!TESTDAY){Geomingo.clock.stop('customs',D.date,rightOf(D)/PER);Geomingo.account.done('customs')}}
@@ -502,7 +503,7 @@ function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(G.mode==='archive')return `${Geomingo.archTicket({id:'customs',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 named',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
-    <div class="gm-done-btns gm-solo-btns"><button class="primary" id="archback" style="flex:1">Back to calendar</button>${SHARE_BTN.replace('Share result','Share')}</div>${Geomingo.archListBtn()}`;
+    ${Geomingo.archBar(true)}`;
   return `${Geomingo.doneTicket('customs',G.num,p+' km','next in '+nextIn(),summaryHTML(G))}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
     <div class="gm-done-btns">${nextGameBtn('customs')}${SHARE_BTN.replace('Share result','Share')}</div>`}
 // the summary under a finished game: who each traveller was
@@ -526,7 +527,10 @@ const cuAverage=()=>{const v=Object.entries(load('cu-hist',{}));return v.length?
 /* ---- the archive: past days, one try each on this device ---- */
 const archDay=k=>{const e=load('cu-hist',{})[k];return e?Geomingo.KM.cl3(e.r,e.p,k,e.x3,PER)+' pts':null};
 function openArchive(){view='archive';query='';typing=false;render();window.scrollTo(0,0)}
-function playArchive(k){if(archDay(k)){toast('You played this day already.');return}
+// a day played on its day: the whole game the account kept, else only its result
+function playArchive(k){if(archDay(k)){Geomingo.account.dayGame('customs',k).then(j=>{const g=j&&j.S;
+      if(g&&g.qs){D={...g,mode:'archive',dayof:true,over:true,date:k,num:archNum(k,FIRST)};query='';typing=false;view='daily';render();window.scrollTo(0,0)}
+      else{DAYOF=k;openArchive()}});return}
   const a=load('cu-arch',{});D=a[k]||{mode:'archive',date:k,num:archNum(k,FIRST),qs:dailyQs(k),sel:0,over:false};
   query='';typing=false;view='daily';dailySave();render();window.scrollTo(0,0)}
 const archiveView=()=>header('Customs','Archive')+archiveHTML({first:FIRST,label:'Day',num:k=>archNum(k,FIRST),
