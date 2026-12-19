@@ -246,6 +246,19 @@ footer .links i{font-style:normal}
 .nr p{margin:0;font-size:13px;color:var(--muted)}
 .nr .nrl{background:none;border:0;padding:0;font:inherit;color:var(--gold);text-decoration:underline;cursor:pointer}
 .nr .nrx{position:absolute;top:6px;right:6px;width:40px;height:40px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer}
+.gm-wel{border-top:3px solid var(--gold)}.gm-wel .gm-rbody{text-align:center;gap:10px;padding:14px 18px 20px}
+.gm-wel-x{display:flex;justify-content:flex-end}
+.gm-wel-mg{height:140px;display:flex;align-items:flex-end;justify-content:center}
+.gm-wel-mg span{display:inline-block;transform-origin:50% 100%;animation:gm-hop 1s ease-in-out infinite}
+@keyframes gm-hop{0%,100%{transform:translateY(0) scaleY(1)}15%{transform:translateY(0) scaleY(.9)}40%{transform:translateY(-26px) scaleY(1.04) rotate(-4deg)}60%{transform:translateY(-26px) rotate(4deg)}85%{transform:translateY(0) scaleY(.92)}}
+@media (prefers-reduced-motion:reduce){.gm-wel-mg span{animation:none}}
+.gm-wel h2{font:800 30px/1.05 var(--display);text-transform:uppercase;margin:4px 0 0}
+.gm-wel p{margin:0;font-size:16px;line-height:1.45}
+.gm-wel-g{display:flex;align-items:center;gap:12px;text-align:left;border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin-top:4px}
+.gm-wel-g b{display:block;font-size:17px}.gm-wel-g span:not(.gm-wel-i){font-size:14px;color:var(--muted);line-height:1.4}
+.gm-wel-i{width:52px;height:52px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center}.gm-wel-i svg{width:36px;height:36px}
+.gm-wel-go{display:block;padding:16px;border-radius:14px;background:var(--gold);color:#16202F;font:800 17px var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;margin-top:4px}
+.gm-wel-no{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
 .nrw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}.nrw ul b{color:var(--gold)}
 </style>
 </head>
@@ -591,6 +604,21 @@ document.querySelectorAll('#two [data-mode]').forEach(b=>b.onclick=()=>setMode(b
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#openpass,#mypass'))G.openPass('passport')});
 draw();
 if(G.party)G.party.home({el:document.getElementById('party'),tile:partyTile});
+// Welcome window for someone who has never played (Héctor 2026-12-19, option G1): Mingo hops above "Welcome to Geomingo!",
+// one button straight into Impostor (tap only, no typing). Shown once on this device (gm-welcome), never to a player who has
+// km or played days, a signed-in device (gm-acct), or someone opening an invite link (?room / ?party) or test mode.
+(function(){let ls=null;try{ls=localStorage}catch(e){return}
+  if(ls.getItem('gm-welcome')||ls.getItem('gm-acct')||/[?&](room|party|test)\b/.test(location.search))return;
+  try{if(G.days().length||G.geo().km>0)return}catch(e){return}
+  const t=document.querySelector('.tiles a[href*="impostor"]');if(!t)return;
+  ls.setItem('gm-welcome','1');
+  const svg=t.querySelector('svg')?t.querySelector('svg').outerHTML:'',bg=getComputedStyle(t).backgroundColor;
+  G.openWindow('<div class="gm-res gm-wel"><div class="gm-rbody"><div class="gm-wel-x"><button class="dlg-x" data-gm-act="close">Close</button></div>'+
+    '<div class="gm-wel-mg" aria-hidden="true"><span>'+G.mingo('happy',96)+'</span></div><h2>Welcome to<br>Geomingo!</h2>'+
+    '<p>Nine geography games, new every day. Free, no account needed.</p>'+
+    '<div class="gm-wel-g"><span class="gm-wel-i" style="background:'+bg+'">'+svg+'</span><div><b>Start with Impostor</b><span>Six countries, one is lying.<br>Can you spot it?</span></div></div>'+
+    '<a class="gm-wel-go" href="impostor/">Play my first game →</a><button type="button" class="gm-wel-no" data-gm-act="close">Look around first</button></div></div>','Welcome to Geomingo')})();
+
 if(G.account)G.account.onChange((why,typing)=>{if(!typing)draw()});
 setInterval(draw,30000);
 // countdown to the official launch: midnight CET at the start of 1 January 2027 (= 23:00 UTC on 31 December); gone once it has started
