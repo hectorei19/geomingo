@@ -23,8 +23,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612191150"></script>
-<script src="../brand/account.js?v=202612191150"></script>
+<script src="../brand/mingo.js?v=202612201930"></script>
+<script src="../brand/account.js?v=202612201930"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,7 +108,7 @@
 <script src="../shared/data.js?v=202612201500"></script>
 <script src="pies.js?v=202612050010"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -256,7 +256,7 @@ const dailySaved=()=>{const d=load('fp-daily',null);return d&&d.date===todayKey(
 // points too. A game already finished keeps its old points (its ranking row is written once).
 function toFp3(S){if(S.over||!Geomingo.cl3(S.date)||S.qs.every(q=>q.x3))return;S.qs.forEach(q=>q.x3=1);store('fp-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d){if(d.S&&d.S.over)d.S.left=null;toFp3(d.S);return d.S}
-  return newGame(dailyCodes(todayKey()),{mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST)})}
+  return newGame(dailyCodes(todayKey()),{mode:'daily',date:todayKey(),num:showNum(todayKey(),FIRST)})}
 function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('fp-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('fp-arch',a);if(D.over)logHist(D);return}
   store('fp-daily',{date:D.date,over:D.over,S:D});
@@ -277,7 +277,7 @@ function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
   return r===PER&&p>=95?{pose:'happy',t:'A flag expert. '+p+' '+u+'.',s:'All five named.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' '+u+'.'}
     :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' '+u+'. Tap a flag to see which it was.'}:r>=1?{pose:'think',t:'Tricky colours today.',s:r+' of 5, '+p+' '+u+'.'}
     :{pose:'sad',t:'No flag today.',s:'Practice helps: unlimited flags.'}}
-const fpAverage=()=>{const v=Object.entries(load('fp-hist',{})).filter(([d,e])=>(+e.n||1)===PER);return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
+const fpAverage=()=>{const v=Object.entries(Geomingo.season(load('fp-hist',{}))).filter(([d,e])=>(+e.n||1)===PER);return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
 // the result, on top of the page, as in every game
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
@@ -331,8 +331,8 @@ function trainHTML(){let h=header('Flag Pie','',0,true);  // Practice is said on
   return h+ticketHTML(T,'practice')+`<section class="panel">${playHTML(T)}</section>`+quickRules()}
 
 /* ---- stats, rules, credits ---- */
-function myStatsHTML(){const h=load('fp-hist',{}),so=load('fp-solo5',null)||{n:0};
-  return statsPageHTML({game:'Flag Pie',hist:h,unit:'day',avg:fpAverage(),lbs:d=>[{path:'lb/flagpie',dates:d}],num:k=>'Flag Pie #'+dayNum(k,FIRST),
+function myStatsHTML(){const h=Geomingo.season(load('fp-hist',{})),so=load('fp-solo5',null)||{n:0};
+  return statsPageHTML({game:'Flag Pie',hist:h,unit:'day',avg:fpAverage(),lbs:d=>[{path:'lb/flagpie',dates:d}],num:k=>'Flag Pie #'+showNum(k,FIRST),
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('fp-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
@@ -364,7 +364,7 @@ const toHub=()=>{if(typeof roomCode!=='undefined'&&roomCode){goHome();return}loc
 const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function homeHTML(){const key=todayKey();
   if(!D||D.mode!=='daily'||D.date!==key)D=dailyGame();
-  const h=load('fp-hist',{});let daily;
+  const h=Geomingo.season(load('fp-hist',{}));let daily;
   if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Flag Pie #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} km</span><span class="hs">${rightOf(D)} of 5 named</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,fpAverage())}</span><span class="hs">Tap to see the flags and share your result.</span><span class="hm">Next flags in ${nextIn()}</span></button>`;
   else{const started=D.qs.some(q=>q.st!=='play'||q.k>1||q.tries.length);
     daily=`<button class="hcard ac" id="daily"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's flags</span><span class="hs">${started?'You started: '+pointsOf(D)+' km so far. Tap to carry on.':'Five flags, the same for everyone, one try. Tap to guess whose colours these are.'}</span>

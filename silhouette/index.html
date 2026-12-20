@@ -23,8 +23,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612191150"></script>
-<script src="../brand/account.js?v=202612191150"></script>
+<script src="../brand/mingo.js?v=202612201930"></script>
+<script src="../brand/account.js?v=202612201930"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -94,7 +94,7 @@
 <script src="countries.js?v=202612091800"></script>
 <script src="silhouette.js?v=202612060900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <!-- online rooms (With friends): Firebase, loaded after the page so today's board shows at once -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -226,7 +226,7 @@ function dailyBoard(key,diff){if(diff==='normal'&&isMix(key))return mixBoard(key
 let D=null;
 const dailyAll=()=>{const d=load('sil-daily',null);return d&&d.date===todayKey()?d:{date:todayKey(),over:false}};
 function dailyGame(){const d=dailyAll(),diff=DAILY_LV;
-  return noLives(d[diff]||{diff,date:todayKey(),num:dayNum(todayKey(),DAILY_FIRST),qs:dailyBoard(todayKey(),diff),sel:0,over:false})}
+  return noLives(d[diff]||{diff,date:todayKey(),num:showNum(todayKey(),DAILY_FIRST),qs:dailyBoard(todayKey(),diff),sel:0,over:false})}
 // a board with no lives left is over: the shapes not named yet count as missed (also a board started before the five shared lives)
 function noLives(G){if(!G.over&&!livesLeft(G.qs)){G.qs.forEach(q=>{if(q.st==='play')q.st='wrong'});G.over=true;G.ended=true}return G}
 function dailySave(){if(!D||D.dayof)return;
@@ -298,9 +298,9 @@ function dailyMood(){const started=D.qs.some(q=>q.st!=='play');
 function silAverage(h){const days=Object.keys(h);
   const best=days.map(k=>Math.max(0,...Object.values(h[k]).filter(x=>typeof x==='number'))),tot=best.reduce((x,v)=>x+v,0);
   return days.length?EU(tot/days.length,1)+'/9':'–'}
-function myStatsHTML(){const h=load('sil-hist',{}),days=Object.keys(h),tr=load('sil-train',{}),fr=friendsOf('sil-friends');
+function myStatsHTML(){const h=Geomingo.season(load('sil-hist',{})),days=Object.keys(h),tr=load('sil-train',{}),fr=friendsOf('sil-friends');
   const lv=['easy','normal','hard'].map(v=>tr[v]||{n:0,ok:0,best:0}),n=lv.reduce((a,s)=>a+s.n,0),ok=lv.reduce((a,s)=>a+s.ok,0),run=Math.max(0,...lv.map(s=>s.best||0));
-  return statsPageHTML({game:'Silhouette',hist:h,unit:'board',avg:silAverage(h),num:k=>'Board #'+dayNum(k,DAILY_FIRST),
+  return statsPageHTML({game:'Silhouette',hist:h,unit:'board',avg:silAverage(h),num:k=>'Board #'+showNum(k,DAILY_FIRST),
     lbs:()=>['easy','normal','hard'].map(v=>({path:'lb/sil-'+v,dates:days.filter(k=>h[k]&&h[k][v]!=null)})),
     solo:{n,unit:'shape',medal:run,stats:[[run,'best game'],[n?Math.round(ok/n*100)+'%':'–','right'],[ok,'named']]},
     friends:Object.assign(fr,{third:[fr.best,'best']})})}
@@ -585,7 +585,7 @@ const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'sh
 function homeHTML(){const key=todayKey();
   if(!D||D.arch||D.date!==key)D=dailyGame();
   let daily;
-  if(D.over){const h=load('sil-hist',{});
+  if(D.over){const h=Geomingo.season(load('sil-hist',{}));
     daily=`<button class="hcard" id="daily"><span class="hm">Today's shapes #${D.num} · done</span><span class="dsum"><span class="dsq" aria-hidden="true">${D.qs.map(q=>`<i class="${q.st==='right'?(q.tries.length?'mid':'on'):'bad'}"></i>`).join('')}</span><span class="dtxt"><span class="ht">${rightOf(D)} of 9</span><span class="hs">shapes named</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,silAverage(h))}</span><span class="hs">Tap to see the board and share your result.</span><span class="hm">Next board in ${nextIn()}</span></button>`}
   // not played yet: today's nine shapes; tapping one opens the board on its own screen with that shape picked
   else daily=`<div class="hcard ac"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's shapes</span><span class="hs">${D.qs.some(q=>q.st!=='play')?'You started it: tap a shape to continue.':'Nine countries, the same for everyone, one try. Tap a shape to start.'}</span>${boardHTML(D).replace(/data-tile=/g,'data-dtile=')}</div>`;

@@ -39,7 +39,8 @@ function madridParts(t){const o={};madrid.formatToParts(new Date(t)).forEach(p=>
 const TESTQ=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams()}})();
 const TEST=TESTQ.has('test'),TESTDAY=TEST&&/^\d{4}-\d{2}-\d{2}$/.test(TESTQ.get('day')||'')?TESTQ.get('day'):null;
 function todayKey(){if(TESTDAY)return TESTDAY;const p=madridParts(now());return p.year+'-'+p.month+'-'+p.day}
-function dayNumber(key){return Math.round((Date.parse(key+'T00:00Z')-Date.parse(DAILY_FIRST+'T00:00Z'))/864e5)+1}
+// the number players see: from the launch on (Héctor 2026-12-20) it starts again at #1 (Geomingo.dailyNo); the grids stay dealt by date
+function dayNumber(key){return Geomingo.dailyNo?Geomingo.dailyNo(key,DAILY_FIRST):Math.round((Date.parse(key+'T00:00Z')-Date.parse(DAILY_FIRST+'T00:00Z'))/864e5)+1}
 // an Archive grid's number: its daily number, or its date ("15 Oct") for a day before Grid #1 (Geomingo.ARCH_FROM, Héctor 2026-11-17)
 function archNumber(key){const n=dayNumber(key);return n>=1?n:Geomingo.dateText(key,{day:'numeric',month:'short'})}
 function msToNextDay(){const p=madridParts(now());return (24*3600-(+p.hour*3600+ +p.minute*60+ +p.second))*1000}
@@ -140,7 +141,7 @@ function lbView(date){if(!FB_OK||TESTDAY)return '';
     foot:i=>!USER&&!MAYBE_IN()?(AUTH_OK?`<button class="primary" id="signin2">Sign in to see the ranking</button>${carryable(loadDaily())?'<p class="hint">Your result is added when you sign in.</p>':''}`:''):i<0?`<p class="hint">Your result joins the ranking when you finish today's grid signed in.</p>`:''})}
 function lbMine(){const id=USER?USER.uid:MAYBE_IN()&&(Geomingo.account.user||{}).uid;if(!id||!LB)return null;const rows=lbRows(),i=rows.findIndex(r=>r.uid===id);
   return i<0?null:{rank:i+1,total:rows.length,top:Math.max(1,Math.round((i+1)/rows.length*100))}}
-function dailyStats(){return dailyStatsFrom(loadHist())}
+function dailyStats(){return dailyStatsFrom(Geomingo.season(loadHist()))}
 function dailyStatsFrom(h){const days=Object.keys(h).sort(),day=k=>Math.round(Date.parse(k+'T12:00Z')/864e5);
   let streak=0;const today=day(todayKey());let d=h[todayKey()]?today:today-1;
   const set=new Set(days.map(day));while(set.has(d)){streak++;d--}
@@ -181,7 +182,7 @@ function computeStats(hist,games){
 let pubTimer=null;
 function publishSoon(){clearTimeout(pubTimer);pubTimer=setTimeout(publishProfile,1500)}
 function publishProfile(){if(!USER||!db||!PROFILE)return;
-  db.ref(GRID.profiles+USER.uid).set({name:PROFILE,...computeStats(loadHist(),loadGames()),u:TS()}).catch(()=>{})}
+  db.ref(GRID.profiles+USER.uid).set({name:PROFILE,...computeStats(Geomingo.season(loadHist()),loadGames()),u:TS()}).catch(()=>{})}
 // today's grid is built once per day and kept, so the home screen can show it before you play
 let dailyCache=null;
 // a day listed in DAILY_FIXED always gets that grid; it is rebuilt from the category labels and checked again
@@ -798,10 +799,10 @@ function onTickVisual(){const left=S.deadline-now();const bar=document.querySele
 let statsBack='home';
 function openStats(){if(screen!=='stats')statsBack=screen;screen='stats';ui.reveal=-1;render();window.scrollTo(0,0)}
 function statsView(){
-  const st=computeStats(loadHist(),loadGames()),D=st.d,So=st.s,F=st.f;
+  const st=computeStats(Geomingo.season(loadHist()),loadGames()),D=st.d,So=st.s,F=st.f;
   const back=`<div class="backline"><span class="ht">My stats</span></div>`;
   // the same cards as every game (../brand/account.js statsPage): Daily, Solo, With friends
-  const days=Object.keys(loadHist());
+  const days=Object.keys(Geomingo.season(loadHist()));
   return `<section class="panel stats">${back}${Geomingo.account.statsPage({game:GAME_NAME,dates:days,lbs:[{path:GRID.lb,dates:days}],num:k=>'Grid #'+dayNumber(k),
     daily:{n:D.played,unit:'grid',streak:D.streak,avg:D.avg},
     solo:{n:So.played,unit:'game',medal:So.best,stats:[[So.best,'best'],[(So.acc||0)+'%','accuracy'],[So.perfect,'perfect']]},
