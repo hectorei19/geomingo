@@ -26,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612191150">
-<script src="brand/mingo.js?v=202612191150"></script>
-<script src="brand/account.js?v=202612191150"></script>
+<script src="brand/mingo.js?v=202612201930"></script>
+<script src="brand/account.js?v=202612201930"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -465,7 +465,7 @@ function draw(){const P=geo();drawRules();
         AMON=d.toISOString().slice(0,7);draw()})}}
   else{const cal=document.getElementById('acal');if(cal)cal.remove();const gl=document.getElementById('games');if(gl)gl.hidden=false}
   // the back is the "‹ geomingo" on top, as in every game (no separate ← Back line)
-  document.getElementById('pkback').hidden=!on;document.getElementById('toplogo').hidden=on;document.getElementById('topbeta').hidden=on;
+  document.getElementById('pkback').hidden=!on;document.getElementById('toplogo').hidden=on;const tb=document.getElementById('topbeta');if(tb)tb.hidden=on;
   ['todayhead','two','guest','pass','week'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=on?'none':''});
   set('pass',passHTML(P));
   const gb=document.getElementById('guest'),gh=guestHTML();gb.hidden=!gh;set('guest',gh);
@@ -616,7 +616,7 @@ if(G.party)G.party.home({el:document.getElementById('party'),tile:partyTile});
   const svg=t.querySelector('svg')?t.querySelector('svg').outerHTML:'',bg=getComputedStyle(t).backgroundColor;
   G.openWindow('<div class="gm-res gm-wel"><div class="gm-rbody"><div class="gm-wel-x"><button class="dlg-x" data-gm-act="close">Close</button></div>'+
     '<div class="gm-wel-mg" aria-hidden="true"><span>'+G.mingo('happy',96)+'</span></div><h2>Welcome to<br>Geomingo!</h2>'+
-    '<p>Nine geography games, new every day. Free, no account needed.</p>'+
+    '<p>Nine geography games, new every day. Free. No account needed to start.</p>'+
     '<div class="gm-wel-g"><span class="gm-wel-i" style="background:'+bg+'">'+svg+'</span><div><b>Start with Impostor</b><span>Six countries, one is lying.<br>Can you spot it?</span></div></div>'+
     '<a class="gm-wel-go" href="impostor/">Play my first game →</a><button type="button" class="gm-wel-no" data-gm-act="close">Look around first</button></div></div>','Welcome to Geomingo')})();
 
