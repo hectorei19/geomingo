@@ -86,7 +86,7 @@ add('name','Name ends in "-stan"',c=>c.k.endsWith('stan'));
 add('name','Name ends in "-land"',c=>/lands?$/.test(c.k)&&!/islands?$/.test(c.k));
 add('name','Name has 5 letters or fewer',c=>c.k.length<=5);
 add('name','Name has 10+ letters',c=>c.k.length>=10);
-add('name','Name of 2+ words',c=>/\s/.test(c.n.trim()));
+add('name','Name of 2+ words',c=>/[\s-]/.test(c.n.trim()));
 add('name','Name contains Z',c=>c.k.includes('z'));
 add('name','Starts and ends with the same letter',c=>c.k[0]===c.k[c.k.length-1]);
 add('lang','Official language: English',c=>has(c,'English'));
@@ -99,7 +99,7 @@ add('money','Currency called "dollar"',c=>c.d===1);
 // capitals that are disputed, moving or ambiguous (DATA.cap_skip) never count in capital categories
 const CAPOK=c=>!!c.cap&&!DATA.cap_skip.includes(c.c),CAPPOP=c=>DATA.cappop[c.c];
 add('cap','Capital starts like its country',c=>CAPOK(c)&&N(c.cap)[0]===c.k[0]);
-add('cap','Capital name has 2+ words',c=>CAPOK(c)&&/\s/.test(c.cap.trim()));
+add('cap','Capital name has 2+ words',c=>CAPOK(c)&&/[\s-]/.test(c.cap.trim()));
 ['B','M','P','S'].forEach(L=>add('cap','Capital starts with '+L,c=>CAPOK(c)&&N(c.cap)[0]===L.toLowerCase()));
 add('cap','Capital over 1 million people',c=>CAPOK(c)&&CAPPOP(c)>=1e6);
 add('cap','Capital under 100,000 people',c=>CAPOK(c)&&CAPPOP(c)<1e5);
@@ -191,13 +191,13 @@ function describe(k){
     'Name ends in "-land"':'The country name ends in "land" or "lands". Names ending in "Island" or "Islands" do not count. '+NAMEWORD,
     'Name has 5 letters or fewer':'The country name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The country name has 10 letters or more, not counting spaces. '+NAMEWORD,
-    'Name of 2+ words':'The country name is made of two or more words. '+NAMEWORD,
+    'Name of 2+ words':'The country name is made of two or more words; a hyphen separates words (Guinea-Bissau). '+NAMEWORD,
     'Name contains Z':'The country name contains the letter Z anywhere. '+NAMEWORD,
     'Starts and ends with the same letter':'The first and last letters of the country name are the same. '+NAMEWORD,
     'Uses the euro':'The euro is the official currency, including countries outside the EU that use it. Only places in Europe count: overseas territories do not.',
     'Currency called "dollar"':'The official currency is a dollar of any kind (US, Canadian, East Caribbean, etc.), including countries that use the US dollar.',
     'Capital starts like its country':'The capital starts with the same letter as its own country, for example Belgium and Brussels (both B). The four capitals do not need to share one letter.',
-    'Capital name has 2+ words':'The name of the capital is made of two or more words.',
+    'Capital name has 2+ words':'The name of the capital is made of two or more words; a hyphen separates words (Porto-Novo).',
 'Capital starts with B':'The name of the capital starts with B, as shown in the game.',
 'Capital starts with M':'The name of the capital starts with M, as shown in the game.',
 'Capital starts with P':'The name of the capital starts with P, as shown in the game.',
