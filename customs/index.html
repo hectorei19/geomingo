@@ -217,7 +217,7 @@ const GROUPS1=[
     o.push([ct+(c.ll?', landlocked: no coast':!nb.length?', an island country':', with a coast'),nb.length?nb.length+' land neighbour'+(nb.length===1?'':'s'):'No land borders']);
     const sea=SEAS.filter(([k])=>isIn(k,d)).map(x=>x[1]);if(sea.length)o.push([ct+', on '+listText(sea),'']);
     const lg=c.lg.filter(l=>!giveaway(c,l));
-    if(lg.length===c.lg.length&&lg.length)o.push([ct+'. '+(lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')),'Drives on the '+(LEFT.has(d)?'left':'right')]);
+    if(lg.length===c.lg.length&&lg.length)o.push([ct+'. '+(lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''),'Drives on the '+(LEFT.has(d)?'left':'right')]);
     return o}],
   // 5 The obvious
   ['The obvious',c=>{const nb=nbOf(c).map(b=>cByCode[b].n).sort(),o=[];
@@ -246,7 +246,7 @@ const GROUPS2=[
     if(DATA.tld[d])o.push(['Web addresses end in '+DATA.tld[d],'']);
     o.push(['Drives on the '+(LEFT.has(d)?'left':'right'),'']);
     const lg=c.lg.filter(l=>!giveaway(c,l));
-    if(lg.length===c.lg.length&&lg.length)o.push([(lg.length>1?'Languages: ':'Language: ')+(q.g4&&lg.length>3?lg.slice(0,2).join(', ')+' + '+(lg.length-2)+' more':listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':'')),'']);
+    if(lg.length===c.lg.length&&lg.length)o.push([(lg.length>1?'Languages: ':'Language: ')+listText(lg.slice(0,3))+(lg.length>3?' and '+(lg.length-3)+' more':''),'']);
     return o.concat(GROUPS1[2][1](c))}],
   // 4 The map
   ['On the map',c=>{const d=c.c,nb=nbOf(c),o=[],ct=contName[c.r];
