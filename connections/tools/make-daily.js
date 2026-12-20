@@ -20,7 +20,7 @@ const out=await p.evaluate(({FROM,TO,old})=>{
   const CAP=Math.ceil((dates.length*4)/eligible.size*1.6),used={},recent=[],log=[];
   // the checked categories: no other four of the 16 may share one (exactly four), unless it is (or contains) a real group
   prepRule(false);
-  const CHK=[...new Set([...CHECK7,...CATS.filter(k=>OBVIOUS.has(k.label))])];
+  const CHK=[...new Set([...CHECK7,...CATS])];
   const wide=k=>{const w=SUPER[k.label]||[];return w.map(l=>CATS.find(x=>x.label===l)).filter(Boolean)};
   function make(seed){const r=rngFrom(seed),P=pools7();if(P.some(t=>!t.length))return null;
     for(let a=0;a<300;a++){
@@ -42,7 +42,7 @@ const out=await p.evaluate(({FROM,TO,old})=>{
     for(let cap=CAP;!done&&cap<CAP*3;cap+=2){
       CX_AVOID=new Set([...recent.slice(-7).flat(),...Object.keys(used).filter(l=>used[l]>=Math.min(cap,Math.max(4,Math.round(size[l]*0.7))+(cap-CAP)))]);
       const base=seedOf('connections-daily-'+date);
-      for(let s=0;s<40&&!done;s++)done=make((base+s*104729)>>>0)}
+      for(let s=0;s<200&&!done;s++)done=make((base+s*104729)>>>0)}
     CX_AVOID=null;if(!done){log.push('FAIL '+date);continue}
     const ls=done.groups.map(g=>CATS[g.k].label);days[date]=done.groups.map((g,i)=>[num(ls[i]),...g.m]);
     recent.push(ls);ls.forEach(l=>used[l]=(used[l]||0)+1)}
