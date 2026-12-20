@@ -638,7 +638,7 @@ if(G.party)G.party.home({el:document.getElementById('party'),tile:partyTile});
     G.openWindow('<div class="gm-res gm-wel"><div class="gm-rbody">'+shut+'<div class="gm-wel-mg" aria-hidden="true"><span>'+G.mingo('happy',96)+'</span></div>'+
       '<h2>Thank you,<br>beta traveller!</h2><p>You helped us build Geomingo. Tomorrow, 1 January, it opens officially.</p>'+
       '<p class="sm">At midnight CET everyone starts again from 0 km: levels, streaks, visas, countries and rankings. Your Beta traveller visa stays forever.</p>'+
-      (b?grid([b]):'')+(b&&!b[4]?'<p class="sm">Today is the last day to get it.</p>':'')+
+      (b?grid([b.slice(0,3).concat([''],b.slice(4))]):'')+(b&&!b[4]?'<p class="sm">Today is the last day to get it.</p>':'')+
       '<button type="button" class="gm-wel-go" data-gm-act="close">See you in 2027 →</button></div></div>','Thank you, beta traveller');return}
   if(k>=L&&k<='2027-01-07'&&!ls.getItem('gm-launchhi')){ls.setItem('gm-launchhi','1');
     let dd=[];try{dd=G.days()}catch(e){}
