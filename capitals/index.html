@@ -108,7 +108,7 @@ add('sport','Hosted a men\'s World Cup final',c=>!!c.wcf);
 add('water','On the Mediterranean',c=>c.sea==='med');
 add('water','On the Danube',c=>c.river==='danube');
 ['A','B','C','D','K','L','M','N','P','S','T','V'].forEach(L=>add('name','Name starts with '+L,c=>c.k[0]===L.toLowerCase()));
-add('name','Name of 2+ words',c=>(CITY_OLD?/[\s-]/:/\s/).test(c.n.trim()));
+add('name','Name of 2+ words',c=>/[\s-]/.test(c.n.trim()));
 add('name','Name has 5 letters or fewer',c=>c.k.length<=5);
 add('name','Name has 10+ letters',c=>c.k.length>=10);
 add('name','Name contains Z',c=>c.k.includes('z'));
@@ -225,7 +225,7 @@ function describe(k){
     'Another capital less than 100 km away':'The capital of another country is less than 100 km away in a straight line.',
     'A quarter of the country lives there':'At least a quarter of the country\'s people live in the capital. Capital'+POPWORD+'; country from the United Nations (2023).',
     '100,000 to 1 million people':'Between 100,000 and 1 million people live in the city (at least 100,000, fewer than 1 million)'+POPWORD+'.',
-    'Name of 2+ words':'The city name is made of two or more words, as in Countries: words joined by a hyphen (Port-au-Prince) count as one. '+NAMEWORD,
+    'Name of 2+ words':'The city name is made of two or more words; a hyphen separates words (Porto-Novo, Port-au-Prince). '+NAMEWORD,
     'Name has 5 letters or fewer':'The city name has 5 letters or fewer. '+NAMEWORD,
     'Name has 10+ letters':'The city name has 10 letters or more, not counting spaces. '+NAMEWORD,
     'Name contains Z':'The city name contains the letter Z anywhere. '+NAMEWORD,
