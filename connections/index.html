@@ -114,7 +114,7 @@
 <script src="../shared/data.js?v=202612201500"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202612181900"></script>
-<script src="daily.js?v=202612181200"></script>
+<script src="daily.js?v=202612201300"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -249,13 +249,18 @@ addV7('name7','Name starts with a vowel',c=>/^[AEIOU]/.test(c.n),'The country na
 addV7('name7','Name ends in "-y"',c=>/y$/.test(c.n),'The country name ends in the letter Y, like Italy or Norway.');
 addV7('name7','Name ends in "-o"',c=>/o$/.test(c.n),'The country name ends in the letter O, like Mexico or Togo.');
 ['A','C','D','K','L','N','T','V'].forEach(L=>addV7('cap','Capital starts with '+L,c=>c.cap[0]===L,'The name of the capital city starts with the letter '+L+'.'));
+const CHECKONLY=new Set(); // categories only used to check a board, never as a group (the new Borders X)
+// one "Borders X" category for every other country with 4+ land neighbours: four countries that share a border with the same country
+// are a real group, so a board must never have such a four by chance (the generator checks every category). Added last so no id moves.
+SOV.map(i=>C[i]).filter(x=>NBL(x).length>=4&&!CATS.some(k=>k.label==='Borders '+x.n)).sort((a,b)=>a.c<b.c?-1:1)
+  .forEach(x=>{addV7('border','Borders '+x.n,c=>NBL(c).includes(x.c),'Shares a land border with '+x.n+'. Sea borders and bridges do not count.');CHECKONLY.add('Borders '+x.n)});
 // the categories version 7 uses: yellow (the easiest) and the rest, by label
 const EASY0=new Set(['In Europe','In Africa','In Asia','In South America','In Oceania','In North America','In Central America',
   'Flag is only red and white','Name contains "Guinea"','Name has North, South or Central','Name ends in "-stan"',
   'Uses the euro','Island nation (no land borders)','Landlocked','Flag has the Union Jack',
   'Official language: Spanish','Official language: French','Official language: Portuguese','Official language: German','Official language: Russian']);
 const EASY=new Set([...EASY0,
-  ...CATS.filter(k=>/^Borders |^Coast on /.test(k.label)).map(k=>k.label),
+  ...CATS.filter(k=>/^Borders |^Coast on /.test(k.label)&&!CHECKONLY.has(k.label)).map(k=>k.label),
   'EU member','NATO member','Arab League member','ASEAN member','Former Soviet republic','OPEC member','G20 member',
   'Has nuclear weapons','Monarchy in Europe','Monarchy in Asia','Commonwealth member in Africa',
   'Flag has a cross','Flag has a crescent moon','Flag has a sun','Flag has an animal','Flag has a coat of arms or seal',
