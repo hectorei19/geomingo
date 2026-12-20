@@ -33,7 +33,18 @@ const GAMES=[
 /* ARCH_FROM: the Archive offers every game from Countries' first daily (Héctor 2026-11-17: "como si estuvieran los 9 juegos").
    Days before a game's own first daily are dealt by its usual daily rules (its puzzles and numbers from its first day on
    stay as they are); they have no number, so they show their date instead ("Archive 15 Oct", archNo) */
-const ARCH_FROM='2026-10-15';
+/* the official launch (Héctor 2026-11-17: 1 January 2027) and the new start (Héctor 2026-12-20: "todo empieza el día 1 de
+   enero"): from LAUNCH on, km, levels, the streak, the visas, the countries, the challenges, the rankings and the Archive count
+   only days from LAUNCH (seasonFrom). Nothing is deleted: the beta days stay saved, and the Beta traveller visa still reads them. */
+const LAUNCH='2027-01-01',LAUNCH_TXT='1 January 2027',LAUNCH_WEEK=['01','02','03','04','05','06','07'].map(x=>'2027-01-'+x);
+const seasonFrom=()=>dayKey()>=LAUNCH?LAUNCH:'';
+const inSeason=d=>typeof d==='string'&&d>=seasonFrom();
+const season=o=>{const r={};for(const k in o||{})if(inSeason(k))r[k]=o[k];return r};
+// before the launch the Archive starts on Countries' first daily; from the launch on, on the launch day
+const archFrom=()=>seasonFrom()||'2026-10-15';
+// a daily's number as players see it (Héctor 2026-12-20): from the launch on every game counts again from #1 on the launch day.
+// Only the number shown: the puzzle of each day is still dealt from the game's own first day (first)
+const dailyNo=(key,first)=>Math.round((Date.parse(key+'T00:00Z')-Date.parse((key>=LAUNCH?LAUNCH:first)+'T00:00Z'))/864e5)+1;
 const archNo=n=>typeof n==='string'&&!/^\d+$/.test(n)?n:'#'+n;
 GAMES.forEach(g=>g.href=ROOT+g.path);
 const live=()=>GAMES.filter(g=>!g.soon);
@@ -109,7 +120,7 @@ function days(){let d=json('gm-days');
    Sunday), used on its own (Héctor 2026-11-16, like a streak freeze). A rest day keeps the streak but doesn't add to it.
    Today not played yet never breaks it. streakInfo(): {now, best, rest: the days saved, restLeft: this week's rest day still free} */
 const dnum=k=>Math.floor(Date.parse(k+'T12:00Z')/864e5),wnum=x=>Math.floor((x+3)/7);   // day number; its week, Monday first
-function streakInfo(){const set=new Set(days().map(dnum)),t=dnum(dayKey()),used=new Set(),rest=new Set();
+function streakInfo(){const set=new Set(days().filter(inSeason).map(dnum)),t=dnum(dayKey()),used=new Set(),rest=new Set();
   const all=[...set].sort((a,b)=>a-b);let now=0,best=0;
   if(all.length)for(let x=all[0];x<=t;x++){
     if(set.has(x))now++;
@@ -172,7 +183,11 @@ function atlasFromList(list){const a={},by={};
     if(c)a[c]=(a[c]||0)|b});return a}
 // cu / fp / va / cm / ic: once, when Customs (and later Flag Pie, Vatican City on 2026-11-07, Compass on 2026-11-10, Impostor and
 // Compass as games of their own on 2026-11-16) joined the atlas, their stamps already in the list are added to an older atlas
-function atlas(p){p=p||pass();if(!p.atlas||typeof p.atlas!=='object'){p.atlas=atlasFromList(p.list);p.cu=1;p.fp=1;p.va=1;p.cm=1;p.ic=1;store.set('gm-pass',JSON.stringify(p))}
+// from the launch on (Héctor 2026-12-20) the countries start again: a new atlas, atlasS, only with stamps from the launch on;
+// the beta's atlas stays saved as it was
+const ATLAS_KEY=()=>seasonFrom()?'atlasS':'atlas';
+function atlas(p){p=p||pass();if(seasonFrom()){if(!p.atlasS||typeof p.atlasS!=='object'){p.atlasS=atlasFromList(p.list.filter(x=>x&&inSeason(x.d)));store.set('gm-pass',JSON.stringify(p))}return p.atlasS}
+  if(!p.atlas||typeof p.atlas!=='object'){p.atlas=atlasFromList(p.list);p.cu=1;p.fp=1;p.va=1;p.cm=1;p.ic=1;store.set('gm-pass',JSON.stringify(p))}
   else if(!p.cu||!p.fp||!p.va||!p.cm||!p.ic){const f=atlasFromList(p.list);for(const c in f)p.atlas[c]=(p.atlas[c]||0)|f[c];p.cu=1;p.fp=1;p.va=1;p.cm=1;p.ic=1;store.set('gm-pass',JSON.stringify(p))}
   return p.atlas}
 // one country: {have: the games it was right in (bits), n: how many, seen: visited, step / of: on the way to expert
@@ -247,7 +262,7 @@ const KM={
   imp:(r,p,d,x,x5)=>{r=+r||0;p=+p||0;if(d?d>=IMP5_FROM:x5)return p+(p>=100?20:0);const n=impNew(d,x);return (n?p:10*r+p)+(r>=6?10:0)+(p>=(n?90:30)?20:0)},
   cl3:(r,p,d,x,n)=>{if(!clNew(d,x))return KM.clue(r,p,n);p=+p||0;return p+(p>=100?20:0)}};
 // this device's daily games, from each game's own history: {day: {game id: km}}
-function ledger(){const L={},add=(d,id,mi)=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d))(L[d]=L[d]||{})[id]=mi};
+function ledger(){const L={},add=(d,id,mi)=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&inSeason(d))(L[d]=L[d]||{})[id]=mi};
   [['bl-hist','borderline'],['cc-hist','citygrid']].forEach(([k,id])=>{const h=json(k)||{};
     for(const d in h){const e=h[d];if(e&&e.f!==0){const n=+e.n||3;add(d,id,newKm(d)?KM.grid(e.s,e.c,n,e.w,d):pts((+e.c||0)/(n*n)))}}});
   const cx=json('cx-hist')||{};for(const d in cx)if(cx[d])add(d,'connections',cxPts(cx[d].f!=null?cx[d].f:cx[d].w?4:0,cx[d].m,cx[d].h,d));
@@ -338,14 +353,13 @@ function betaGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};retur
 function betaPill(){return dayKey()<LAUNCH?'<span class="gm-beta" title="Still in testing. Official launch on 1 January 2027.">BETA</span>':''}
 (function(){const ms=Date.UTC(2026,11,31,23,0,0)-Date.now(),off=()=>document.querySelectorAll('.gm-beta').forEach(e=>e.remove());
   if(ms<=0){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',off);else off()}else if(ms<864e6)setTimeout(off,ms+500)})();
-const LAUNCH='2027-01-01',LAUNCH_TXT='1 January 2027',LAUNCH_WEEK=['01','02','03','04','05','06','07'].map(x=>'2027-01-'+x);
 function specialVisas(L,S){L=L||ledger();S=S||streakInfo();const dd=playedDays(),beta=betaGames(),open=openGames(),H=k=>json(k)||{},a=atlas();
   const up=(n,of)=>[n>=of,Math.min(1,n/of),fmt(Math.min(n,of))+' / '+fmt(of)];
   const full=Object.values(L).filter(d=>Object.keys(d).length>=ALLN);
   const perfect=full.some(d=>Object.values(d).every(v=>v>=120));
   const expert=Object.keys(ATLAS).filter(c=>country(c,a).mine),conts=new Set(expert.map(c=>ATLAS[c].r)).size;
   const fa=json('gm-feats'),ac=json('gm-acct'),F=fa&&ac&&ac.u&&fa.u===ac.u&&fa.r?fa.r:{};
-  let gold=0;for(const g in F)for(const d in F[g]){const e=F[g][d];if(Array.isArray(e)&&e[1]>=2&&e[0]===1)gold++}
+  let gold=0;for(const g in F)for(const d in season(F[g])){const e=F[g][d];if(Array.isArray(e)&&e[1]>=2&&e[0]===1)gold++}
   const fr=['cx','t10','sil','cu','fp','im','cm'].some(k=>(+H(k+'-friends').n||0)>0)||
     ['bl-games','cc-games'].some(k=>{const g=json(k);return Array.isArray(g)&&g.some(x=>x&&x.m==='f')});
   return [
@@ -371,14 +385,14 @@ function challengeVisas(){const H=k=>json(k)||{},vals=o=>Object.values(o).filter
   const times=(n,last)=>n?'×'+n+(last?' · last '+dateText(last,{day:'numeric',month:'short'}):''):'';
   const fa=json('gm-feats'),ac=json('gm-acct'),F=fa&&ac&&ac.u&&fa.u===ac.u&&fa.r?fa.r:{};
   const first=[],fast=[],pod=[],byDay={},finish=[];
-  for(const g in F)for(const d in F[g]){const e=F[g][d];if(!Array.isArray(e))continue;const [pl,n,f1,fs,t]=e;
+  for(const g in F)for(const d in season(F[g])){const e=F[g][d];if(!Array.isArray(e))continue;const [pl,n,f1,fs,t]=e;
     if(n>=2&&pl===1)(byDay[d]=byDay[d]||new Set()).add(g);
     if(n>=2&&pl>=1&&pl<=3)pod.push(d);if(f1)first.push(d);if(fs)fast.push(d);if(t)finish.push([d,g,t])}
   const last=a=>a.slice().sort().pop();
   const crowns=Object.values(byDay).filter(x=>x.size>=3).length;
-  let defend=0;for(const g in F){const v=Object.keys(F[g]).filter(d=>{const e=F[g][d];return Array.isArray(e)&&e[0]===1&&e[1]>=2}).map(dnum).sort((a,b)=>a-b);
+  let defend=0;for(const g in F){const v=Object.keys(season(F[g])).filter(d=>{const e=F[g][d];return Array.isArray(e)&&e[0]===1&&e[1]>=2}).map(dnum).sort((a,b)=>a-b);
     let run=0,prev=null;v.forEach(x=>{run=prev!=null&&x===prev+1?run+1:1;if(run===3)defend++;prev=x})}
-  const T=clockAll(),tl=[];for(const d in T)for(const g in T[d]){const x=T[d][g];if(x&&x.b&&x.b>=x.a)tl.push({d,g,s:Math.max(1,Math.round((x.b-x.a)/1000)),f:+x.f||0,b:x.b})}
+  const T=season(clockAll()),tl=[];for(const d in T)for(const g in T[d]){const x=T[d][g];if(x&&x.b&&x.b>=x.a)tl.push({d,g,s:Math.max(1,Math.round((x.b-x.a)/1000)),f:+x.f||0,b:x.b})}
   const good=tl.filter(x=>x.f>=HALF),best=a=>a.length?Math.min(...a.map(x=>x.s)):null;
   const bx=best(good),bl=best(tl.filter(x=>x.g==='silhouette'&&x.f>=1));
   let bt=null;for(const d in T){const day=good.filter(x=>x.d===d);if(new Set(day.map(x=>x.g)).size>=ALLN){const n=day.reduce((a,x)=>a+x.s,0);if(bt==null||n<bt)bt=n}}
@@ -386,8 +400,8 @@ function challengeVisas(){const H=k=>json(k)||{},vals=o=>Object.values(o).filter
   const at={};good.forEach(x=>at[x.d+x.g]=x.b);finish.forEach(([d,g,t])=>{const k=d+(g==='leaderboard'?'borderline':g);if(!at[k])at[k]=t});
   let owl=0,call=0;for(const k in at){const m=madridParts(at[k]),day=k.slice(0,10);if(dayKey(at[k])!==day)continue;
     if(+m.hour===0&&+m.minute<10)owl++;if(+m.hour===23&&+m.minute>=50)call++}
-  const close=vals(H('cx-hist')).filter(e=>+e.w&&+e.m===4).length;
-  const breath=vals(H('t10-hist')).filter(e=>+e.f>=10&&+e.l===1).length;
+  const close=vals(season(H('cx-hist'))).filter(e=>+e.w&&+e.m===4).length;
+  const breath=vals(season(H('t10-hist'))).filter(e=>+e.f>=10&&+e.l===1).length;
   const pdn=pod.length;
   return [
     ['#F07884','⏱','First to arrive','First player to finish a daily',first.length>0,null,'',times(first.length,last(first))],
@@ -758,7 +772,7 @@ try{if(CF_TOKEN&&/(^|\.)geomingo\.com$/.test(location.hostname)&&!new URLSearchP
    past days (from the Archive's first day, ARCH_FROM, to yesterday), else null. The ?day is taken off the address. */
 function askedDay(first){try{const q=new URLSearchParams(location.search),k=q.get('day');if(k==null)return null;q.delete('day');
   history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));
-  return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k>=(first<ARCH_FROM?first:ARCH_FROM)&&k<dayKey()?k:null}catch(e){return null}}
+  return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k>=(seasonFrom()||(first<archFrom()?first:archFrom()))&&k<dayKey()?k:null}catch(e){return null}}
 const room={seen:roomSeen,forget:roomForget,saved:roomSaved,resume:roomResume,stale:roomStale};
 
 /* Search help, never an answer: a common older or everyday name ("Turkey", "USA", "UK") gives the country's code,
@@ -816,5 +830,5 @@ const withOld=(res,q,pool)=>{const o=oldName(q);if(!o)return res;const add=o.spl
 
 window.Geomingo={HOME,GAMES,live,game,dayKey,fairRows,madridParts,msToMidnight,dateText,result,playedToday,nextGame,
   days,streak,streakInfo,tried,openDay,dayInfo,pass,stamp,stamps,stampHTML,openPass,atlas,atlasFromList,country,countriesMine,countriesSeen,countriesKnown,EXPERT,CORE,TIERS,gameVisas,specialVisas,challengeVisas,ATLAS,GBIT,ABIT,LEVELS,ALL5,ALLN,ALLW,pts,cxPts,clPts,soloTicket,archTicket,KM,KM_FROM,KMSQ_FROM,MISS_FROM,MISS,missOn,newKm,imp3,impNew,IMP3,impRound,imp5,IMP5_FROM,cl3,clNew,CL3,clFlag,ledger,ARL,archDone,rowKm,dayTotal,level,geo,visas,clock,secText,mmss,mingo,hello,tk,ticket,doneTicket,traveller,header,passBtn,
-  archFromList:()=>archFromList,archBar,openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ARCH_FROM,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
+  archFromList:()=>archFromList,archBar,openWindow,closeWindow,esc,refreshPass,room,where,mode,askedDay,ATLAS_KEY,dailyNo,LAUNCH,svHTML,get ARCH_FROM(){return archFrom()},seasonFrom,inSeason,season,archNo,lives,setLives,stat,statTo,PAGE,oldName,withOld,onStamp:f=>stampHooks.push(f),share:name=>'Geomingo · '+name,fresh:FRESH};
 })();

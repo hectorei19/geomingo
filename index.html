@@ -26,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800;62..125,900&family=Public+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="brand/geomingo.css?v=202612191150">
-<script src="brand/mingo.js?v=202612201930"></script>
-<script src="brand/account.js?v=202612201930"></script>
+<script src="brand/mingo.js?v=202612202100"></script>
+<script src="brand/account.js?v=202612202100"></script>
 <script src="brand/party.js?v=202611222045"></script>
 <style>
 /* Home page: Sign in and Menu on top, today's games as colour tiles, Practice and With friends, then the GeoPass
@@ -260,6 +260,9 @@ footer .links i{font-style:normal}
 .gm-wel-i{width:52px;height:52px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center}.gm-wel-i svg{width:36px;height:36px}
 .gm-wel-go{display:block;padding:16px;border-radius:14px;background:var(--gold);color:#16202F;font:800 17px var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;margin-top:4px}
 .gm-wel-no{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+/* the launch windows (Héctor 2026-12-20): goodbye to the beta on 31 December, welcome from 1 January; the visas as in the GeoPass */
+.gm-lv{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:4px}
+.gm-wel p.sm{font-size:14px;color:var(--muted)}
 .nrw ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}.nrw ul b{color:var(--gold)}
 </style>
 </head>
@@ -368,7 +371,8 @@ function partyTile(g,o){const lk=look(g.id),st=o.played?'PLAYED':'',inner='<span
    A game played on its day shows ✓ PLAYED, one played later from the Archive ✓ ARCHIVE. Before the Archive's first day (G.ARCH_FROM): not yet. */
 const addDay=(k,n)=>new Date(Date.parse(k+'T12:00Z')+n*864e5).toISOString().slice(0,10);
 // every game is in the Archive from G.ARCH_FROM (Countries' first daily, Héctor 2026-11-17), also before its own first daily
-const A_FROM=g=>g.first&&G.ARCH_FROM&&G.ARCH_FROM<g.first?G.ARCH_FROM:g.first;
+// from the launch on (Héctor 2026-12-20) the Archive starts on the launch day for every game
+const A_FROM=g=>G.seasonFrom&&G.seasonFrom()?G.seasonFrom():g.first&&G.ARCH_FROM&&G.ARCH_FROM<g.first?G.ARCH_FROM:g.first;
 const A_FIRST=()=>G.live().reduce((m,g)=>A_FROM(g)&&A_FROM(g)<m?A_FROM(g):m,G.dayKey());
 let ADAY=null;try{ADAY=sessionStorage.getItem('gm-aday')}catch(e){}
 let AMON=null;
@@ -493,9 +497,9 @@ const TABS=[['day','Today','Nobody has earned km today yet. New day at midnight 
   ['month','This month','Nobody has earned km this month yet. New month on the 1st.']];
 let TAB=(()=>{try{const t=localStorage.getItem('gm-rank-tab');return TABS.some(x=>x[0]===t)?t:'week'}catch(e){return 'week'}})();
 function weekDays(){const k=G.dayKey(),t=Date.parse(k+'T12:00Z'),dow=(new Date(t).getUTCDay()+6)%7,out=[];
-  for(let i=dow;i>=0;i--)out.push(new Date(t-i*864e5).toISOString().slice(0,10));return out}
+  for(let i=dow;i>=0;i--)out.push(new Date(t-i*864e5).toISOString().slice(0,10));return out.filter(G.inSeason)}
 function monthDays(){const k=G.dayKey(),t=Date.parse(k+'T12:00Z'),n=+k.slice(8,10),out=[];
-  for(let i=n-1;i>=0;i--)out.push(new Date(t-i*864e5).toISOString().slice(0,10));return out}
+  for(let i=n-1;i>=0;i--)out.push(new Date(t-i*864e5).toISOString().slice(0,10));return out.filter(G.inSeason)}
 const tabDays=t=>t==='day'?[G.dayKey()]:t==='week'?weekDays():monthDays();
 // the last ranking seen here (gm-rank: each player's km per day) shows at once; the fresh one replaces it when it comes
 let RANK=(()=>{try{const w=JSON.parse(localStorage.getItem('gm-rank')||'null');return w&&w.ppl&&w.day===G.dayKey()?Object.assign(w,{at:0}):null}catch(e){return null}})(),rankBusy=false;
@@ -619,6 +623,32 @@ if(G.party)G.party.home({el:document.getElementById('party'),tile:partyTile});
     '<p>Nine geography games, new every day. Free. No account needed to start.</p>'+
     '<div class="gm-wel-g"><span class="gm-wel-i" style="background:'+bg+'">'+svg+'</span><div><b>Start with Impostor</b><span>Six countries, one is lying.<br>Can you spot it?</span></div></div>'+
     '<a class="gm-wel-go" href="impostor/">Play my first game →</a><button type="button" class="gm-wel-no" data-gm-act="close">Look around first</button></div></div>','Welcome to Geomingo')})();
+
+/* the official launch (Héctor 2026-12-20), once on this device each, not on a page that just showed the Welcome window above:
+   - 31 December (gm-betabye), to anyone who has played: thanks for the beta, tomorrow everyone starts again from 0 km, the
+     Beta traveller visa stays (with its progress, the last day to get it)
+   - 1 to 7 January (gm-launchhi), to everyone: Geomingo is open, all from 0, the launch visas still within reach
+     (Opening day only on 1 January; Launch week while no day of the week has been missed) */
+(function(){let ls=null;try{ls=localStorage}catch(e){return}
+  if(document.getElementById('gm-window')||/[?&](room|party|test)\b/.test(location.search))return;
+  const k=G.dayKey(),L=G.LAUNCH,sv=G.specialVisas(),V=n=>sv.find(v=>v[2]===n),grid=a=>'<div class="gm-lv" style="--n:'+a.length+'">'+a.map(G.svHTML).join('')+'</div>';
+  const shut='<div class="gm-wel-x"><button class="dlg-x" data-gm-act="close">Close</button></div>';
+  if(k==='2026-12-31'&&!ls.getItem('gm-betabye')){let played=false;try{played=G.days().length>0||G.geo().km>0}catch(e){}if(!played)return;
+    ls.setItem('gm-betabye','1');const b=V('Beta traveller');
+    G.openWindow('<div class="gm-res gm-wel"><div class="gm-rbody">'+shut+'<div class="gm-wel-mg" aria-hidden="true"><span>'+G.mingo('happy',96)+'</span></div>'+
+      '<h2>Thank you,<br>beta traveller!</h2><p>You helped us build Geomingo. Tomorrow, 1 January, it opens officially.</p>'+
+      '<p class="sm">At midnight CET everyone starts again from 0 km: levels, streaks, visas, countries and rankings. Your Beta traveller visa stays forever.</p>'+
+      (b?grid([b.slice(0,3).concat([''],b.slice(4))]):'')+(b&&!b[4]?'<p class="sm">Today is the last day to get it.</p>':'')+
+      '<button type="button" class="gm-wel-go" data-gm-act="close">See you in 2027 →</button></div></div>','Thank you, beta traveller');return}
+  if(k>=L&&k<='2027-01-07'&&!ls.getItem('gm-launchhi')){ls.setItem('gm-launchhi','1');
+    let dd=[];try{dd=G.days()}catch(e){}
+    const wk=[];for(let d=L;d<k;d=G.dayKey(Date.parse(d+'T12:00Z')+864e5))wk.push(d);
+    const beta=V('Beta traveller'),open=[];if(k===L)open.push(V('Opening day'));if(wk.every(d=>dd.includes(d)))open.push(V('Launch week'));
+    G.openWindow('<div class="gm-res gm-wel"><div class="gm-rbody">'+shut+'<div class="gm-wel-mg" aria-hidden="true"><span>'+G.mingo('happy',96)+'</span></div>'+
+      '<h2>Geomingo is<br>officially open!</h2><p>Welcome to the first season. Everyone starts from 0 km, so every trip counts.</p>'+
+      (open.length?'<p class="sm">'+(open.length>1?'Two visas you can only win now:':'A visa you can only win now:')+'</p>'+grid(open):'')+
+      (beta&&beta[4]?'<p class="sm">Your Beta traveller visa stays in your GeoPass. Thanks for helping us build Geomingo!</p>':'')+
+      '<button type="button" class="gm-wel-go" data-gm-act="close">Let\'s travel →</button></div></div>','Geomingo is officially open')}})();
 
 if(G.account)G.account.onChange((why,typing)=>{if(!typing)draw()});
 setInterval(draw,30000);

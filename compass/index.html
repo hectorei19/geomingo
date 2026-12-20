@@ -23,8 +23,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612201930"></script>
-<script src="../brand/account.js?v=202612201930"></script>
+<script src="../brand/mingo.js?v=202612202100"></script>
+<script src="../brand/account.js?v=202612202100"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,7 @@
 <script src="../capitals/data.js?v=202612181900"></script>
 <script src="clues.js?v=202612051930"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -334,7 +334,7 @@ const dailySaved=()=>{const d=load('cm-daily',null);return d&&d.date===todayKey(
 // points too. A game already finished keeps its old points (its ranking row is written once).
 function toCl3(S){if(S.over||!Geomingo.cl3(S.date)||S.qs.every(q=>q.x3))return;S.qs.forEach(q=>{q.x3=1;if(q.st==='right')q.p=worth(q)});store('cm-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d){if(d.S&&d.S.over)d.S.left=null;toCl3(d.S);return d.S}
-  return dailyNew(todayKey(),{mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST)})}
+  return dailyNew(todayKey(),{mode:'daily',date:todayKey(),num:showNum(todayKey(),FIRST)})}
 function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('cm-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('cm-arch',a);if(D.over)logHist(D);return}
   store('cm-daily',{date:D.date,over:D.over,S:D});
@@ -353,7 +353,7 @@ function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
   return r===PER&&p>=95?{pose:'happy',t:'A born navigator. '+p+' '+u+'.',s:'All five found.'}:r===PER?{pose:'happy',t:'All five stamped.',s:p+' '+u+'.'}
     :r>=3?{pose:'happy',t:r+' of 5 stamped.',s:p+' '+u+'. Tap a capital to see which it was.'}:r>=1?{pose:'think',t:'Lost in the fog today.',s:r+' of 5, '+p+' '+u+'.'}
     :{pose:'sad',t:'No capital today.',s:'Practice helps: unlimited capitals.'}};
-const cmAverage=()=>{const v=Object.entries(load('cm-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
+const cmAverage=()=>{const v=Object.entries(Geomingo.season(load('cm-hist',{})));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(G.mode==='archive')return `${Geomingo.archTicket({id:'compass',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of 5 found',body:summaryHTML(G)})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
@@ -407,8 +407,8 @@ function trainHTML(){let h=header('Compass','',0,true);  // Practice is said onc
   return h+ticketHTML(T,'practice')+`<section class="panel">${playHTML(T)}</section>`+quickRules()}
 
 /* ---- stats, rules, credits ---- */
-function myStatsHTML(){const h=load('cm-hist',{}),so=load('cm-solo',null)||{n:0};
-  return statsPageHTML({game:'Compass',hist:h,unit:'day',avg:cmAverage(),lbs:d=>[{path:'lb/compass',dates:d}],num:k=>'Compass #'+dayNum(k,FIRST),
+function myStatsHTML(){const h=Geomingo.season(load('cm-hist',{})),so=load('cm-solo',null)||{n:0};
+  return statsPageHTML({game:'Compass',hist:h,unit:'day',avg:cmAverage(),lbs:d=>[{path:'lb/compass',dates:d}],num:k=>'Compass #'+showNum(k,FIRST),
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'found']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cm-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;

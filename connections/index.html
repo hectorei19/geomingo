@@ -23,8 +23,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612201930"></script>
-<script src="../brand/account.js?v=202612201930"></script>
+<script src="../brand/mingo.js?v=202612202100"></script>
+<script src="../brand/account.js?v=202612202100"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,7 @@
 <script src="../data/countries.js?v=202612181800"></script>
 <script src="../shared/data.js?v=202612201500"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <script src="daily.js?v=202612201300"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -646,16 +646,16 @@ const tileHTML=(c,attr)=>{const n=byCode[c].n,on=attr==='data-c'&&sel.includes(c
   return `<button class="tile${on?' on':''}${n.length>12||n.split(' ').some(w=>w.length>=10)?' long':''}${n.length>20?' xl':''}" ${attr}="${c}" aria-pressed="${on}" lang="en">${flag32(c,"tfl")}<span class="tn">${esc(n)}</span></button>`};
 // the average of groups found (days before the count was kept: solved = 4, otherwise not counted)
 function cxAverage(h){const known=Object.values(h).map(e=>e.w?4:e.f).filter(f=>f!=null);return known.length?EU(known.reduce((a,b)=>a+b,0)/known.length,1)+'/4':'–'}
-function statsHTML(){const h=load('cx-hist',{});return statTiles(Object.keys(h).length,cxAverage(h),streakOf(h))}
-function myStatsHTML(){const h=load('cx-hist',{}),so=load('cx-solo',null)||{n:0},fr=friendsOf('cx-friends');
-  return statsPageHTML({game:'Connections',hist:h,unit:'puzzle',avg:cxAverage(h),lbs:d=>[{path:'lb/connections',dates:d}],num:k=>'Puzzle #'+dayNum(k,CX_FIRST),
+function statsHTML(){const h=Geomingo.season(load('cx-hist',{}));return statTiles(Object.keys(h).length,cxAverage(h),streakOf(h))}
+function myStatsHTML(){const h=Geomingo.season(load('cx-hist',{})),so=load('cx-solo',null)||{n:0},fr=friendsOf('cx-friends');
+  return statsPageHTML({game:'Connections',hist:h,unit:'puzzle',avg:cxAverage(h),lbs:d=>[{path:'lb/connections',dates:d}],num:k=>'Puzzle #'+showNum(k,CX_FIRST),
     solo:{n:so.n,unit:'puzzle',medal:so.n?Math.round(so.w/so.n*100)+'%':0,stats:[[so.w,'solved'],[so.p,'perfect'],[so.n?EU(so.f/so.n,1):0,'groups']]},
     friends:Object.assign(fr,{third:[fr.fast?fmtTime(fr.fast):'–','fastest']})})}
 const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 // today's puzzle open on the home screen, as Countries' grid: tapping a country starts (or continues) it with that country picked
 function dailyBoard(d){const g=d||dailyPreview();if(!g)return '';
   return `<div class="cx-board">${g.found.map(i=>groupHTML(g.groups[i])).join('')}<div class="cx-grid">${g.left.map(c=>tileHTML(c,'data-dc')).join('')}</div></div>`}
-function homeHTML(){const key=todayKey(),num=dayNum(key,CX_FIRST),d=dailySaved(),h=load('cx-hist',{}),days=Object.keys(h);
+function homeHTML(){const key=todayKey(),num=showNum(key,CX_FIRST),d=dailySaved(),h=Geomingo.season(load('cx-hist',{})),days=Object.keys(h);
   const daily=d&&d.over
     // played: one row per guess in the colours of its groups, like the shared result; tap to see the groups
     ?`<button class="hcard" id="daily"><span class="hm">Today's puzzle #${num} · done</span><span class="dsum"><span class="dsq" style="grid-template-columns:repeat(4,1fr)" aria-hidden="true">${d.guesses.flat().map(c=>`<i class="g${gcol(d.groups[groupOf(d,c)])}"></i>`).join('')}</span><span class="dtxt"><span class="ht">${d.won?'Solved':d.found.length+' of 4'}</span><span class="hs">${d.won?`${d.mistakes} mistake${d.mistakes===1?'':'s'}`:'groups found'}</span></span>${dstatsHTML(streakOf(h),days.length,cxAverage(h))}</span><span class="hs">Tap to see the groups and share your result.</span><span class="hm">Next puzzle in ${nextIn()}</span></button>`

@@ -23,8 +23,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612201930"></script>
-<script src="../brand/account.js?v=202612201930"></script>
+<script src="../brand/mingo.js?v=202612202100"></script>
+<script src="../brand/account.js?v=202612202100"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,7 +114,7 @@
 <script src="../shared/data.js?v=202612201500"></script>
 <script src="../top10/extra-data.js?v=202612151900"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -233,7 +233,7 @@ const dailySaved=()=>{const d=load('im-daily',null);return d&&d.date===todayKey(
 // already played count with the new points too. A game already finished keeps its old points (its ranking row is written once).
 function toImp3(S){if(S.over||!Geomingo.imp3(S.date)||S.qs.every(q=>q.x3)||S.qs.some(q=>q.x5))return;S.qs.forEach(q=>q.x3=1);store('im-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d){if(d.S&&d.S.over)d.S.left=null;toImp3(d.S);return d.S}
-  return newGame(dailyDeal(todayKey()),{mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST)})}
+  return newGame(dailyDeal(todayKey()),{mode:'daily',date:todayKey(),num:showNum(todayKey(),FIRST)})}
 function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('im-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('im-arch',a);if(D.over)logHist(D);return}
   store('im-daily',{date:D.date,over:D.over,S:D});
@@ -253,7 +253,7 @@ function verdict(G){const p=pointsOf(G),r=rightOf(G),u=unit(G,p);
   return r===n&&p>=(n===5?100:95)?{pose:'happy',t:'Nobody fools you. '+p+' '+u+'.',s:'All '+all+' impostors caught.'}:r===n?{pose:'happy',t:'All '+all+' caught.',s:p+' '+u+'.'}
     :r>=n-2?{pose:'happy',t:r+' of '+n+' caught.',s:p+' '+u+'. Tap a round to see who it was.'}:r>=1?{pose:'think',t:'Sneaky impostors today.',s:r+' of '+n+', '+p+' '+u+'.'}
     :{pose:'sad',t:'They all got away.',s:'Practice helps: unlimited games.'}}
-const imAverage=()=>{const v=Object.entries(load('im-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.imp(e.r,e.p,d,e.x3),0)/v.length,1):'–'};
+const imAverage=()=>{const v=Object.entries(Geomingo.season(load('im-hist',{})));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.imp(e.r,e.p,d,e.x3),0)/v.length,1):'–'};
 function resultHTML(G){const p=pointsOf(G),v=verdict(G);
   // an archive game: the coral ticket with the day's answers inside, Back to archive and Share under it (Héctor 2026-11-16)
   if(G.mode==='archive')return `${Geomingo.archTicket({id:'impostor',num:G.num,day:G.date,state:G,score:p+' km',detail:rightOf(G)+' of '+nOf(G)+' caught',body:summaryHTML(G).replace("Today's impostors",'The impostors')})}<pre class="sharebox" id="share" hidden>${esc(dailyShareText(G))}</pre>
@@ -307,8 +307,8 @@ function trainHTML(){let h=header('Impostor','',0,true);  // Practice is said on
   return h+ticketHTML(T,'practice')+`<section class="panel">${playHTML(T)}</section>`+quickRules()}
 
 /* ---- stats, rules, credits ---- */
-function myStatsHTML(){const h=load('im-hist',{}),so=load('im-solo',null)||{n:0};
-  return statsPageHTML({game:'Impostor',hist:h,unit:'day',avg:imAverage(),lbs:d=>[{path:'lb/impostor',dates:d}],num:k=>'Impostor #'+dayNum(k,FIRST),
+function myStatsHTML(){const h=Geomingo.season(load('im-hist',{})),so=load('im-solo',null)||{n:0};
+  return statsPageHTML({game:'Impostor',hist:h,unit:'day',avg:imAverage(),lbs:d=>[{path:'lb/impostor',dates:d}],num:k=>'Impostor #'+showNum(k,FIRST),
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'caught']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('im-friends'))})}
 const quickRules=()=>'';
@@ -339,7 +339,7 @@ const toHub=()=>{if(typeof roomCode!=='undefined'&&roomCode){goHome();return}loc
 const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function homeHTML(){const key=todayKey();
   if(!D||D.mode!=='daily'||D.date!==key)D=dailyGame();
-  const h=load('im-hist',{});let daily;
+  const h=Geomingo.season(load('im-hist',{}));let daily;
   const flags=`<span class="hflags" aria-hidden="true">${setOf(D,D.qs[0]).map(c=>`<img src="${flagOf(c)}" alt="">`).join('')}</span>`;
   if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Impostor #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} km</span><span class="hs">${rightOf(D)} of ${nOf(D)} caught</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,imAverage())}</span><span class="hs">Tap to see who the impostors were and share your result.</span><span class="hm">New countries in ${nextIn()}</span></button>`;
   else{const started=D.qs.some(q=>q.st!=='play'||q.k>1);

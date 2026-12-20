@@ -374,12 +374,16 @@ function syncPass(){const id=uid(),ref=db.ref('users/'+id+'/pass');
     else if(L.u===id)M={n:Math.max(R.n||0,L.n),since:since(R.since,L.since),list:asList(R.list).length>=L.list.length?asList(R.list):L.list};
     else M={n:(R.n||0)+L.n,since:since(R.since,L.since),list:[...asList(R.list),...L.list].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(-240)};
     // the atlas (which games stamped each country): both sides together, plus what the stamps list says
-    const A=Object.assign({},G.atlasFromList?G.atlasFromList(M.list):{});[R&&R.atlas,G.atlas(L)].forEach(o=>{for(const c in o||{})A[c]=(A[c]||0)|(+o[c]||0)});M.atlas=A;
+    // (from the launch on, Héctor 2026-12-20: the new atlas, atlasS, from the stamps since the launch; the beta's atlas is kept as it is)
+    const AK=G.ATLAS_KEY?G.ATLAS_KEY():'atlas',ML=AK==='atlas'?M.list:M.list.filter(x=>x&&G.inSeason(x.d));
+    const A=Object.assign({},G.atlasFromList?G.atlasFromList(ML):{});[R&&R[AK],G.atlas(L)].forEach(o=>{for(const c in o||{})A[c]=(A[c]||0)|(+o[c]||0)});
+    if(AK!=='atlas'){const B=Object.assign({},R&&R.atlas||{});for(const c in L.atlas||{})B[c]=(B[c]||0)|(+L.atlas[c]||0);M.atlas=B}
+    M[AK]=A;
     put('gm-pass',Object.assign({},M,{u:id}));ref.set(M).catch(()=>{});G.refreshPass();changed()}).catch(()=>{})}
 G.onStamp(x=>{const id=uid(),p=json('gm-pass');if(!id||!db||!p||p.u!==id)return;
   db.ref('users/'+id+'/pass').transaction(cur=>{cur=cur||{n:0,since:x.d,list:[]};const l=asList(cur.list);l.push(x);
-    const at=Object.assign({},cur.atlas||{}),b=x.c&&(G.ABIT?G.ABIT(x.g):G.GBIT[x.g]);if(b)at[x.c]=(at[x.c]||0)|b;
-    return {n:(cur.n||0)+1,since:cur.since||x.d,list:l.slice(-240),atlas:at}}).catch(()=>{});
+    const AK=G.ATLAS_KEY?G.ATLAS_KEY():'atlas',at=Object.assign({},cur[AK]||{}),b=x.c&&(G.ABIT?G.ABIT(x.g):G.GBIT[x.g]);if(b)at[x.c]=(at[x.c]||0)|b;
+    return Object.assign({},cur,{n:(cur.n||0)+1,since:cur.since||x.d,list:l.slice(-240),[AK]:at})}).catch(()=>{});
   markToday()});
 // the days you played (the streak): every device's, together
 function syncDays(){const id=uid(),ref=db.ref('users/'+id+'/days');

@@ -10,7 +10,9 @@ const TESTDAY=TESTQ.has('test')&&/^\d{4}-\d{2}-\d{2}$/.test(TESTQ.get('day')||''
 function todayKey(){if(TESTDAY)return TESTDAY;const p=madridParts(Date.now());return p.year+'-'+p.month+'-'+p.day}
 const dayNum=(key,first)=>Math.round((Date.parse(key+'T00:00Z')-Date.parse(first+'T00:00Z'))/864e5)+1;
 // an Archive day's number: its daily number, or its date ("15 Oct") for a day before the game's first daily (Geomingo.ARCH_FROM)
-const archNum=(key,first)=>{const n=dayNum(key,first);return n>=1?n:Geomingo.dateText(key,{day:'numeric',month:'short'})};
+// the number players see (from the launch on, every game starts again at #1: Geomingo.dailyNo); dayNum stays for the deals
+const showNum=(key,first)=>Geomingo.dailyNo?Geomingo.dailyNo(key,first):dayNum(key,first);
+const archNum=(key,first)=>{const n=showNum(key,first);return n>=1?n:Geomingo.dateText(key,{day:'numeric',month:'short'})};
 function msToNextDay(){const p=madridParts(Date.now());return (24*3600-(+p.hour*3600+ +p.minute*60+ +p.second))*1000}
 const nextIn=()=>{const ms=msToNextDay();return `${Math.floor(ms/36e5)} h ${Math.floor(ms%36e5/6e4)} min`};
 // the same seed for everyone on a given day

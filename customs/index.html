@@ -26,8 +26,8 @@
 <link rel="icon" href="../brand/icons/favicon-32.png?v=202611101235" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../brand/icons/apple-touch-icon.png?v=202611101235">
 <link rel="manifest" href="../brand/site.webmanifest?v=5">
-<script src="../brand/mingo.js?v=202612201930"></script>
-<script src="../brand/account.js?v=202612201930"></script>
+<script src="../brand/mingo.js?v=202612202100"></script>
+<script src="../brand/account.js?v=202612202100"></script>
 <script src="../brand/party.js?v=202611222045"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,7 +124,7 @@
 <script src="../data/culture.js?v=202612181900"></script>
 <script src="../shared/data.js?v=202612201500"></script>
 <script src="../shared/games.js?v=202611141100"></script>
-<script src="../shared/minigames.js?v=202612181900"></script>
+<script src="../shared/minigames.js?v=202612201930"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../brand/firebase-config.js?v=202611151700"></script>
@@ -479,7 +479,7 @@ const dailySaved=()=>{const d=load('cu-daily',null);return d&&d.date===todayKey(
 // points too). A game already finished keeps its old points (its ranking row is written once).
 function toCl3(S){if(S.over||!Geomingo.cl3(S.date)||S.qs.every(q=>q.x3))return;S.qs.forEach(q=>q.x3=1);store('cu-daily',{date:S.date,over:S.over,S})}
 function dailyGame(){const d=dailySaved();if(d&&d.S){if(d.S.over)d.S.left=null;toCl3(d.S);return d.S}
-  return {mode:'daily',date:todayKey(),num:dayNum(todayKey(),FIRST),qs:dailyQs(todayKey()),sel:0,over:false}}
+  return {mode:'daily',date:todayKey(),num:showNum(todayKey(),FIRST),qs:dailyQs(todayKey()),sel:0,over:false}}
 function dailySave(){if(!D||D.dayof)return;
   if(D.mode==='archive'){const a=load('cu-arch',{});if(D.over&&!D.pd)D.pd=Geomingo.dayKey();a[D.date]=D;store('cu-arch',a);if(D.over)logHist(D);return}
   store('cu-daily',{date:D.date,over:D.over,S:D});
@@ -523,7 +523,7 @@ function dailyHTML(){const arch=D.mode==='archive';let h=header('Customs',(arch?
   // today's finished daily: no ← Back line, the "‹ geomingo" on top already goes back (Héctor 2026-11-14)
   if(D.over&&D.left==null)return h+resultHTML(D)+(D.mode==='archive'?'':rankingHTML());
   return h+ticketHTML(D,arch?'archive':'daily')+`<section class="panel">${playHTML(D)}</section>`+quickRules()}
-const cuAverage=()=>{const v=Object.entries(load('cu-hist',{}));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
+const cuAverage=()=>{const v=Object.entries(Geomingo.season(load('cu-hist',{})));return v.length?EU(v.reduce((a,[d,e])=>a+Geomingo.KM.cl3(e.r,e.p,d,e.x3,PER),0)/v.length,1):'–'};
 
 /* ---- the archive: past days, one try each on this device ---- */
 const archDay=k=>{const e=load('cu-hist',{})[k];return e?Geomingo.KM.cl3(e.r,e.p,k,e.x3,PER)+' pts':null};
@@ -558,8 +558,8 @@ function trainHTML(){let h=header('Customs','',0,true);  // Practice is said onc
   return h+ticketHTML(T,'practice')+`<section class="panel">${playHTML(T)}</section>`+quickRules()}
 
 /* ---- stats, rules, credits ---- */
-function myStatsHTML(){const h=load('cu-hist',{}),so=load('cu-solo',null)||{n:0};
-  return statsPageHTML({game:'Customs',hist:h,unit:'day',avg:cuAverage(),lbs:d=>[{path:'lb/customs',dates:d}],num:k=>'Customs #'+dayNum(k,FIRST),
+function myStatsHTML(){const h=Geomingo.season(load('cu-hist',{})),so=load('cu-solo',null)||{n:0};
+  return statsPageHTML({game:'Customs',hist:h,unit:'day',avg:cuAverage(),lbs:d=>[{path:'lb/customs',dates:d}],num:k=>'Customs #'+showNum(k,FIRST),
     solo:{n:so.n,unit:'game',medal:so.best||0,stats:[[so.best||0,'best'],[so.n?EU(so.p/so.n,1):0,'average'],[so.r||0,'named']]},
     friends:(fr=>Object.assign(fr,{third:[fr.best||0,'best']}))(friendsOf('cu-friends'))})}
 const G0=()=>view==='daily'?D:view==='train'||view==='room'?T:null;
@@ -591,7 +591,7 @@ const toHub=()=>{if(typeof roomCode!=='undefined'&&roomCode){goHome();return}loc
 const dateLabel=k=>new Date(k+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 function homeHTML(){const key=todayKey();
   if(!D||D.mode!=='daily'||D.date!==key)D=dailyGame();
-  const h=load('cu-hist',{});let daily;
+  const h=Geomingo.season(load('cu-hist',{}));let daily;
   if(D.over)daily=`<button class="hcard" id="daily"><span class="hm">Customs #${D.num} · done</span><span class="dsum">${squaresHTML(D)}<span class="dtxt"><span class="ht">${pointsOf(D)} km</span><span class="hs">${rightOf(D)} of 5 named</span></span>${dstatsHTML(streakOf(h),Object.keys(h).length,cuAverage())}</span><span class="hs">Tap to see the travellers and share your result.</span><span class="hm">Next travellers in ${nextIn()}</span></button>`;
   else{const started=D.qs.some(q=>q.st!=='play'||q.k>1||q.tries.length||(q.o&&q.o.length));
     daily=`<button class="hcard ac" id="daily"><span class="hm">#${D.num} · ${dateLabel(key)}</span><span class="ht">Today's travellers</span><span class="hs">${started?'You started: '+pointsOf(D)+' km so far. Tap to carry on.':'Five countries, the same for everyone, one try. Tap to open the desk.'}</span>
