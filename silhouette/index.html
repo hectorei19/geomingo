@@ -200,7 +200,8 @@ const DAILY_FIRST='2026-10-22',DAILY_N=9,DAILY_LV='normal',NEW_FROM_CYCLE=1,NEW_
    each board is 4 easy shapes (the 54 Easy ones) + 3 normal (MIX_NORMAL, shapes many people know) + 2 hard (the rest),
    in a random order, from Europe, Asia, Africa and the Americas every day (no part of the world more than 3 times
    when it can). Each list is dealt from its own deck, shuffled once per round. Other days keep the usual cycle. */
-const MIX_FROM='2026-11-17',MIX_TO='2027-01-16';
+// (MIX_TO moved from 16 to 31 Jan 2027: easier all through the launch month, Héctor 2026-12-20)
+const MIX_FROM='2026-11-17',MIX_TO='2027-01-31';
 const MIX_NORMAL=['NLD','BEL','CHE','AUT','CZE','HUN','ROU','BGR','DNK','HRV','SRB','BLR','GEO','AFG','IRQ','SYR','ISR','JOR','YEM','OMN','ARE','MYS','MMR','NPL','PRK','TWN','LKA','KHM','LAO','UZB','TUN','SDN','TZA','AGO','NAM','BWA','ZWE','MOZ','GHA','CMR','MLI','NER','TCD','ECU','PRY','PAN','CRI','JAM','PNG','DOM','HTI'];
 const isMix=key=>key>=MIX_FROM&&key<=MIX_TO;
 const MIXK={};

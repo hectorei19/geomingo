@@ -303,7 +303,8 @@ function dailyCodes(key){const n=dayNum(key,FIRST)-1,codes=DECK.filter(c=>cityBy
    2 easy + 2 normal + 1 hard capital, in a random order (Héctor 2026-11-16), from at least 4 parts of the world (Europe, Africa,
    the Americas, Asia & Oceania). Each list is dealt from its own deck, shuffled once per round. Days before
    MIX_FROM and after MIX_TO keep the usual DECK. A capital that is back gets other clue cities (q.v). */
-const MIX_FROM='2026-11-17',MIX_TO='2027-01-16';
+// (MIX_TO moved from 16 to 31 Jan 2027: easier all through the launch month, Héctor 2026-12-20)
+const MIX_FROM='2026-11-17',MIX_TO='2027-01-31';
 const MIX_EASY=["london-gbr","paris-fra","madrid-esp","rome-ita","berlin-deu","lisbon-prt","amsterdam-nld","athens-grc","dublin-irl","vienna-aut","brussels-bel","moscow-rus","oslo-nor","stockholm-swe","copenhagen-dnk","prague-cze","warsaw-pol","tokyo-jpn","beijing-chn","seoul-kor","bangkok-tha","delhi-ind","singapore-sgp","jakarta-idn","tehran-irn","jerusalem-isr","riyadh-sau","cairo-egy","nairobi-ken","washington-usa","ottawa-can","mexicocity-mex","havana-cub","buenosaire-arg","lima-per","santiago-chl","bogota-col","brasilia-bra","canberra-aus","wellington-nzl"];
 const MIX_NORMAL=["helsinki-fin","reykjavik-isl","kyiv-ukr","budapest-hun","bucharest-rou","belgrade-srb","bern-che","ankara-tur","baghdad-irq","damascus-syr","beirut-lbn","kabul-afg","islamabad-pak","kathmandu-npl","dhaka-bgd","hanoi-vnm","manila-phl","kualalumpu-mys","taipei-twn","pyongyang-prk","abudhabi-are","kuwaitcity-kwt","doha-qat","algiers-dza","tunis-tun","rabat-mar","tripoli-lby","khartoum-sdn","addisababa-eth","accra-gha","dakar-sen","pretoria-zaf","abuja-nga","kinshasa-cod","caracas-ven","quito-ecu","montevideo-ury","sofia-bgr","zagreb-hrv","luxembourg-lux"];
 const MIX_HARD=DECK.filter(c=>!MIX_EASY.includes(c)&&!MIX_NORMAL.includes(c));

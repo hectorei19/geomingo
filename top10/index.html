@@ -368,7 +368,8 @@ const FIRST_ROUND=['pop-hi','pop-lo','area-hi','gdp-hi','gdp-lo','hdi-hi','hdi-l
 /* Easier two months (Héctor 2026-11-16, players found it too hard): from EASY_FROM to EASY_TO the daily list is one
    of the well-known lists below (people, size, names, sport, capitals…), in a shuffled order, none twice until all were
    used. Other days keep the usual order (those days' lists are simply skipped, nothing moves). */
-const EASY_FROM='2026-11-17',EASY_TO='2027-01-16';
+// (EASY_TO moved from 16 to 31 Jan 2027, and NEW6_FROM with it: easier all through the launch month, Héctor 2026-12-20)
+const EASY_FROM='2026-11-17',EASY_TO='2027-01-31';
 const EASY_IDS=['pop-hi','pop-lo','area-hi','area-lo','dens-hi','gdptot-hi','olymp-hi','ogold-hi','cap-hi','name-hi','name-lo','wc-hi','mcd-hi','coffee-hi','nobel-hi','lat-hi','lat-lo','temp-lo',
   ...['eu','as','af','am'].flatMap(g=>['pop-hi','area-hi','area-lo','gdptot-hi','olymp-hi','cap-hi','name-hi','name-lo'].map(id=>id+'-'+g))];
 function easyList(key){const ok=EASY_IDS.filter(id=>LISTS.some(l=>l.id===id)).sort(),n=dayNum(key,EASY_FROM)-1,round=Math.floor(n/ok.length);
@@ -403,7 +404,7 @@ let R2=null;
 // the twist lists (Héctor 2026-11-26) come up early, on these days; every other day keeps its list
 const TWIST_DAYS={'2026-11-29':'popvow-hi','2026-12-01':'popnoa-hi','2026-12-03':'areashort-hi'};
 // the six lists added on 16 November 2026 join the daily round from NEW6_FROM (after the easier two months), one every 5 days
-const NEW6_FROM='2027-01-17',NEW6=['capel-hi','temp-hi','ll-area-hi','volc-hi','sheeppc-hi','imm-hi','spanish-hi'];
+const NEW6_FROM='2027-02-01',NEW6=['capel-hi','temp-hi','ll-area-hi','volc-hi','sheeppc-hi','imm-hi','spanish-hi'];
 function round2(){if(R2)return R2;const k=dayNum(R2_CHANGE,T10_FIRST)-1-FIRST_ROUND.length,ok=new Set(DAILY_LISTS.map(l=>l.id));
   R2=[...ROUND2_ORDER.slice(0,k),...ROUND2_ORDER.slice(k).filter(id=>ok.has(id)&&!NEW6.includes(id))];
   const kc=dayNum(OFF_CAP_FROM,T10_FIRST)-1-FIRST_ROUND.length;R2=[...R2.slice(0,kc),...R2.slice(kc).filter(id=>!OFF_CAP.includes(id))];
