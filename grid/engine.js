@@ -764,16 +764,49 @@ function titleWithInfo(t){
   return esc(head+free)+'<span style="white-space:nowrap">'+esc(glue)+icon+'</span>'}
 function fitHeaders(){
   const ts=[...document.querySelectorAll('.hd .ht')];if(!ts.length)return;
-  ts.forEach(t=>t.style.fontSize='');
+  const boards=[...document.querySelectorAll('.board')],rows=[...document.querySelectorAll('.hd.rowh')];
+  // back to the usual look first (a wider first column, split words and taller rows only come back if still needed)
+  boards.forEach(b=>{if(b.dataset.cols)b.style.gridTemplateColumns=b.dataset.cols;b.dataset.cols=b.style.gridTemplateColumns});
+  ts.forEach(t=>{t.style.fontSize='';if(t.dataset.hy){t.innerHTML=t.dataset.hy;delete t.dataset.hy}});
+  rows.forEach(h=>{h.style.contain='';h.style.minHeight=''});
   document.querySelectorAll('.hd.col').forEach(h=>{h.style.aspectRatio='';h.style.height=''});
   const fits=t=>{const box=t.parentElement,cs=getComputedStyle(box),ref=box.querySelector('.ref');
     const free=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(ref?ref.offsetHeight+1:0);
     return t.scrollHeight<=free+0.5&&t.scrollWidth<=t.clientWidth+0.5};
   // every title the same size (Héctor 2026-12-05): all shrink together until they all fit, never under 10 px; a long one wraps
-  const floor=10;
-  let f=parseFloat(getComputedStyle(ts[0]).fontSize),n=0;
+  const floor=10,start=parseFloat(getComputedStyle(ts[0]).fontSize);
+  let f;
   const setAll=v=>ts.forEach(t=>t.style.fontSize=v+'px');
-  while(ts.some(t=>!fits(t))&&f>floor&&n++<40){f-=.5;setAll(f)}
+  const shrink=()=>{f=start;setAll(f);let n=0;while(ts.some(t=>!fits(t))&&f>floor&&n++<40){f-=.5;setAll(f)}return ts.filter(t=>!fits(t))};
+  let bad=shrink();
+  // a title is never cut (Héctor 2026-12-20), and only the phones that need it change (option E): first the row titles
+  // get a wider first column, step by step; then a word too long for its box is split with a hyphen (PORTU-GUESE);
+  // last, if a row title still does not fit, the rows grow a little, all to the same height
+  const rowBad=l=>l.filter(t=>t.closest('.rowh')).length,colBad=l=>l.length-rowBad(l);
+  for(const w of [1.45,1.65,1.85]){if(!rowBad(bad))break;const was=boards.map(b=>b.style.gridTemplateColumns);
+    boards.forEach(b=>b.style.gridTemplateColumns=b.dataset.cols.replace(/minmax\(0(px)?,\s*1\.25fr\)/,'minmax(0,'+w+'fr)'));
+    const nb=shrink();
+    // a wider first column makes the other columns narrower: keep it only if no column title stops fitting
+    if(colBad(nb)>colBad(bad)){boards.forEach((b,i)=>b.style.gridTemplateColumns=was[i]);bad=shrink();break}bad=nb}
+  // a word wider than its box is split with a hyphen at a natural point near the middle: between two equal consonants
+  // (MEDITER-RANEAN, COM-MONWEALTH), between two consonants (ARGEN-TINA) or before a consonant and a vowel (PORTU-GUESE)
+  const C=ch=>/\p{L}/u.test(ch)&&!/[aeiouyäöüéáíóú]/i.test(ch),Vw=ch=>/[aeiouyäöüéáíóú]/i.test(ch);
+  const split=x=>{const L=x.length,c=[];for(let i=2;i<=L-3;i++){const p=x[i-1],q=x[i],n=x[i+1];if(!/\p{L}/u.test(p)||!/\p{L}/u.test(q))continue;
+      const r=C(p)&&p.toLowerCase()===q.toLowerCase()?0:(C(p)&&C(q))||(Vw(p)&&C(q)&&Vw(n))?1:3;c.push([r,Math.abs(i-L/2),i])}
+    if(!c.length)return x;c.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);const i=c[0][2];return x.slice(0,i)+'\u00AD'+x.slice(i)};
+  if(bad.length){bad.forEach(t=>{const k=t.parentElement.dataset.info;if(!k||!CATS[k])return;
+      const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';t.appendChild(m);
+      const hb=t.parentElement,hc=getComputedStyle(hb),room=hb.clientWidth-parseFloat(hc.paddingLeft)-parseFloat(hc.paddingRight);
+      m.textContent='\u00A0';const ib=t.querySelector('.ib'),iw=ib?ib.getBoundingClientRect().width+m.offsetWidth:0;
+      const wide=(x,end)=>{m.textContent=x;return m.offsetWidth+(end?iw:0)>room+0.5};
+      const fit=(x,end)=>{if(x.length<5||!wide(x,end))return x;const y=split(x);if(y===x)return x;const [a,b]=y.split('\u00AD');return fit(a,false)+'\u00AD'+fit(b,end)};
+      const words=CATS[k].short.replace(/\u00AD/g,'').split(' ');
+      const txt=words.map((x,j)=>fit(x,j===words.length-1)).join(' ');m.remove();
+      if(txt!==CATS[k].short.replace(/\u00AD/g,'')){t.dataset.hy=t.innerHTML;t.innerHTML=titleWithInfo(txt)}});
+    bad=shrink()}
+  if(bad.some(t=>t.closest('.rowh'))){const need=Math.max(...rows.map(h=>{const cs=getComputedStyle(h),r=h.querySelector('.ref'),t=h.querySelector('.ht');
+      return parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+(r?r.offsetHeight+1:0)+(t?t.scrollHeight:0)}));
+    rows.forEach(h=>{h.style.contain='none';h.style.minHeight=Math.ceil(need)+'px'})}
   // shared top offset per header line: centre the tallest block, start every other block at the same height
   ['.hd.col','.hd.rowh'].forEach(sel=>{
     const hs=[...document.querySelectorAll(sel)];if(!hs.length)return;
