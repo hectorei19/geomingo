@@ -31,7 +31,12 @@ const NB_COUNTRY = new Set(C.filter(c=>!c.t).map(c=>c.c));
 const NB_OF = (()=>{const m={};C.forEach(c=>{const o=NB_OWNER[c.c]||c.c;m[o]=m[o]||new Set();
   c.b.forEach(x=>m[o].add(NB_OWNER[x]||x))});
   Object.keys(m).forEach(o=>m[o]=[...m[o]].filter(x=>x!==o&&NB_COUNTRY.has(x)));return m})();
-const landNeighbours = c => NB_OF[c.c]||[];
+// EIGHTH FIX from FIX8_FROM (Héctor, 23 Dec 2026): land neighbours are only the independent countries that touch each other,
+// territories no longer count (UK 1, Spain 4, France 8, Brazil 9, Suriname 2, Netherlands 2). Days before FIX8_FROM keep the count above (dataAsBefore).
+const FIX8_FROM='2026-12-24';
+let NB_STRICT=false;
+const NB_OF_STRICT=(()=>{const m={};C.forEach(c=>{if(!c.t)m[c.c]=c.b.filter(x=>x!==c.c&&NB_COUNTRY.has(x))});return m})();
+const landNeighbours = c => (NB_STRICT?NB_OF_STRICT:NB_OF)[c.c]||[];
 
 // DATA FIXES from FIX_FROM (player report, 18 Nov 2026). Games of days before FIX_FROM keep the old values (dataAsBefore),
 // so past daily games and the Archive stay exactly as they were:
@@ -98,9 +103,10 @@ const FIX7_ADD={flag_black:['BTN']};
 const FIX7_DEL={flag_three:['BTN']};
 DATA.curname.SLE=DATA.curname.SLE||'leone';
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM, 7 = from FIX7_FROM (true = 7, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM, 7 = from FIX7_FROM, 8 = from FIX8_FROM (neighbours; true = 8, false = 0)
 function fixData(level){
-  if(level===true)level=7;if(level===false)level=0;
+  if(level===true)level=8;if(level===false)level=0;
+  NB_STRICT=level>=8;
   C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c];if(FIX5_SET[c.c])Object.assign(c,level>=5?FIX5_SET[c.c]:FIX5_OLD_SET[c.c])});
   Object.keys(FIX5_COAST).forEach(k=>{const v=level>=5?FIX5_COAST[k]:FIX5_OLD_COAST[k];if(v===undefined)delete DATA.coast[k];else DATA.coast[k]=v});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
@@ -110,7 +116,7 @@ function fixData(level){
   putD(FIX5_DATA,level>=5);putD(FIX5_DATA2,level>=5)}
 // the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
 // before FIX4_FROM Bulgaria keeps the lev, before FIX5_FROM the fifth fix waits, so nothing changes mid-day
-let FIX_NOW=7;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:t<FIX7_FROM?6:7}catch(e){}
+let FIX_NOW=8;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:t<FIX7_FROM?6:t<FIX8_FROM?7:8}catch(e){}
 fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
 function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
@@ -121,3 +127,4 @@ const fixedDay4=key=>!key||key>=FIX4_FROM;
 const fixedDay5=key=>!key||key>=FIX5_FROM;
 const fixedDay6=key=>!key||key>=FIX6_FROM;
 const fixedDay7=key=>!key||key>=FIX7_FROM;
+const fixedDay8=key=>!key||key>=FIX8_FROM;

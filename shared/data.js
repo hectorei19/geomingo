@@ -127,12 +127,12 @@ const NAMEWORD='Uses the English name shown in this game (for example "Ivory Coa
 function describe(k){
   const L=k.label;let m;
   if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the country.','Asia':' Countries between two continents follow the usual continent of the country.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
-  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+(m[1]==='France'?' The borders of France\'s lands overseas count too: Brazil and Suriname (French Guiana) and the Netherlands (Saint Martin).':'');
+  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+' Only independent countries count: a territory such as Gibraltar or French Guiana does not.';
   const D={
     'Landlocked':'Has no coastline on the open sea. A coast only on the Caspian Sea does not count, so Kazakhstan and Azerbaijan are landlocked here.',
     'Island nation (no land borders)':'Has no land border with any other country. Countries sharing an island with a neighbour do not count.',
-    'Has 5+ land neighbours':'Shares a land border with at least 5 different countries.',
-    'Exactly 1 land neighbour':'Shares a land border with exactly one country.',
+    'Has 5+ land neighbours':'Shares a land border with at least 5 different countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
+    'Exactly 1 land neighbour':'Shares a land border with exactly one country. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
     'Centre south of the Equator':'The geographic centre of the country is south of the Equator. Countries crossing the Equator count by where their centre is.',
     'Centre in the tropics':'The geographic centre lies between the Tropic of Cancer (23.4°N) and the Tropic of Capricorn (23.4°S).',
     'Centre north of 45°N':'The geographic centre is north of latitude 45°N, roughly the line through Bordeaux, Turin and Ottawa.',
@@ -180,8 +180,8 @@ function describe(k){
 'Independence from Spain':'An independent country that became independent from Spain. Source: Wikipedia, "List of countries that have gained independence from Spain".',
 'Has nuclear power plants':'Has at least one nuclear reactor producing electricity. Countries that have closed all theirs do not count. '+NOTE('operating reactors','Nuclear power by country'),
 'Area under 1,000 km²':'Total area below 1,000 km².',
-'Exactly 2 land neighbours':'Shares a land border with exactly two countries.',
-'3 or 4 land neighbours':'Shares a land border with three or four countries.',
+'Exactly 2 land neighbours':'Shares a land border with exactly two countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
+'3 or 4 land neighbours':'Shares a land border with three or four countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
 'Capital over 1 million people':'The capital city has at least 1 million inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital is not the largest city':'Another city in the country is bigger than the capital. Countries where this is disputed do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',

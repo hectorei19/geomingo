@@ -52,8 +52,8 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612181800"></script>
-<script src="daily.js?v=202612201500"></script>
+<script src="../data/countries.js?v=202612231200"></script>
+<script src="daily.js?v=202612231200"></script>
 <script src="../data/flag-files.js?v=d733c967fa"></script>
 <script>
 const N = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
@@ -205,12 +205,13 @@ CATS.forEach(k=>{OLD_VAT=true;dataAsBefore(()=>{OLD_RULES=true;k.setAll=C.map(c=
   dataAsBefore(()=>{k.setF4=C.map(c=>!c.t&&!!k.test(c))},4);
   dataAsBefore(()=>{k.setF5=C.map(c=>!c.t&&!!k.test(c))},5);
   dataAsBefore(()=>{k.setF6=C.map(c=>!c.t&&!!k.test(c))},6);
+  dataAsBefore(()=>{k.setF7=C.map(c=>!c.t&&!!k.test(c))},7);
   k.set=C.map(c=>!c.t&&!!k.test(c));k.count=k.set.filter(Boolean).length;
   // the same with the capitals' old (city) populations: days built at random before FIX2_FROM keep them (see the end of the page)
   OLD_VAT=true;const keep={};Object.keys(FIX2_OLD_CAP).forEach(x=>{keep[x]=DATA.cappop[x];DATA.cappop[x]=FIX2_OLD_CAP[x]});
   try{dataAsBefore(()=>{Object.keys(FIX2_OLD_CAP).forEach(x=>{DATA.cappop[x]=FIX2_OLD_CAP[x]});k.setCap=C.map(c=>!c.t&&!!k.test(c))},2)}finally{Object.keys(keep).forEach(x=>{DATA.cappop[x]=keep[x]})}k.countCap=k.setCap.filter(Boolean).length;OLD_VAT=false;});
 // daily grids before FIX_FROM (data/countries.js) keep the data as it was then (setPre / setAll), so those days stay the same
-const setMode=key=>oldDay(key)?'setAll':fixedDay7(key)?'set':fixedDay6(key)?'setF6':fixedDay5(key)?'setF5':fixedDay4(key)?'setF4':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
+const setMode=key=>oldDay(key)?'setAll':fixedDay8(key)?'set':fixedDay7(key)?'setF7':fixedDay6(key)?'setF6':fixedDay5(key)?'setF5':fixedDay4(key)?'setF4':fixedDay3(key)?'setF3':key>=VAT_FROM?'setV3':fixedDay2(key)?'setV2':fixedDay(key)?'setMid':'setPre';
 const FLAGNOTE='Judged on the flag shown in the game. Everything inside a coat of arms counts too: its colours, suns, stars, moons and animals.';
 const NOTE=(what,page)=>'Source: '+what+', as listed in Wikipedia, "'+page+'". Places with no figure there never count.';
 const POPNOTE='United Nations estimate for 1 July 2023 (Wikipedia, "List of countries by population (United Nations)"). Places with no UN figure never count.';
@@ -269,12 +270,12 @@ function describe(k){
   const L=k.label;let m;
   if(DESC_NEW[L])return DESC_NEW[L];
   if(m=/^In (.+)$/.exec(L)){const extra={'Europe':' Countries between two continents follow the usual continent of the country.','Asia':' Countries between two continents follow the usual continent of the country.','North or Central America':' Includes the Caribbean, Central America and Mexico.','Oceania':' Includes Australia, New Zealand and the Pacific islands.','Africa':'','South America':' The 12 countries of the South American mainland.'};return 'The country belongs to '+m[1]+'.'+(extra[m[1]]||'')}
-  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+(m[1]==='France'?' The borders of France\'s lands overseas count too: Brazil and Suriname (French Guiana) and the Netherlands (Saint Martin).':'');
+  if(m=/^Borders (.+)$/.exec(L))return 'Shares a land border with '+m[1]+'. Sea borders and bridges do not count.'+' Only independent countries count: a territory such as Gibraltar or French Guiana does not.';
   const D={
     'Landlocked':'Has no coastline on the open sea. A coast only on the Caspian Sea does not count, so Kazakhstan and Azerbaijan are landlocked here.',
     'Island nation (no land borders)':'Has no land border with any other country. Countries sharing an island with a neighbour do not count.',
-    'Has 5+ land neighbours':'Shares a land border with at least 5 different countries.',
-    'Exactly 1 land neighbour':'Shares a land border with exactly one country.',
+    'Has 5+ land neighbours':'Shares a land border with at least 5 different countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
+    'Exactly 1 land neighbour':'Shares a land border with exactly one country. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
     'Centre south of the Equator':'The geographic centre of the country is south of the Equator. Countries crossing the Equator count by where their centre is.',
     'Centre in the tropics':'The geographic centre lies between the Tropic of Cancer (23.4°N) and the Tropic of Capricorn (23.4°S).',
     'Centre north of 45°N':'The geographic centre is north of latitude 45°N, roughly the line through Bordeaux, Turin and Ottawa.',
@@ -322,8 +323,8 @@ function describe(k){
 'Independence from Spain':'An independent country that became independent from Spain. Source: Wikipedia, "List of countries that have gained independence from Spain".',
 'Has nuclear power plants':'Has at least one nuclear reactor producing electricity. Countries that have closed all theirs do not count. '+NOTE('operating reactors','Nuclear power by country'),
 'Area under 1,000 km²':'Total area below 1,000 km².',
-'Exactly 2 land neighbours':'Shares a land border with exactly two countries.',
-'3 or 4 land neighbours':'Shares a land border with three or four countries.',
+'Exactly 2 land neighbours':'Shares a land border with exactly two countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
+'3 or 4 land neighbours':'Shares a land border with three or four countries. Only independent countries count: a territory such as Gibraltar or French Guiana does not.',
 'Capital over 1 million people':'The capital city has at least 1 million inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital under 100,000 people':'The capital city has fewer than 100,000 inhabitants (the whole urban area for the 29 biggest capitals, the city itself for the others). '+CAPNOTE,
 'Capital is not the largest city':'Another city in the country is bigger than the capital. Countries where this is disputed do not count. Source: Wikipedia, "List of countries whose capital is not their largest city".',
