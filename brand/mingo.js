@@ -348,6 +348,11 @@ const HIST={borderline:'bl-hist',citygrid:'cc-hist',connections:'cx-hist',top10:
 // Opening day (Héctor 2026-11-17): all the dailies on the launch day itself
 function openGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return h[LAUNCH]&&h[LAUNCH].f!==0&&tried(g.id,LAUNCH)}).length}
 function betaGames(){return live().filter(g=>{const h=json(HIST[g.id])||{};return Object.keys(h).filter(d=>d<LAUNCH&&h[d]&&h[d].f!==0&&tried(g.id,d)).length>=3}).length}
+// the BETA label goes away by itself at the official launch, 00:00 CET on 1 January 2027 (Héctor 2026-12-20),
+// also on a page left open over midnight
+function betaPill(){return dayKey()<LAUNCH?'<span class="gm-beta" title="Still in testing. Official launch on 1 January 2027.">BETA</span>':''}
+(function(){const ms=Date.UTC(2026,11,31,23,0,0)-Date.now(),off=()=>document.querySelectorAll('.gm-beta').forEach(e=>e.remove());
+  if(ms<=0){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',off);else off()}else if(ms<864e6)setTimeout(off,ms+500)})();
 function specialVisas(L,S){L=L||ledger();S=S||streakInfo();const dd=playedDays(),beta=betaGames(),open=openGames(),H=k=>json(k)||{},a=atlas();
   const up=(n,of)=>[n>=of,Math.min(1,n/of),fmt(Math.min(n,of))+' / '+fmt(of)];
   const full=Object.values(L).filter(d=>Object.keys(d).length>=ALLN);
@@ -585,14 +590,14 @@ const passBtn=()=>{const n=geo().km;return '<button class="gm-pass" data-gm-pass
 // the account button (Sign in, or your initial): ../brand/account.js fills it in once it knows who is playing
 const acctSlot=()=>'<span class="gm-acctslot" data-gm-acctslot>'+(window.Geomingo&&Geomingo.acctHTML?Geomingo.acctHTML():'')+'</span>';
 function header(o){o=o||{};
-  if(!o.game)return '<header class="gm-top"><h1 class="gm-logo">geo<span>mingo</span></h1><span class="gm-beta" title="Still in testing. Official launch on 1 January 2027.">BETA</span><span class="gm-spacer"></span>'+passBtn()+acctSlot()+'</header>';
+  if(!o.game)return '<header class="gm-top"><h1 class="gm-logo">geo<span>mingo</span></h1>'+betaPill()+'<span class="gm-spacer"></span>'+passBtn()+acctSlot()+'</header>';
   // Practice (o.practice): nothing under the name; the trip and the grid code go in the ticket's coral strip (Héctor 2026-11-15)
   // a game opened from the With friends room (brand/party.js): no second room code under the name; the room's strip
   // (Room ABCD · Game 2 · Exit), or the result ticket at the end, goes right under the bar (Héctor 2026-11-17)
   const pt=window.Geomingo&&window.Geomingo.party&&window.Geomingo.party.on()?window.Geomingo.party:null;
   const coord=pt&&o.coord?String(o.coord).replace(/(^|\s*·\s*)room [A-Z]{4}/i,'').replace(/^\s*·\s*/,''):o.coord;
   const g=GAMES.find(x=>x.name===o.game),gate=g?'Trip '+g.gate:'',sub=o.practice?'':[gate,coord].filter(Boolean).join(' · ');
-  return '<header class="gm-top"><a class="gm-home" href="'+HOME+'" aria-label="All Geomingo games">'+ICO.back+logo+'<span class="gm-beta" title="Still in testing. Official launch on 1 January 2027.">BETA</span></a><span class="gm-spacer"></span>'+(o.nopass?'':passBtn())+acctSlot()+'</header>'+
+  return '<header class="gm-top"><a class="gm-home" href="'+HOME+'" aria-label="All Geomingo games">'+ICO.back+logo+''+betaPill()+'</a><span class="gm-spacer"></span>'+(o.nopass?'':passBtn())+acctSlot()+'</header>'+
     '<div class="gm-bar"><h2 class="gm-title" id="brand" role="link" tabindex="0" title="'+esc(o.game)+' home">'+esc(o.game)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h2><span class="gm-spacer"></span><button type="button" class="qhelp gm-how">How to play</button>'+(o.menu||'')+'</div>'+(pt?pt.slot():'')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-gm-pass]');if(!t)return;e.preventDefault();openPass()});
 
