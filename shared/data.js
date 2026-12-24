@@ -212,7 +212,7 @@ function describe(k){
     'Flag of exactly 3 colours':'The flag uses exactly three colours, counting white and black. Colours inside emblems count if clearly visible. '+FLAGNOTE,
     'Flag has a star':'The flag shows at least one star of any size or number of points, including the Star of David. '+FLAGNOTE,
     'Flag has a crescent moon':'The flag shows a crescent moon. A full round moon does not count. '+FLAGNOTE,
-    'Flag has a sun':'The flag shows a sun with rays. A plain disc does not count. '+FLAGNOTE,
+    'Flag has a sun':'The flag shows a sun: with rays, or a disc that Wikipedia says is the sun (Japan, Bangladesh, Niger), or the sun inside the Soyombo of Mongolia. A colour band that stands for the sun does not count. '+FLAGNOTE,
     'Flag has a cross':'The flag shows a cross, upright or diagonal. The crosses inside the Union Jack count too. '+FLAGNOTE,
     'Flag has the Union Jack':'The British Union Jack appears on the flag, usually in the top-left corner. '+FLAGNOTE,
     'Flag has a coat of arms or seal':'The flag carries a coat of arms, shield, seal or national emblem. A single symbol on its own (a star, a leaf, an eagle) does not count. '+FLAGNOTE,

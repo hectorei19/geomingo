@@ -37,6 +37,11 @@ const FIX8_FROM='2026-12-24';
 let NB_STRICT=false;
 const NB_OF_STRICT=(()=>{const m={};C.forEach(c=>{if(!c.t)m[c.c]=c.b.filter(x=>x!==c.c&&NB_COUNTRY.has(x))});return m})();
 const landNeighbours = c => (NB_STRICT?NB_OF_STRICT:NB_OF)[c.c]||[];
+// NINTH FIX from FIX9_FROM (Héctor, 23 Dec 2026): everything that Wikipedia says is the sun counts as a sun on the flag: Japan (red disc),
+// Bangladesh (red disc, the rising sun), Niger (orange disc) and Mongolia (the sun in the Soyombo). Bands of colour that mean the sun do not count.
+// Days before FIX9_FROM keep the old list (dataAsBefore).
+const FIX9_FROM='2026-12-25';
+const FIX9_ADD={flag_sun:['JPN','MNG','BGD','NER']};
 
 // DATA FIXES from FIX_FROM (player report, 18 Nov 2026). Games of days before FIX_FROM keep the old values (dataAsBefore),
 // so past daily games and the Archive stay exactly as they were:
@@ -103,20 +108,20 @@ const FIX7_ADD={flag_black:['BTN']};
 const FIX7_DEL={flag_three:['BTN']};
 DATA.curname.SLE=DATA.curname.SLE||'leone';
 const FIX_OLD_LG={};C.forEach(c=>{if(FIX_LG[c.c])FIX_OLD_LG[c.c]=c.lg});
-// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM, 7 = from FIX7_FROM, 8 = from FIX8_FROM (neighbours; true = 8, false = 0)
+// level 0 = before FIX_FROM, 1 = from FIX_FROM, 2 = from FIX2_FROM, 3 = from FIX3_FROM, 4 = from FIX4_FROM, 5 = from FIX5_FROM, 6 = from FIX6_FROM, 7 = from FIX7_FROM, 8 = from FIX8_FROM (neighbours), 9 = from FIX9_FROM (suns; true = 9, false = 0)
 function fixData(level){
-  if(level===true)level=8;if(level===false)level=0;
+  if(level===true)level=9;if(level===false)level=0;
   NB_STRICT=level>=8;
   C.forEach(c=>{if(FIX_LG[c.c])c.lg=level>=1?FIX_LG[c.c]:FIX_OLD_LG[c.c];if(FIX4_CU[c.c])c.cu=level>=4?FIX4_CU[c.c]:FIX4_OLD_CU[c.c];if(FIX5_LG[c.c])c.lg=level>=5?FIX5_LG[c.c]:FIX5_OLD_LG[c.c];if(FIX5_SET[c.c])Object.assign(c,level>=5?FIX5_SET[c.c]:FIX5_OLD_SET[c.c])});
   Object.keys(FIX5_COAST).forEach(k=>{const v=level>=5?FIX5_COAST[k]:FIX5_OLD_COAST[k];if(v===undefined)delete DATA.coast[k];else DATA.coast[k]=v});
   const put=(m,add)=>Object.keys(m).forEach(k=>{const L=EXTRA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   Object.keys(FIX2_CAP).forEach(k=>{DATA.cappop[k]=level>=2?FIX2_CAP[k]:FIX2_OLD_CAP[k]});
-  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);put(FIX6_DEL,level<6);put(FIX7_ADD,level>=7);put(FIX7_DEL,level<7);
+  put(FIX_ADD,level>=1);put(FIX_DEL,level<1);put(FIX2_ADD,level>=2);put(FIX2_DEL,level<2);put(FIX3_ADD,level>=3);put(FIX5_ADD,level>=5);put(FIX5_DEL,level<5);put(FIX6_DEL,level<6);put(FIX7_ADD,level>=7);put(FIX7_DEL,level<7);put(FIX9_ADD,level>=9);
   const putD=(m,add)=>Object.keys(m).forEach(k=>{const L=DATA[k];m[k].forEach(x=>{const i=L.indexOf(x);if(add&&i<0)L.push(x);if(!add&&i>=0)L.splice(i,1)})});
   putD(FIX5_DATA,level>=5);putD(FIX5_DATA2,level>=5)}
 // the page starts with the data of today's date (Madrid): before FIX3_FROM every game keeps the old flag_cross list,
 // before FIX4_FROM Bulgaria keeps the lev, before FIX5_FROM the fifth fix waits, so nothing changes mid-day
-let FIX_NOW=8;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:t<FIX7_FROM?6:t<FIX8_FROM?7:8}catch(e){}
+let FIX_NOW=9;try{const t=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());FIX_NOW=t<FIX3_FROM?2:t<FIX4_FROM?3:t<FIX5_FROM?4:t<FIX6_FROM?5:t<FIX7_FROM?6:t<FIX8_FROM?7:t<FIX9_FROM?8:9}catch(e){}
 fixData(FIX_NOW);
 // runs fn with the data as it was before FIX_FROM (level 0) or before FIX2_FROM (level 1), then puts the fixes back
 function dataAsBefore(fn,level){fixData(level===undefined?0:level);try{return fn()}finally{fixData(FIX_NOW)}}
@@ -128,3 +133,4 @@ const fixedDay5=key=>!key||key>=FIX5_FROM;
 const fixedDay6=key=>!key||key>=FIX6_FROM;
 const fixedDay7=key=>!key||key>=FIX7_FROM;
 const fixedDay8=key=>!key||key>=FIX8_FROM;
+const fixedDay9=key=>!key||key>=FIX9_FROM;
