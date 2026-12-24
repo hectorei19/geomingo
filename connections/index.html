@@ -110,11 +110,11 @@
 <footer class="foot"><button class="linkbtn" id="creditsbtn">Credits &amp; data sources</button></footer>
 <div id="layer"></div>
 
-<script src="../data/countries.js?v=202612181800"></script>
-<script src="../shared/data.js?v=202612201500"></script>
+<script src="../data/countries.js?v=202612231200"></script>
+<script src="../shared/data.js?v=202612231200"></script>
 <script src="../shared/games.js?v=202611141100"></script>
 <script src="../shared/minigames.js?v=202612201930"></script>
-<script src="daily.js?v=202612201300"></script>
+<script src="daily.js?v=202612231400"></script>
 <!-- With friends: online rooms in Countries' Firebase Realtime Database -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -254,6 +254,12 @@ const CHECKONLY=new Set(); // categories only used to check a board, never as a 
 // are a real group, so a board must never have such a four by chance (the generator checks every category). Added last so no id moves.
 SOV.map(i=>C[i]).filter(x=>NBL(x).length>=4&&!CATS.some(k=>k.label==='Borders '+x.n)).sort((a,b)=>a.c<b.c?-1:1)
   .forEach(x=>{addV7('border','Borders '+x.n,c=>NBL(c).includes(x.c),'Shares a land border with '+x.n+'. Sea borders and bridges do not count.');CHECKONLY.add('Borders '+x.n)});
+// 23 Dec 2026 (Héctor, after a player found four countries over 500,000 km² that were not a group): more size steps. 250,000, 500,000 and 1,500,000 km²
+// are groups (with the 1 and 2 million that already existed); 750,000 and 1,250,000 km² are checked only, so no board has four of them by chance.
+[[250000,1,'Over 250,000 km²'],[500000,1,'Over 500,000 km²'],[750000,0],[1250000,0],[1500000,1,'Over 1,500,000 km²']].forEach(([n,group,short])=>{
+  const label='Area over '+n.toLocaleString('en-US')+' km²',k=addV7('geo',label,c=>c.a>n,
+    'Total area (land and inland water) above '+n.toLocaleString('en-US')+' km².'+(group?'':' (Checked only, never a group.)'));
+  if(short)k.short=short;if(!group)CHECKONLY.add(label)});
 // the categories version 7 uses: yellow (the easiest) and the rest, by label
 const EASY0=new Set(['In Europe','In Africa','In Asia','In South America','In Oceania','In North America','In Central America',
   'Flag is only red and white','Name contains "Guinea"','Name has North, South or Central','Name ends in "-stan"',
@@ -267,7 +273,7 @@ const EASY=new Set([...EASY0,
   'Flag has orange','Flag of exactly 2 colours','Official language: Arabic','Currency called "dollar"',
   'Hosted the men\'s World Cup','Won the men\'s World Cup','Hosted the Summer Olympics','Hosted the Winter Olympics',
   'Hosts a Formula 1 race (2026)','500+ Olympic medals','Population over 100 million','Population over 50 million',
-  'Population under 100,000','Area over 2 million km²','Area over 1 million km²','Area under 1,000 km²',
+  'Population under 100,000','Area over 2 million km²','Area over 1 million km²','Area under 1,000 km²','Area over 250,000 km²','Area over 500,000 km²','Area over 1,500,000 km²',
   'Crossed by the Equator',...CATS.filter(k=>/^Name starts with [A-Z]$/.test(k.label)).map(k=>k.label),
   'Name ends in "-ia"','Name ends in "-land"','Name starts with Saint or San','Name of 2+ words','Name contains Z',
   'Name has 5 letters or fewer','Starts and ends with the same letter','Capital starts like its country','Capital name has 2+ words',

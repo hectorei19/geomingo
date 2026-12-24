@@ -604,7 +604,7 @@ const LIES_BANK=[
 ['PRT',2,'meridian','The zero line of longitude passes through me.','Portugal is all west of it.','2026-11-20'],
 ['GBR',2,'arctic','The Arctic Circle crosses me.','Its northern islands are still far south of it.','2026-11-20'],
 ['AUS',2,'coast-long','I have the longest coast in the world.','Canada has.','2026-11-20'],
-['BRA',2,'nb14','I border more countries than any other country.','China and Russia border 14 each. Brazil borders 10.','2026-11-20'],
+['BRA',2,'nb14','I border more countries than any other country.','China and Russia border 14 each. Brazil borders 9.','2026-11-20'],
 ['ESP',2,'nb1','I have only one neighbour on land.','France, Portugal, Andorra and Morocco are all neighbours.','2026-11-20'],
 ['NOR',2,'nb1','Sweden is my only neighbour on land.','Finland and Russia are neighbours too.','2026-11-20'],
 ['BRA',2,'drive','People drive on the left in me.','They drive on the right.','2026-11-20'],
