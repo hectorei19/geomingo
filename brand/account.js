@@ -498,8 +498,11 @@ const DISTID={'sil-normal':'silhouette',leaderboard:'borderline','lb/capitals':'
 const distBusy={};
 // the day's count of this game is marked as sent only once the database has accepted it (the rules may refuse it; it is then tried again next time)
 // the guest row is sent from the done screen only (it knows the answers text); gm-dg remembers which games of the day were sent
-function dgPut(id,small){if(!db||who()!==null||!small||!G.playedToday(id))return;const k=T();let x=json('gm-dg');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;x.g.push(id);put('gm-dg',x);
-  const km=+((G.geo().today||{})[id])||0,kk=Math.min(120,Math.max(0,Math.round(km)));db.ref('dg/'+k+'/'+id).push({k:kk,t:String(small).slice(0,12)}).catch(()=>{})}
+const dgBusy={};
+// gm-dg marks the game as sent only once the database has accepted the row (a lost connection or a closed page used to lose it for good: the list then showed "30–39 km" instead of the exact km)
+function dgPut(id,small){if(!db||who()!==null||!small||!G.playedToday(id)||dgBusy[id])return;const k=T();let x=json('gm-dg');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
+  dgBusy[id]=1;const km=+((G.geo().today||{})[id])||0,kk=Math.min(120,Math.max(0,Math.round(km)));
+  db.ref('dg/'+k+'/'+id).push({k:kk,t:String(small).slice(0,12)}).then(()=>{let y=json('gm-dg');if(!y||y.d!==k||!Array.isArray(y.g))y={d:k,g:[]};if(!y.g.includes(id))y.g.push(id);put('gm-dg',y)}).catch(()=>{}).then(()=>{delete dgBusy[id]})}
 function distPut(id,small){if(!COUNT||!db||!G.playedToday(id)||distBusy[id])return;const k=T();let x=json('gm-dist');if(!x||x.d!==k||!Array.isArray(x.g))x={d:k,g:[]};if(x.g.includes(id))return;
   distBusy[id]=1;const km=+((G.geo().today||{})[id])||0;
   // a player without an account also leaves the exact km (dg/<day>/<game>/<random key> = km), so the list can show "Guest traveller · 4/5 · 87 km" (t = the small text of a signed-in row: answers and +20); nobody is named
