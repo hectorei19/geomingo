@@ -438,14 +438,28 @@ function done(g){G.stat('fin','daily');if(uid())record(g);else changed()}
    every finished archive game on this device (G.ARL: its ranking path and row) goes once to lb/<game>/<day>/<uid>, marked
    ar:1 with pd (the day it was played). The rules keep one row per account and day, so a day already there stays as it is.
    gm-archlb {u, s: {path/day: 1}}: what was sent (or refused) from here. Rows marked ar give no medal or place (featsOf, placeIn). */
+/* A daily played on its own day whose result never reached the ranking (no connection, page closed too soon) goes the same way
+   (Héctor 2027-01-02: Seb's GeoPass had 575 km more than the ranking). pastRows: this device's finished dailies of past days,
+   from the same histories as the GeoPass (G.ledger), as ranking rows. Only from the launch on (inSeason). A result whose
+   mistakes are not known here (Silhouette, Top 10) is left for the device that knows them. */
+function pastRows(k){const out=[],each=(key,f)=>{const h=json(key)||{};for(const d in h)if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<k&&d>=LAUNCH_DAY&&h[d]){const x=f(h[d],d);if(x)out.push([x[0]+'/'+d,x[1]])}};
+  [['bl-hist','leaderboard'],['cc-hist','lb/capitals']].forEach(([key,p])=>each(key,e=>e.f!==0&&[p,Object.assign({s:+e.s||0,c:+e.c||0,n:+e.n||4},e.w!=null?{w:+e.w||0}:{})]));
+  each('cx-hist',e=>['lb/connections',{s:e.f!=null?+e.f||0:e.w?4:0,m:(+e.m||0)+(+e.h||0)}]);
+  each('t10-hist',e=>e.l!=null&&['lb/top10',{s:+e.f||0,m:Math.max(0,5-e.l)}]);
+  const sm=json('sil-miss')||{};each('sil-hist',(e,d)=>typeof e.normal==='number'&&sm[d]&&sm[d].normal!=null&&['lb/sil-normal',{s:e.normal,m:+sm[d].normal||0}]);
+  [['cu-hist','customs'],['fp-hist','flagpie'],['im-hist','impostor'],['cm-hist','compass']].forEach(([key,g])=>each(key,e=>['lb/'+g,Object.assign({s:+e.p||0,r:+e.r||0},e.x3?{x3:1}:{})]));
+  return out}
+// the home page keeps past days of the ranking for hours (gm-rankdays): a day that just got a row from here is asked again
+function dropRankDay(d){(G.rankDrop=G.rankDrop||new Set()).add(d);const c=json('gm-rankdays');if(c&&c[d]){delete c[d];put('gm-rankdays',c)}}
 let archBusy=false;
 function archRank(){const id=uid();if(!id||!db||TEST||!name||archBusy||!G.ARL)return;const k=T(),c=json('gm-archlb'),S=c&&c.u===id&&c.s?c:{u:id,s:{}},todo=[];
   G.GAMES.forEach(g=>{const f=G.ARL[g.id],a=f&&g.arch&&json(g.arch);if(!a||typeof a!=='object')return;
     for(const d in a){const x=a[d];if(!G.archDone(x)||!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>=k)continue;const key=f[0](x)+'/'+d;if(!S.s[key])todo.push([key,f[1](x),x.pd])}});
+  pastRows(k).forEach(([key,r])=>{if(!S.s[key]&&!todo.some(x=>x[0]===key))todo.push([key,r])});
   if(!todo.length)return;archBusy=true;
   const mark=key=>{const c2=json('gm-archlb'),M=c2&&c2.u===id&&c2.s?c2:{u:id,s:{}};M.s[key]=1;put('gm-archlb',M)};
   Promise.all(todo.map(([key,r,pd])=>db.ref(key+'/'+id).set(Object.assign({name:name.slice(0,16),t:TS(),ar:1},r,/^\d{4}-\d{2}-\d{2}$/.test(pd||'')?{pd}:{}))
-    .then(()=>mark(key),e=>{if(/permission/i.test(String(e&&(e.code||e.message))))mark(key)})))
+    .then(()=>{mark(key);dropRankDay(key.slice(-10))},e=>{if(/permission/i.test(String(e&&(e.code||e.message))))mark(key)})))
     .then(()=>{archBusy=false;if(uid()===id)changed()})}
 
 /* ---- opening a game on a device that was signed in last time: today's game stays behind "Opening today's game…"
