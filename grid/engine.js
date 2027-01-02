@@ -511,7 +511,10 @@ function signOut(){if(!AUTH_OK)return;firebase.auth().signOut().then(()=>{
 // a day already in the account always wins (one try per account), days only on this device are uploaded
 function syncHist(){if(!USER||!db)return;const ref=db.ref('users/'+USER.uid+GRID.fb+'/daily');
   ref.once('value').then(snap=>{const remote=snap.val()||{},local=loadHist(),up={};
-    for(const [k,v] of Object.entries(remote)){const {j,...r}=v;local[k]=r} // the stats don't need the whole game (j)
+    for(const [k,v] of Object.entries(remote)){const {j,...r}=v;
+      // a grid finished here is never replaced by a half-played copy in the account: a past day goes to the account instead
+      if(v.f===0&&local[k]&&local[k].f!==0){if(k<todayKey())ref.child(k).transaction(cur=>cur&&cur.f!==0?undefined:{...local[k],f:1,d:cur&&cur.d||local[k].d||ME}).catch(()=>{});continue}
+      local[k]=r} // the stats don't need the whole game (j)
     adoptDaily(remote[todayKey()]);
     // past days only: today's game goes through recordDaily, which checks the account's one try first
     for(const [k,v] of Object.entries(local))if(!remote[k]&&k!==todayKey())up[k]={...v,d:v.d||ME,g:v.g||'',f:v.f===0?0:1};
