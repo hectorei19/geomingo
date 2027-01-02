@@ -335,15 +335,31 @@ function changeMyName(){const id=uid();if(!id||!db){say('One moment, signing you
   db.ref('pnames/'+id).once('value').then(s=>{if(uid()!==id)return;MYP=s.val();nameWindow(false)}).catch(()=>nameWindow(false))}
 
 /* ---- keeping the account and this device in step ---- */
-function syncAll(){if(!uid()||!db)return;syncPass();syncDays();archRank();if(!OWN){Object.keys(ADAPT).forEach(syncGame);syncGrid('daily','bl-hist');syncGrid('capitals/daily','cc-hist')}syncArch()}
+function syncAll(){if(!uid()||!db)return;syncPass();syncDays();lostDaily();if(OWN)archRank();
+  // the ranking rows of past days go once the account's days are here
+  else Promise.all([...Object.keys(ADAPT).map(syncGame),syncGrid('daily','bl-hist'),syncGrid('capitals/daily','cc-hist')]).then(()=>{synced=true;archRank()});syncArch()}
+/* A finished daily this device still has whole (bl-daily, cc-daily, sil-daily keep the last one played) but lost from its history
+   (Héctor 2027-01-02, Seb: a half-played copy in the account had replaced the finished grid) goes back into it. */
+let synced=false;
+function lostDaily(){const k=T();['bl','cc'].forEach(p=>{const x=json(p+'-daily'),S=x&&x.S,d=x&&x.date,h=json(p+'-hist')||{};
+    if(!S||!S.over||!/^\d{4}-\d{2}-\d{2}$/.test(d||'')||d>=k||S.daily!==d||S.archive||S.guest||(h[d]&&h[d].f!==0))return;const P=(S.players||[])[0];if(!P||!Array.isArray(S.cells))return;
+    h[d]={s:P.score||0,c:P.cells||0,n:S.n,g:S.cells.map(c=>c.o>=0?'1':'0').join(''),d:h[d]&&h[d].d||ls.get(p+'-pid')||'x',f:1,w:S.lives!=null?Math.max(0,5-S.lives):(S.wrong||0)};put(p+'-hist',h)});
+  const x=json('sil-daily'),S=x&&x.normal,sm=json('sil-miss')||{};
+  if(S&&S.over&&Array.isArray(S.qs)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&!(sm[x.date]&&sm[x.date].normal!=null)){
+    (sm[x.date]=sm[x.date]||{}).normal=S.qs.reduce((n,q)=>n+(q.tries||[]).length,0);put('sil-miss',sm)}}
 // Countries and Capitals keep their days in the account themselves (users/<uid>/daily, users/<uid>/capitals/daily), but only
 // when you open them: here (the home page, the other games) the account's days are copied to this device too,
 // so a grid played on another device shows as played everywhere at once. Only the stats line, never the whole game (j).
-function syncGrid(path,key){const id=uid();
-  db.ref('users/'+id+'/'+path).once('value').then(s=>{if(uid()!==id)return;const R=s.val()||{},h=json(key)||{};let moved=false;
+// A grid finished here is never replaced by a half-played copy in the account (f 0): the finished one goes to the account instead
+// (past days; today's goes through the game's own recordDaily)
+function syncGrid(path,key){const id=uid(),ref=db.ref('users/'+id+'/'+path);
+  return ref.once('value').then(s=>{if(uid()!==id)return;const R=s.val()||{},h=json(key)||{};let moved=false;
     for(const [d,v] of Object.entries(R)){if(!v||typeof v!=='object')continue;const {j,...e}=v;
+      if(v.f===0&&h[d]&&h[d].f!==0){if(d<T())upGrid(ref,d,h[d],key);continue}
       if(JSON.stringify(h[d])!==JSON.stringify(e)){h[d]=e;moved=true}}
     if(moved){put(key,h);changed('adopt')}}).catch(()=>{})}
+function upGrid(ref,d,e,key){const x=json(key.slice(0,2)+'-daily'),j=x&&x.date===d&&x.S&&x.S.over&&x.S.daily===d?{j:JSON.stringify(x.S)}:{};
+  ref.child(d).transaction(cur=>cur&&cur.f!==0?undefined:Object.assign({},e,j,{f:1,d:cur&&cur.d||e.d||'x'})).catch(()=>{})}
 /* ---- Archive games in the account (Héctor 2026-11-23: "en archive tengo que poder ver todas las partidas jugadas de todos
    los juegos en mi usuario"): a past day played from the Archive shows as played on every device you sign in on.
    Connections, Top 10, Silhouette, Customs, Flag Pie, Impostor, Compass: until now their archive games stayed on the device
@@ -407,9 +423,12 @@ function firstToday(R,k){count('_players','play');
 // a game's daily results: the account's days come here, this device's other days go there;
 // today's game played here joins the account (and the ranking) unless the account already played it
 function syncGame(g){const id=uid(),A=ADAPT[g],ref=db.ref('users/'+id+'/hist/'+g),k=T();
-  ref.once('value').then(s=>{if(uid()!==id)return;const R=s.val()||{},up={};let moved=false;
+  return ref.once('value').then(s=>{if(uid()!==id)return;const R=s.val()||{},up={};let moved=false;
+    // Silhouette's wrong answers (sil-miss) come from the account too, so its km are the same on every device
+    const sil=g==='sil-normal',sm=sil&&json('sil-miss')||{},miss=d=>sm[d]&&sm[d].normal;
+    if(sil){let n=0;for(const [d,v] of Object.entries(R))if(v&&v.r&&v.r.m!=null&&miss(d)==null){(sm[d]=sm[d]||{}).normal=+v.r.m||0;n=1}if(n){put('sil-miss',sm);moved=true}}
     for(const [d,v] of Object.entries(R))if(v&&v.e!=null&&JSON.stringify(A.get(d))!==JSON.stringify(v.e)){A.put(d,v.e);moved=true}
-    for(const d of A.dates())if(!R[d]&&d!==k&&A.get(d)!=null)up[d]={e:A.get(d)};
+    for(const d of A.dates())if(!R[d]&&d!==k&&A.get(d)!=null)up[d]=Object.assign({e:A.get(d)},sil&&miss(d)!=null?{r:{s:A.get(d),m:miss(d)}}:{});
     if(Object.keys(up).length)ref.update(up).catch(()=>{});
     const r=R[k];
     if(r&&r.j){try{if(A.adopt(JSON.parse(r.j)))moved=true}catch(e){}if(r.r&&r.d)submit(g,k,r.r)}
@@ -440,13 +459,13 @@ function done(g){G.stat('fin','daily');if(uid())record(g);else changed()}
    gm-archlb {u, s: {path/day: 1}}: what was sent (or refused) from here. Rows marked ar give no medal or place (featsOf, placeIn). */
 /* A daily played on its own day whose result never reached the ranking (no connection, page closed too soon) goes the same way
    (Héctor 2027-01-02: Seb's GeoPass had 575 km more than the ranking). pastRows: this device's finished dailies of past days,
-   from the same histories as the GeoPass (G.ledger), as ranking rows. Only from the launch on (inSeason). A result whose
-   mistakes are not known here (Silhouette, Top 10) is left for the device that knows them. */
+   from the same histories as the GeoPass (G.ledger), as ranking rows. Only from the launch on (inSeason). Silhouette's
+   mistakes are looked up in the account first; known nowhere, they count as none, as in the GeoPass. */
 function pastRows(k){const out=[],each=(key,f)=>{const h=json(key)||{};for(const d in h)if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<k&&d>=LAUNCH_DAY&&h[d]){const x=f(h[d],d);if(x)out.push([x[0]+'/'+d,x[1]])}};
   [['bl-hist','leaderboard'],['cc-hist','lb/capitals']].forEach(([key,p])=>each(key,e=>e.f!==0&&[p,Object.assign({s:+e.s||0,c:+e.c||0,n:+e.n||4},e.w!=null?{w:+e.w||0}:{})]));
   each('cx-hist',e=>['lb/connections',{s:e.f!=null?+e.f||0:e.w?4:0,m:(+e.m||0)+(+e.h||0)}]);
   each('t10-hist',e=>e.l!=null&&['lb/top10',{s:+e.f||0,m:Math.max(0,5-e.l)}]);
-  const sm=json('sil-miss')||{};each('sil-hist',(e,d)=>typeof e.normal==='number'&&sm[d]&&sm[d].normal!=null&&['lb/sil-normal',{s:e.normal,m:+sm[d].normal||0}]);
+  const sm=json('sil-miss')||{};each('sil-hist',(e,d)=>typeof e.normal==='number'&&(sm[d]&&sm[d].normal!=null||synced)&&['lb/sil-normal',{s:e.normal,m:+(sm[d]||{}).normal||0}]);
   [['cu-hist','customs'],['fp-hist','flagpie'],['im-hist','impostor'],['cm-hist','compass']].forEach(([key,g])=>each(key,e=>['lb/'+g,Object.assign({s:+e.p||0,r:+e.r||0},e.x3?{x3:1}:{})]));
   return out}
 // the home page keeps past days of the ranking for hours (gm-rankdays): a day that just got a row from here is asked again
